@@ -45,7 +45,7 @@ function AppSidebar() {
           </div>
         ) : (
           <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-primary/40">
-            <span className="text-[11px] font-bold text-primary-foreground">X</span>
+            <span className="text-[11px] font-bold text-primary-foreground">A</span>
           </div>
         )}
       </SidebarHeader>
