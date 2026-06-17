@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, FolderKanban, CheckSquare, BookOpen, Sparkles, Bot, Settings as SettingsIcon,
-  Search, Sun, Moon, Plus, Bell,
+  Search, Sun, Moon, Plus, Bell, Hammer,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
