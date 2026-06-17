@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Bot, Sparkles, Paperclip, Send, Plus, MessageSquare, Zap, Code, Search, FileText } from "lucide-react";
 
 export const Route = createFileRoute("/_app/assistant")({
-  head: () => ({ meta: [{ title: "AI Assistant — XOS" }] }),
+  head: () => ({ meta: [{ title: "AI Assistant — Arvo" }] }),
   component: AssistantPage,
 });
 
@@ -51,7 +51,7 @@ function AssistantPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <PageHeader
           title="AI Assistant"
-          description="Powered by XOS Agent · Connected to your workspace"
+          description="Powered by Arvo Agent · Connected to your workspace"
           actions={<Badge variant="secondary" className="text-[10px] gap-1"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Online</Badge>}
         />
 
@@ -92,7 +92,7 @@ function AssistantPage() {
                 <div className="flex-1 pt-1 space-y-2">
                   <p className="text-sm leading-relaxed">
                     This week you shipped <span className="font-medium">17 tasks</span> across <span className="font-medium">4 projects</span>.
-                    Major wins: the XOS landing v2 hero, agent retry logic, and the knowledge embeddings pipeline.
+                    Major wins: the Arvo landing v2 hero, agent retry logic, and the knowledge embeddings pipeline.
                   </p>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     <Badge variant="outline" className="text-[10px]">17 tasks done</Badge>
@@ -110,19 +110,19 @@ function AssistantPage() {
           <div className="max-w-2xl mx-auto">
             <div className="relative rounded-xl border border-border bg-card focus-within:border-foreground/30 transition-colors">
               <textarea
-                placeholder="Message XOS Agent..."
+                placeholder="Message Arvo Agent..."
                 rows={2}
                 className="w-full resize-none bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted-foreground"
               />
               <div className="flex items-center justify-between px-2 pb-2">
                 <div className="flex items-center gap-1">
                   <Button variant="ghost" size="icon" className="h-7 w-7"><Paperclip className="h-3.5 w-3.5" /></Button>
-                  <Badge variant="secondary" className="text-[10px] font-mono">xos-1.0</Badge>
+                  <Badge variant="secondary" className="text-[10px] font-mono">arvo-1.0</Badge>
                 </div>
                 <Button size="sm" className="h-7 gap-1.5"><Send className="h-3 w-3" /> Send</Button>
               </div>
             </div>
-            <p className="text-center text-[10px] text-muted-foreground mt-2">XOS Agent can make mistakes. Verify important info.</p>
+            <p className="text-center text-[10px] text-muted-foreground mt-2">Arvo Agent can make mistakes. Verify important info.</p>
           </div>
         </div>
       </div>

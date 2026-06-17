@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { FileText, Hash, Star, Plus, Search, BookOpen, Lightbulb, Bookmark } from "lucide-react";
 
 export const Route = createFileRoute("/_app/knowledge")({
-  head: () => ({ meta: [{ title: "Knowledge — XOS" }] }),
+  head: () => ({ meta: [{ title: "Knowledge — Arvo" }] }),
   component: KnowledgePage,
 });
 

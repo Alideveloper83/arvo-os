@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, FolderKanban, CheckSquare, BookOpen, Sparkles, Bot, Settings as SettingsIcon,
-  Search, Sun, Moon, Plus, Bell,
+  Search, Sun, Moon, Plus, Bell, Hammer,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -23,6 +23,7 @@ const nav = [
   { title: "Knowledge", url: "/knowledge", icon: BookOpen },
   { title: "Skills", url: "/skills", icon: Sparkles },
   { title: "AI Assistant", url: "/assistant", icon: Bot },
+  { title: "Builder", url: "/builder", icon: Hammer },
 ];
 
 const workspace = [
@@ -44,7 +45,7 @@ function AppSidebar() {
           </div>
         ) : (
           <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-primary/40">
-            <span className="text-[11px] font-bold text-primary-foreground">X</span>
+            <span className="text-[11px] font-bold text-primary-foreground">A</span>
           </div>
         )}
       </SidebarHeader>
@@ -118,7 +119,7 @@ function AppSidebar() {
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-medium">Alex Karpov</p>
-              <p className="truncate text-[10px] text-muted-foreground">alex@xos.dev</p>
+              <p className="truncate text-[10px] text-muted-foreground">alex@arvo.dev</p>
             </div>
           )}
         </div>

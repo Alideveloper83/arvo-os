@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — XOS" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Arvo" }] }),
   component: Dashboard,
 });
 
@@ -22,7 +22,7 @@ const stats = [
 ];
 
 const activity = [
-  { user: "AK", action: "deployed", target: "xos-landing", time: "2m ago", icon: GitBranch },
+  { user: "AK", action: "deployed", target: "arvo-landing", time: "2m ago", icon: GitBranch },
   { user: "JS", action: "completed", target: "Design review", time: "1h ago", icon: CheckSquare },
   { user: "AI", action: "ran workflow", target: "Weekly digest", time: "2h ago", icon: Sparkles },
   { user: "MC", action: "commented on", target: "Q1 Roadmap", time: "3h ago", icon: MessageSquare },

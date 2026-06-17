@@ -12,7 +12,7 @@ import { User, Bell, Palette, KeyRound, CreditCard, Plug } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => ({ meta: [{ title: "Settings — XOS" }] }),
+  head: () => ({ meta: [{ title: "Settings — Arvo" }] }),
   component: SettingsPage,
 });
 
@@ -61,7 +61,7 @@ function SettingsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <Field label="First name" defaultValue="Alex" />
                 <Field label="Last name" defaultValue="Karpov" />
-                <Field label="Email" defaultValue="alex@xos.dev" className="col-span-2" />
+                <Field label="Email" defaultValue="alex@arvo.dev" className="col-span-2" />
                 <Field label="Username" defaultValue="@alex" className="col-span-2" />
               </div>
               <Separator />
@@ -74,7 +74,7 @@ function SettingsPage() {
 
           {active === "appearance" && (
             <div className="space-y-6">
-              <SectionHeader title="Appearance" description="Customize how XOS looks for you." />
+              <SectionHeader title="Appearance" description="Customize how Arvo looks for you." />
               <Row label="Theme" description="Switch between light and dark.">
                 <Button variant="outline" size="sm" className="h-8" onClick={toggle}>
                   {theme === "dark" ? "Dark" : "Light"}
@@ -112,7 +112,7 @@ function SettingsPage() {
 
           {active === "integrations" && (
             <div className="space-y-6">
-              <SectionHeader title="Integrations" description="Connect XOS to your favorite tools." />
+              <SectionHeader title="Integrations" description="Connect Arvo to your favorite tools." />
               <div className="space-y-2">
                 {[
                   { n: "GitHub", s: "Connected", c: true },
@@ -140,13 +140,13 @@ function SettingsPage() {
 
           {active === "api" && (
             <div className="space-y-6">
-              <SectionHeader title="API keys" description="Use these to authenticate with the XOS API." />
+              <SectionHeader title="API keys" description="Use these to authenticate with the Arvo API." />
               <div className="rounded-lg border border-border p-4 font-mono text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Production</span>
                   <Badge variant="secondary" className="text-[9px]">Active</Badge>
                 </div>
-                <div className="mt-2 text-foreground">xos_live_•••••••••••••••••••••••••• 4a7c</div>
+                <div className="mt-2 text-foreground">arvo_live_•••••••••••••••••••••••••• 4a7c</div>
               </div>
               <Button size="sm">Generate new key</Button>
             </div>

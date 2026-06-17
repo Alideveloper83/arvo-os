@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Plus, TrendingUp, Award, Target } from "lucide-react";
 
 export const Route = createFileRoute("/_app/skills")({
-  head: () => ({ meta: [{ title: "Skills — XOS" }] }),
+  head: () => ({ meta: [{ title: "Skills — Arvo" }] }),
   component: SkillsPage,
 });
 
