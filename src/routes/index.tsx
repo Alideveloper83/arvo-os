@@ -46,13 +46,13 @@ function Landing() {
             <Sparkles className="h-3 w-3 text-primary" /> Introducing Arvo 1.0
           </Badge>
           <h1 className="mx-auto max-w-3xl text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05]">
-            <span className="text-gradient">The operating system</span>
+            <span className="text-gradient">Think. Plan. Build.</span>
             <br />
-            for AI-native builders.
+            Ship — from one workspace.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-base md:text-lg text-muted-foreground leading-relaxed">
-            Projects, tasks, knowledge, skills, and intelligent agents — unified in one
-            ridiculously fast workspace. Built for developers, founders, and creators.
+            Arvo is the AI-powered execution platform that orchestrates Claude, GPT, Gemini,
+            Lovable, v0, and Cursor — so you can take any idea from spark to deployed product.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link to="/signup">
