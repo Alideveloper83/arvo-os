@@ -19,6 +19,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppProjectsRouteImport } from './routes/_app.projects'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppBuilderRouteImport } from './routes/_app.builder'
 import { Route as AppAssistantRouteImport } from './routes/_app.assistant'
 
 const SignupRoute = SignupRouteImport.update({
@@ -70,6 +71,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBuilderRoute = AppBuilderRouteImport.update({
+  id: '/builder',
+  path: '/builder',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAssistantRoute = AppAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/assistant': typeof AppAssistantRoute
+  '/builder': typeof AppBuilderRoute
   '/dashboard': typeof AppDashboardRoute
   '/knowledge': typeof AppKnowledgeRoute
   '/projects': typeof AppProjectsRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/assistant': typeof AppAssistantRoute
+  '/builder': typeof AppBuilderRoute
   '/dashboard': typeof AppDashboardRoute
   '/knowledge': typeof AppKnowledgeRoute
   '/projects': typeof AppProjectsRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_app/assistant': typeof AppAssistantRoute
+  '/_app/builder': typeof AppBuilderRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/knowledge': typeof AppKnowledgeRoute
   '/_app/projects': typeof AppProjectsRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/assistant'
+    | '/builder'
     | '/dashboard'
     | '/knowledge'
     | '/projects'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/assistant'
+    | '/builder'
     | '/dashboard'
     | '/knowledge'
     | '/projects'
@@ -146,6 +157,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/_app/assistant'
+    | '/_app/builder'
     | '/_app/dashboard'
     | '/_app/knowledge'
     | '/_app/projects'
@@ -233,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/builder': {
+      id: '/_app/builder'
+      path: '/builder'
+      fullPath: '/builder'
+      preLoaderRoute: typeof AppBuilderRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/assistant': {
       id: '/_app/assistant'
       path: '/assistant'
@@ -245,6 +264,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAssistantRoute: typeof AppAssistantRoute
+  AppBuilderRoute: typeof AppBuilderRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
   AppProjectsRoute: typeof AppProjectsRoute
@@ -255,6 +275,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAssistantRoute: AppAssistantRoute,
+  AppBuilderRoute: AppBuilderRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,
   AppProjectsRoute: AppProjectsRoute,
