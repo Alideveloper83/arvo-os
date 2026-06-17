@@ -10,7 +10,7 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "XOS — The AI Operating System for Builders" },
+      { title: "Arvo — The AI Operating System for Builders" },
       { name: "description", content: "Projects, tasks, knowledge, skills, and agents — unified in one beautifully fast workspace." },
     ],
   }),
@@ -43,7 +43,7 @@ function Landing() {
         <div className="absolute inset-0 bg-radial-fade" />
         <div className="relative mx-auto max-w-6xl px-6 pt-24 pb-20 md:pt-32 md:pb-28 text-center">
           <Badge variant="secondary" className="mb-6 gap-1.5 border border-border/60 px-3 py-1 text-xs">
-            <Sparkles className="h-3 w-3 text-primary" /> Introducing XOS 1.0
+            <Sparkles className="h-3 w-3 text-primary" /> Introducing Arvo 1.0
           </Badge>
           <h1 className="mx-auto max-w-3xl text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05]">
             <span className="text-gradient">The operating system</span>
@@ -76,7 +76,7 @@ function Landing() {
                 <div className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
                 <div className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
                 <div className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
-                <div className="ml-3 font-mono text-[11px] text-muted-foreground">xos.app/dashboard</div>
+                <div className="ml-3 font-mono text-[11px] text-muted-foreground">arvo.app/dashboard</div>
               </div>
               <div className="grid grid-cols-12 min-h-[420px]">
                 <div className="col-span-3 border-r border-border/60 bg-sidebar p-3 hidden md:block">
@@ -183,7 +183,7 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-muted-foreground">
           <div className="flex items-center gap-3">
             <XosLogo />
-            <span>© 2026 XOS Labs</span>
+            <span>© 2026 Arvo Labs</span>
           </div>
           <div className="flex gap-5">
             <a href="#" className="hover:text-foreground">Privacy</a>

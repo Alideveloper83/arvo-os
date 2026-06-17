@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Flag, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/_app/tasks")({
-  head: () => ({ meta: [{ title: "Tasks — XOS" }] }),
+  head: () => ({ meta: [{ title: "Tasks — Arvo" }] }),
   component: TasksPage,
 });
 

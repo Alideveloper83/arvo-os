@@ -7,7 +7,7 @@ import { XosLogo } from "@/components/xos-logo";
 import { ArrowRight, Github } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — XOS" }] }),
+  head: () => ({ meta: [{ title: "Sign in — Arvo" }] }),
   component: LoginPage,
 });
 
@@ -28,7 +28,7 @@ export function AuthLayout({ mode }: { mode: "login" | "signup" }) {
         </div>
         <div className="relative">
           <blockquote className="max-w-md text-2xl font-medium leading-snug tracking-tight">
-            "XOS replaced Notion, Linear, and three custom dashboards. It's the first tool that feels like an extension of how I think."
+            "Arvo replaced Notion, Linear, and three custom dashboards. It's the first tool that feels like an extension of how I think."
           </blockquote>
           <p className="mt-5 text-sm text-muted-foreground">— Maya Chen, Founder at Lattice AI</p>
         </div>
@@ -42,7 +42,7 @@ export function AuthLayout({ mode }: { mode: "login" | "signup" }) {
             {isLogin ? "Welcome back" : "Create your account"}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            {isLogin ? "Sign in to your XOS workspace." : "Start building with XOS in seconds."}
+            {isLogin ? "Sign in to your Arvo workspace." : "Start building with Arvo in seconds."}
           </p>
 
           <div className="mt-7 space-y-2.5">

@@ -118,7 +118,7 @@ function AppSidebar() {
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-medium">Alex Karpov</p>
-              <p className="truncate text-[10px] text-muted-foreground">alex@xos.dev</p>
+              <p className="truncate text-[10px] text-muted-foreground">alex@arvo.dev</p>
             </div>
           )}
         </div>

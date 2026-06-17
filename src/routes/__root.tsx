@@ -15,7 +15,7 @@ function NotFoundComponent() {
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Error 404</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">Lost in the system</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This route doesn't exist in XOS. Let's get you back.
+          This route doesn't exist in Arvo. Let's get you back.
         </p>
         <Link
           to="/"
@@ -61,10 +61,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "XOS — AI Operating System for Builders" },
+      { title: "Arvo — AI Operating System for Builders" },
       { name: "description", content: "Projects, tasks, knowledge, skills, and AI workflows. One operating system for makers." },
       { name: "theme-color", content: "#0b0b12" },
-      { property: "og:title", content: "XOS — AI Operating System" },
+      { property: "og:title", content: "Arvo — AI Operating System" },
       { property: "og:description", content: "One OS to manage your work, knowledge, skills, and AI agents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

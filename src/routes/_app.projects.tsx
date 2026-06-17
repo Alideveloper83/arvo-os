@@ -8,12 +8,12 @@ import { Plus, MoreHorizontal, Filter, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_app/projects")({
-  head: () => ({ meta: [{ title: "Projects — XOS" }] }),
+  head: () => ({ meta: [{ title: "Projects — Arvo" }] }),
   component: ProjectsPage,
 });
 
 const projects = [
-  { name: "XOS Landing v2", status: "In progress", progress: 72, tasks: 24, done: 17, team: ["AK", "JS", "MC"], color: "from-primary/30 to-primary/5" },
+  { name: "Arvo Landing v2", status: "In progress", progress: 72, tasks: 24, done: 17, team: ["AK", "JS", "MC"], color: "from-primary/30 to-primary/5" },
   { name: "Agent SDK", status: "In progress", progress: 45, tasks: 38, done: 17, team: ["JS", "DR"], color: "from-success/30 to-success/5" },
   { name: "Mobile companion", status: "Planning", progress: 12, tasks: 16, done: 2, team: ["MC"], color: "from-warning/30 to-warning/5" },
   { name: "Knowledge graph", status: "In progress", progress: 88, tasks: 12, done: 11, team: ["AK", "DR", "MC"], color: "from-fuchsia-500/30 to-fuchsia-500/5" },
