@@ -23,6 +23,7 @@ const nav = [
   { title: "Knowledge", url: "/knowledge", icon: BookOpen },
   { title: "Skills", url: "/skills", icon: Sparkles },
   { title: "AI Assistant", url: "/assistant", icon: Bot },
+  { title: "Builder", url: "/builder", icon: Hammer },
 ];
 
 const workspace = [
