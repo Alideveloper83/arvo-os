@@ -10,8 +10,8 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Arvo — The AI Operating System for Builders" },
-      { name: "description", content: "Projects, tasks, knowledge, skills, and agents — unified in one beautifully fast workspace." },
+      { title: "Arvo — The AI Execution Platform for Builders" },
+      { name: "description", content: "Think, plan, build, deploy, and manage projects from one AI-powered workspace. Arvo orchestrates Claude, GPT, Gemini, Lovable, v0, and Cursor for you." },
     ],
   }),
   component: Landing,
