@@ -106,7 +106,7 @@ function WorkspacePage() {
 
   return (
     <div className="h-[calc(100vh-3rem)] overflow-hidden">
-      <ResizablePanelGroup direction="horizontal">
+      <ResizablePanelGroup orientation="horizontal">
         {/* LEFT */}
         <ResizablePanel defaultSize={20} minSize={15} maxSize={30} className="hidden md:block">
           <LeftPanel
