@@ -1,0 +1,145 @@
+// Mock data store for Arvo (client-side, localStorage-backed where useful)
+
+export type Project = {
+  id: string;
+  name: string;
+  description: string;
+  progress: number;
+  status: "active" | "planning" | "shipped" | "paused";
+  updatedAt: string;
+  icon: string;
+};
+
+export type Conversation = {
+  id: string;
+  title: string;
+  pinned: boolean;
+  updatedAt: string;
+  messages: Message[];
+};
+
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+  artifact?: Artifact;
+  attachments?: { name: string; size: string; type: string }[];
+};
+
+export type Artifact = {
+  id: string;
+  type: "document" | "code" | "table" | "checklist";
+  title: string;
+  body: string;
+};
+
+export type Notification = {
+  id: string;
+  title: string;
+  description: string;
+  time: string;
+  read: boolean;
+  kind: "deploy" | "task" | "comment" | "system" | "ai";
+};
+
+export type ActivityItem = {
+  id: string;
+  kind: "project" | "task" | "doc" | "deploy" | "comment";
+  text: string;
+  target: string;
+  time: string;
+};
+
+export type MemoryItem = { id: string; label: string; value: string };
+export type Skill = { id: string; name: string; description: string; enabled: boolean };
+
+export const initialProjects: Project[] = [
+  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", updatedAt: "2h ago", icon: "🧠" },
+  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", updatedAt: "Yesterday", icon: "💸" },
+  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", updatedAt: "3d ago", icon: "📚" },
+  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", updatedAt: "1w ago", icon: "✏️" },
+];
+
+export const initialConversations: Conversation[] = [
+  {
+    id: "c1",
+    title: "Build Student Budget Tracker",
+    pinned: true,
+    updatedAt: "2m ago",
+    messages: [
+      { id: "m1", role: "user", content: "Help me scope a student budget tracker MVP.", createdAt: "10:02" },
+      { id: "m2", role: "assistant", content: "Here's a minimal scope for a v1 you could ship in 2 weeks:\n\n- **Auth**: email + Google\n- **Accounts**: connect via Plaid (sandbox first)\n- **Categories**: 8 defaults, custom add\n- **Insights**: monthly spend, top categories, savings rate\n\nWant me to draft a PRD?", createdAt: "10:02",
+        artifact: { id: "a1", type: "document", title: "Student Budget Tracker — PRD v0.1", body: "# Student Budget Tracker — PRD\n\n## Problem\nStudents lack a simple tool to track spending across cash, debit, and Venmo.\n\n## Users\n- Undergrads (18–24)\n- Grad students on stipends\n\n## Goals\n1. Connect accounts in <2 min\n2. Surface overspend in real time\n3. Weekly digest via email\n\n## Non-goals\n- Investing\n- Tax filing\n\n## Milestones\n- Week 1: Auth + Plaid sandbox\n- Week 2: Dashboard + categories\n- Week 3: Digest + polish" } },
+    ],
+  },
+  { id: "c2", title: "Research AI Agents", pinned: true, updatedAt: "1h ago",
+    messages: [{ id: "m3", role: "user", content: "Compare AutoGPT, CrewAI, and LangGraph.", createdAt: "09:14" }] },
+  { id: "c3", title: "Marketing Strategy", pinned: false, updatedAt: "Yesterday",
+    messages: [{ id: "m4", role: "user", content: "Draft a launch plan for Arvo.", createdAt: "Yesterday" }] },
+  { id: "c4", title: "SaaS Roadmap", pinned: false, updatedAt: "2d ago", messages: [] },
+];
+
+export const initialNotifications: Notification[] = [
+  { id: "n1", title: "Deployment succeeded", description: "arvo-landing deployed to production", time: "2m ago", read: false, kind: "deploy" },
+  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h ago", read: false, kind: "task" },
+  { id: "n3", title: "New comment from Maya", description: "On Q1 Roadmap: 'love this direction'", time: "3h ago", read: false, kind: "comment" },
+  { id: "n4", title: "Agent finished", description: "Weekly digest is ready to review", time: "5h ago", read: true, kind: "ai" },
+  { id: "n5", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d ago", read: true, kind: "system" },
+];
+
+export const initialActivity: ActivityItem[] = [
+  { id: "a1", kind: "deploy", text: "deployed", target: "arvo-landing", time: "2m" },
+  { id: "a2", kind: "task", text: "completed task", target: "Design review", time: "1h" },
+  { id: "a3", kind: "doc", text: "uploaded", target: "research-notes.pdf", time: "2h" },
+  { id: "a4", kind: "comment", text: "commented on", target: "Q1 Roadmap", time: "3h" },
+  { id: "a5", kind: "project", text: "created", target: "Onboarding flow", time: "5h" },
+  { id: "a6", kind: "deploy", text: "preview built for", target: "feature/builder", time: "Yesterday" },
+];
+
+export const initialMemory: MemoryItem[] = [
+  { id: "mem1", label: "Role", value: "Founder & full-stack engineer" },
+  { id: "mem2", label: "Stack", value: "TanStack Start, Tailwind, Supabase" },
+  { id: "mem3", label: "Tone", value: "Direct, concise, no filler" },
+  { id: "mem4", label: "Current focus", value: "Shipping Arvo v1 in Q3" },
+];
+
+export const initialSkills: Skill[] = [
+  { id: "s1", name: "React Expert", description: "Modern React, hooks, RSC", enabled: true },
+  { id: "s2", name: "Brand Strategist", description: "Naming, positioning, voice", enabled: true },
+  { id: "s3", name: "Research Analyst", description: "Web research with citations", enabled: false },
+  { id: "s4", name: "Database Architect", description: "Schema design, RLS, perf", enabled: true },
+];
+
+export const aiSuggestions = [
+  "Generate PRD",
+  "Create Roadmap",
+  "Analyze Uploaded File",
+  "Research Competitors",
+  "Create UI Design",
+];
+
+export const heroExamples = [
+  "Build a SaaS product",
+  "Research AI agents",
+  "Generate a PRD",
+  "Create a marketing plan",
+];
+
+export function greeting() {
+  const h = new Date().getHours();
+  if (h < 5) return "Working late";
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+// Mock AI response generator
+export function mockAIReply(prompt: string): string {
+  const p = prompt.toLowerCase();
+  if (p.includes("prd")) return "Drafting a PRD now. I'll cover problem, users, goals, non-goals, and milestones — let me know if you want a specific template.";
+  if (p.includes("roadmap")) return "Here's a 6-week roadmap split into discovery, build, and launch phases. I can expand any phase into tasks.";
+  if (p.includes("research")) return "I'll pull the top 5 sources and synthesize. Want citations inline or as footnotes?";
+  if (p.includes("design") || p.includes("ui")) return "I can spec the screens, components, and interaction states. Should I start with a flow diagram?";
+  return "Got it. Here's how I'd approach this:\n\n1. Clarify the goal and constraints\n2. Break it into 3–5 milestones\n3. Identify the first concrete action\n\nWant me to expand any of these?";
+}
