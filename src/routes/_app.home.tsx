@@ -1,15 +1,16 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  ArrowUp, Hammer, FolderPlus, Search, Upload, Sparkles, RefreshCw, GitBranch, CheckSquare,
-  FileText, MessageSquare, FolderKanban, ArrowRight, Clock, Plus,
+  ArrowUp, Mic, Paperclip, Sparkles, RefreshCw, GitBranch, CheckSquare,
+  FileText, Bot, FolderKanban, ArrowRight, Activity, Hammer, Search,
+  FolderPlus, Upload, FileSignature, GitFork, CheckCircle2, AlertTriangle, AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { initialProjects, initialActivity, heroExamples, greeting } from "@/lib/mock-data";
+import { initialProjects, initialActivity, initialTasks, greeting, type ProjectHealth, type ActivityKind, type ActivityItem } from "@/lib/mock-data";
 import { toast } from "sonner";
 import { auth } from "@/lib/mock-auth";
 
@@ -18,26 +19,34 @@ export const Route = createFileRoute("/_app/home")({
   component: HomePage,
 });
 
-const quickActions = [
-  { icon: Hammer, title: "Build Something", desc: "Start the builder workspace", color: "from-violet-500/20 to-violet-500/0", path: "/builder" as const },
-  { icon: FolderPlus, title: "Create Project", desc: "Spin up a new initiative", color: "from-emerald-500/20 to-emerald-500/0", path: "/projects" as const },
-  { icon: Search, title: "Research Topic", desc: "AI-assisted research", color: "from-sky-500/20 to-sky-500/0", path: "/workspace" as const },
-  { icon: Upload, title: "Upload Document", desc: "Add to knowledge base", color: "from-amber-500/20 to-amber-500/0", path: "/knowledge" as const },
+const quickChips = [
+  { icon: Hammer, label: "Build Product" },
+  { icon: Search, label: "Research Topic" },
+  { icon: FolderPlus, label: "Create Project" },
+  { icon: Upload, label: "Upload Document" },
+  { icon: FileSignature, label: "Generate PRD" },
+  { icon: GitFork, label: "Analyze Repository" },
 ];
 
-const initialBriefing = [
-  "You have 3 active projects in flight.",
-  "2 tasks are overdue — both on Arvo Platform.",
-  "Your Vercel deployment for arvo-landing succeeded.",
-  "Suggested next step: Finish Builder Workspace design.",
-];
+const initialBriefing = {
+  tasks: initialTasks.filter((t) => !t.done).slice(0, 3),
+  suggestions: ["Ship the workspace polish pass", "Review the Q1 roadmap doc", "Cut a preview build of feature/builder"],
+  deploys: ["arvo-landing → production · success"],
+  activity: ["Maya commented on Q1 Roadmap"],
+};
 
-const altBriefing = [
-  "Focus time today: 4h 12m logged so far.",
-  "1 PR awaiting your review on arvo-core.",
-  "Maya commented on the Q1 Roadmap document.",
-  "Suggested next step: Ship the workspace v1 polish pass.",
-];
+const altBriefing = {
+  tasks: initialTasks.filter((t) => !t.done).slice(1, 4),
+  suggestions: ["Draft launch tweet thread", "Sketch Budget Tracker schema", "Outline Builder Workspace API"],
+  deploys: ["arvo-core → preview · queued"],
+  activity: ["Agent finished weekly digest"],
+};
+
+const healthMap: Record<ProjectHealth, { label: string; color: string; bg: string; Icon: typeof CheckCircle2 }> = {
+  healthy: { label: "Healthy", color: "text-success", bg: "bg-success/10", Icon: CheckCircle2 },
+  attention: { label: "Needs Attention", color: "text-warning", bg: "bg-warning/10", Icon: AlertTriangle },
+  risk: { label: "At Risk", color: "text-destructive", bg: "bg-destructive/10", Icon: AlertCircle },
+};
 
 function HomePage() {
   const navigate = useNavigate();
@@ -60,197 +69,227 @@ function HomePage() {
       setBriefing((b) => (b === initialBriefing ? altBriefing : initialBriefing));
       setRefreshing(false);
       toast("Briefing refreshed");
-    }, 800);
+    }, 700);
   };
-
-  const activityIcon = (k: string) => {
-    const m: Record<string, typeof GitBranch> = { deploy: GitBranch, task: CheckSquare, doc: FileText, comment: MessageSquare, project: FolderKanban };
-    return m[k] || Clock;
-  };
-
-  if (projects.length === 0) {
-    return <EmptyState />;
-  }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 md:py-14 space-y-12">
-      {/* HERO */}
-      <section className="text-center space-y-6 animate-fade-up">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-mono">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
-          <h1 className="mt-2 text-3xl md:text-5xl font-semibold tracking-tight">
-            {greeting()}, <span className="text-gradient">{name}</span>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
+      {/* COMPACT GREETING */}
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-mono">
+            {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+          </p>
+          <h1 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight truncate">
+            {greeting()}, <span className="text-foreground/90">{name}</span>
           </h1>
-          <p className="mt-2 text-sm md:text-base text-muted-foreground">What would you like to do today?</p>
         </div>
+        <Button variant="outline" size="sm" className="h-8 gap-1.5 shrink-0" onClick={() => navigate({ to: "/workspace" })}>
+          <Sparkles className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Open Workspace</span>
+        </Button>
+      </div>
 
-        <div className="mx-auto max-w-2xl">
-          <div className="group relative rounded-2xl border border-border bg-card shadow-elevated transition-all focus-within:border-primary/50 focus-within:shadow-glow">
+      {/* AI COMMAND CENTER */}
+      <section className="rounded-2xl border border-border bg-card shadow-elevated overflow-hidden">
+        <div className="border-b border-border bg-gradient-to-r from-primary/[0.06] via-card to-card px-4 py-2 flex items-center gap-2">
+          <span className="grid h-5 w-5 place-items-center rounded-md bg-primary/15">
+            <Sparkles className="h-3 w-3 text-primary" />
+          </span>
+          <span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Command Center</span>
+          <span className="ml-auto text-[10px] text-muted-foreground hidden sm:inline">⌘K for palette · ⏎ to send</span>
+        </div>
+        <div className="p-3">
+          <div className="relative rounded-xl border border-border/60 bg-background focus-within:border-primary/50 focus-within:shadow-glow transition-all">
             <Textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-              placeholder="Ask Arvo anything..."
-              className="min-h-[100px] resize-none border-0 bg-transparent px-5 pt-4 pb-12 text-sm focus-visible:ring-0"
+              placeholder="Ask Arvo to build, research, plan, or analyze…"
+              className="min-h-[88px] resize-none border-0 bg-transparent px-4 pt-3 pb-12 text-sm focus-visible:ring-0"
             />
-            <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
-              <Button size="icon" className="h-8 w-8 rounded-lg" onClick={submit} disabled={!prompt.trim()}>
-                <ArrowUp className="h-4 w-4" />
+            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+              <div className="flex items-center gap-0.5">
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast("Attach file")} aria-label="Attach file">
+                  <Paperclip className="h-3.5 w-3.5" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast("Voice input coming soon")} aria-label="Voice input">
+                  <Mic className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+              <Button size="icon" className="h-7 w-7 rounded-lg" onClick={submit} disabled={!prompt.trim()}>
+                <ArrowUp className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-            {heroExamples.map((ex) => (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {quickChips.map((c) => (
               <button
-                key={ex}
-                onClick={() => setPrompt(ex)}
-                className="rounded-full border border-border/60 bg-card/60 px-3 py-1 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                key={c.label}
+                onClick={() => setPrompt(c.label + ": ")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
               >
-                {ex}
+                <c.icon className="h-3 w-3" />
+                {c.label}
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* QUICK ACTIONS */}
-      <section>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {quickActions.map((a) => (
-            <button
-              key={a.title}
-              onClick={() => navigate({ to: a.path })}
-              className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 text-left transition-all hover:border-primary/40 hover:-translate-y-0.5"
-            >
-              <div className={`absolute inset-0 bg-gradient-to-br ${a.color} opacity-0 group-hover:opacity-100 transition-opacity`} />
-              <div className="relative">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-muted">
-                  <a.icon className="h-4 w-4" />
-                </div>
-                <h3 className="mt-3 text-sm font-medium">{a.title}</h3>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">{a.desc}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* CONTINUE WORKING + BRIEFING */}
+      {/* PROJECTS + BRIEFING */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium">Continue working</h2>
+            <h2 className="text-sm font-medium">Active projects</h2>
             <Link to="/projects" className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
               View all <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {projects.map((p) => (
-              <div key={p.id} className="group rounded-xl border border-border bg-card p-4 hover:border-primary/40 transition-colors">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-lg">{p.icon}</span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{p.name}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{p.description}</p>
+            {projects.map((p) => {
+              const h = healthMap[p.health];
+              return (
+                <Link
+                  to="/projects/$id"
+                  params={{ id: p.id }}
+                  key={p.id}
+                  className="group rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:-translate-y-0.5 transition-all"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-lg shrink-0">{p.icon}</span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{p.name}</p>
+                        <p className="text-[10px] text-muted-foreground font-mono">Updated {p.updatedAt}</p>
+                      </div>
                     </div>
+                    {p.aiActive && (
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] text-primary">
+                        <span className="h-1 w-1 rounded-full bg-primary animate-pulse" />
+                        AI
+                      </span>
+                    )}
                   </div>
-                  <Badge variant="secondary" className="text-[10px] capitalize shrink-0">{p.status}</Badge>
-                </div>
-                <div className="mt-4">
-                  <div className="flex justify-between text-[11px] mb-1.5">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span className="font-mono">{p.progress}%</span>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] ${h.bg} ${h.color}`}>
+                      <h.Icon className="h-2.5 w-2.5" /> {h.label}
+                    </span>
+                    <Badge variant="secondary" className="text-[10px] capitalize">{p.status}</Badge>
                   </div>
-                  <Progress value={p.progress} className="h-1" />
-                </div>
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground font-mono">Updated {p.updatedAt}</span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 text-[11px] opacity-60 group-hover:opacity-100"
-                    onClick={() => { toast(`Opening ${p.name}`); navigate({ to: "/projects" }); }}
-                  >
-                    Open <ArrowRight className="ml-1 h-3 w-3" />
-                  </Button>
-                </div>
-              </div>
-            ))}
+                  <div className="mt-3">
+                    <div className="flex justify-between text-[10px] mb-1.5 text-muted-foreground">
+                      <span>{p.tasks.done}/{p.tasks.total} tasks</span>
+                      <span className="font-mono">{p.progress}%</span>
+                    </div>
+                    <Progress value={p.progress} className="h-1" />
+                  </div>
+                  <p className="mt-3 text-[10px] text-muted-foreground font-mono">Last AI · {p.lastAiActivity}</p>
+                </Link>
+              );
+            })}
           </div>
         </div>
 
         {/* DAILY BRIEFING */}
-        <div className="rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5">
-          <div className="flex items-center justify-between">
+        <aside className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-gradient-to-br from-primary/[0.08] via-card to-card">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
               <h3 className="text-sm font-medium">Daily briefing</h3>
             </div>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshBriefing} disabled={refreshing}>
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={refreshBriefing} disabled={refreshing}>
+              <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
             </Button>
           </div>
-          <p className="text-[11px] text-muted-foreground">Synthesized {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
-          <div className="mt-4 space-y-2.5">
+          <div className="divide-y divide-border">
             {refreshing ? (
-              <>
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-5/6" />
-                <Skeleton className="h-4 w-4/6" />
-                <Skeleton className="h-4 w-3/4" />
-              </>
+              <div className="p-4 space-y-2">
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-5/6" />
+                <Skeleton className="h-3 w-3/4" />
+              </div>
             ) : (
-              briefing.map((b, i) => (
-                <div key={i} className="flex gap-2 text-xs leading-relaxed">
-                  <span className="text-primary mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" />
-                  <span>{b}</span>
-                </div>
-              ))
+              <>
+                <BriefingBlock icon={CheckSquare} label="Tasks due today">
+                  {briefing.tasks.map((t) => (
+                    <li key={t.id} className="flex items-center justify-between gap-2">
+                      <span className="truncate">{t.title}</span>
+                      <span className={`shrink-0 text-[9px] font-mono uppercase ${t.priority === "high" ? "text-destructive" : "text-muted-foreground"}`}>{t.priority}</span>
+                    </li>
+                  ))}
+                </BriefingBlock>
+                <BriefingBlock icon={Sparkles} label="AI suggestions">
+                  {briefing.suggestions.map((s) => (<li key={s}>{s}</li>))}
+                </BriefingBlock>
+                <BriefingBlock icon={GitBranch} label="Deployments">
+                  {briefing.deploys.map((s) => (<li key={s} className="font-mono text-[10.5px]">{s}</li>))}
+                </BriefingBlock>
+                <BriefingBlock icon={Activity} label="Recent activity">
+                  {briefing.activity.map((s) => (<li key={s}>{s}</li>))}
+                </BriefingBlock>
+              </>
             )}
           </div>
-        </div>
+        </aside>
       </section>
 
-      {/* RECENT ACTIVITY */}
+      {/* RECENT ACTIVITY — GROUPED */}
       <section>
-        <h2 className="text-sm font-medium mb-3">Recent activity</h2>
-        <div className="rounded-xl border border-border bg-card divide-y divide-border max-h-[400px] overflow-y-auto">
-          {initialActivity.map((a) => {
-            const Icon = activityIcon(a.kind);
-            return (
-              <div key={a.id} className="flex items-center gap-3 px-4 py-3 hover:bg-accent/30 transition-colors">
-                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted">
-                  <Icon className="h-3.5 w-3.5" />
-                </div>
-                <p className="flex-1 min-w-0 text-xs">
-                  <span className="text-muted-foreground">You {a.text} </span>
-                  <span className="font-medium">{a.target}</span>
-                </p>
-                <span className="text-[10px] text-muted-foreground font-mono">{a.time}</span>
-              </div>
-            );
-          })}
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-medium">Recent activity</h2>
+          <span className="text-[10px] text-muted-foreground font-mono">Last 24h</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          <ActivityGroup label="Deployments" kind="deploy" items={initialActivity.filter((a) => a.kind === "deploy")} />
+          <ActivityGroup label="Tasks" kind="task" items={initialActivity.filter((a) => a.kind === "task")} />
+          <ActivityGroup label="Documents" kind="doc" items={initialActivity.filter((a) => a.kind === "doc")} />
+          <ActivityGroup label="AI Actions" kind="ai" items={[...initialActivity.filter((a) => a.kind === "ai"), ...initialActivity.filter((a) => a.kind === "project")]} />
         </div>
       </section>
     </div>
   );
 }
 
-function EmptyState() {
-  const navigate = useNavigate();
+function BriefingBlock({ icon: Icon, label, children }: { icon: typeof Sparkles; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-6">
-      <div className="text-center max-w-md">
-        <div className="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-primary/30 to-primary/0 ring-1 ring-inset ring-primary/20">
-          <Sparkles className="h-8 w-8 text-primary" />
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight">Let's build something.</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Your workspace is empty. Create your first project to get started.</p>
-        <Button className="mt-6 gap-2" onClick={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
-          <Plus className="h-4 w-4" /> Create First Project
-        </Button>
+    <div className="px-4 py-3">
+      <div className="flex items-center gap-1.5 mb-1.5">
+        <Icon className="h-3 w-3 text-muted-foreground" />
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{label}</span>
       </div>
+      <ul className="space-y-1 text-[11.5px] text-foreground/85 [&>li]:leading-snug">
+        {children}
+      </ul>
+    </div>
+  );
+}
+
+function ActivityGroup({ label, kind, items }: { label: string; kind: ActivityKind | "ai"; items: ActivityItem[] }) {
+  const icons: Record<string, typeof GitBranch> = {
+    deploy: GitBranch, task: CheckSquare, doc: FileText, ai: Bot, project: FolderKanban,
+  };
+  const Icon = icons[kind] || Bot;
+  return (
+    <div className="rounded-xl border border-border bg-card">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
+        <div className="grid h-6 w-6 place-items-center rounded-md bg-muted">
+          <Icon className="h-3 w-3" />
+        </div>
+        <span className="text-xs font-medium">{label}</span>
+        <span className="ml-auto text-[10px] text-muted-foreground font-mono">{items.length}</span>
+      </div>
+      <ul className="divide-y divide-border">
+        {items.length === 0 && <li className="px-3 py-4 text-center text-[11px] text-muted-foreground">Nothing yet</li>}
+        {items.slice(0, 4).map((a) => (
+          <li key={a.id} className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+            <span className="truncate">
+              <span className="text-muted-foreground">{a.text} </span>
+              <span className="font-medium">{a.target}</span>
+            </span>
+            <span className="text-[10px] text-muted-foreground font-mono shrink-0">{a.time}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
