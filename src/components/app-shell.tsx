@@ -225,10 +225,6 @@ function NotificationBell() {
     return map[k] || Bell;
   };
 
-  const [activeKind, setActiveKind] = useState<string | null>(null);
-  const finalShown = activeKind ? shown.filter((i) => i.kind === activeKind) : shown;
-  void finalShown;
-
   return (
     <Sheet>
       <SheetTrigger asChild>
