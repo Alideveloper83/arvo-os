@@ -2,8 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowLeft, MoreHorizontal, Sparkles, CheckCircle2, AlertTriangle, AlertCircle, FileText,
-  CheckSquare, GitBranch, Activity, Settings as SettingsIcon, Hammer, MessageSquare,
-  Plus, ExternalLink, Clock,
+  CheckSquare, GitBranch, Activity, Hammer, MessageSquare,
+  Plus, Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
