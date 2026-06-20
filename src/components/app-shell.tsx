@@ -101,7 +101,7 @@ function AppSidebar() {
                   {initialProjects.slice(0, 4).map((p) => (
                     <SidebarMenuItem key={p.id}>
                       <SidebarMenuButton asChild tooltip={p.name}>
-                        <Link to="/projects" className="gap-2.5">
+                        <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5">
                           <span className="text-xs">{p.icon}</span>
                           <span className="truncate">{p.name}</span>
                         </Link>
