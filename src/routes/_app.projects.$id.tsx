@@ -325,4 +325,3 @@ function SettingsTab({ project }: { project: typeof initialProjects[0] }) {
 }
 
 // silence unused
-void ExternalLink;
