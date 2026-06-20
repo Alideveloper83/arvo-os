@@ -101,7 +101,7 @@ function AppSidebar() {
                   {initialProjects.slice(0, 4).map((p) => (
                     <SidebarMenuItem key={p.id}>
                       <SidebarMenuButton asChild tooltip={p.name}>
-                        <Link to="/projects" className="gap-2.5">
+                        <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5">
                           <span className="text-xs">{p.icon}</span>
                           <span className="truncate">{p.name}</span>
                         </Link>
@@ -221,7 +221,7 @@ function NotificationBell() {
   const shown = filter === "unread" ? items.filter((i) => !i.read) : items;
 
   const kindIcon = (k: string) => {
-    const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, comment: MessageSquare, ai: Bot, system: Bell };
+    const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, project: MessageSquare, ai: Bot, system: Bell };
     return map[k] || Bell;
   };
 

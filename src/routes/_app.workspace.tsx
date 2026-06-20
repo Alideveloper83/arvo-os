@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus, Search, MessageSquare, Pin, MoreHorizontal, Trash2, Edit3, PinOff, Send, Paperclip,
-  Sparkles, Copy, RefreshCw, ThumbsUp, ThumbsDown, Share2, Download, FileText, X, Check,
+  Sparkles, Copy, RefreshCw, ThumbsUp, ThumbsDown, Share2, Download, FileText, X,
   Code as CodeIcon, ListChecks, Table as TableIcon, ChevronRight, Maximize2, Minimize2,
-  Brain, Wand2, Database, Compass, Layout, BookOpen,
+  Wand2, Database, Compass, Layout, Folder, Target, Activity, BookOpen, Sparkles as SparklesIcon,
+  PanelLeft, PanelRight, Mic,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,17 +14,15 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  ResizablePanelGroup, ResizablePanel, ResizableHandle,
-} from "@/components/ui/resizable";
+import { Progress } from "@/components/ui/progress";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import {
-  initialConversations, initialMemory, initialSkills, aiSuggestions, mockAIReply,
-  type Conversation, type Message, type Artifact, type MemoryItem, type Skill,
+  initialConversations, initialSkills, mockAIReply,
+  type Conversation, type Message, type Artifact, type Skill,
 } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/_app/workspace")({
@@ -34,10 +33,11 @@ export const Route = createFileRoute("/_app/workspace")({
 function WorkspacePage() {
   const [conversations, setConversations] = useState<Conversation[]>(initialConversations);
   const [activeId, setActiveId] = useState<string>(initialConversations[0].id);
-  const [memory, setMemory] = useState<MemoryItem[]>(initialMemory);
   const [skills, setSkills] = useState<Skill[]>(initialSkills);
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
   const active = conversations.find((c) => c.id === activeId)!;
 
   const updateConv = (id: string, fn: (c: Conversation) => Conversation) => {
@@ -52,9 +52,8 @@ function WorkspacePage() {
       createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       attachments,
     };
-    updateConv(activeId, (c) => ({ ...c, messages: [...c.messages, userMsg], updatedAt: "now" }));
+    updateConv(activeId, (c) => ({ ...c, messages: [...c.messages, userMsg], updatedAt: "now", preview: text }));
 
-    // streaming mock
     const replyId = crypto.randomUUID();
     updateConv(activeId, (c) => ({
       ...c,
@@ -83,12 +82,8 @@ function WorkspacePage() {
 
   const renameChat = (id: string) => {
     const next = prompt("Rename chat:");
-    if (next?.trim()) {
-      updateConv(id, (c) => ({ ...c, title: next.trim() }));
-      toast("Chat renamed");
-    }
+    if (next?.trim()) { updateConv(id, (c) => ({ ...c, title: next.trim() })); toast("Chat renamed"); }
   };
-
   const deleteChat = (id: string) => {
     setConversations((cs) => cs.filter((c) => c.id !== id));
     if (id === activeId) {
@@ -97,71 +92,69 @@ function WorkspacePage() {
     }
     toast("Chat deleted");
   };
+  const togglePin = (id: string) => updateConv(id, (c) => ({ ...c, pinned: !c.pinned }));
 
-  const togglePin = (id: string) => {
-    updateConv(id, (c) => ({ ...c, pinned: !c.pinned }));
-  };
+  const ConvListContent = (
+    <ConversationList
+      conversations={conversations}
+      activeId={activeId}
+      onSelect={setActiveId}
+      onNew={newChat}
+      onRename={renameChat}
+      onDelete={deleteChat}
+      onTogglePin={togglePin}
+    />
+  );
 
-  const openArtifact = (a: Artifact) => setArtifact(a);
+  const ContextContent = (
+    <ContextPanel skills={skills} setSkills={setSkills} />
+  );
 
   return (
-    <div className="h-[calc(100vh-3rem)] overflow-hidden">
-      <ResizablePanelGroup orientation="horizontal">
-        {/* LEFT */}
-        <ResizablePanel defaultSize={20} minSize={15} maxSize={30} className="hidden md:block">
-          <LeftPanel
-            conversations={conversations}
-            activeId={activeId}
-            onSelect={setActiveId}
-            onNew={newChat}
-            onRename={renameChat}
-            onDelete={deleteChat}
-            onTogglePin={togglePin}
+    <div className="flex h-[calc(100vh-3rem)] overflow-hidden">
+      {/* Conversation List — fixed 280px */}
+      {leftOpen && (
+        <div className="hidden md:flex w-[280px] shrink-0 border-r border-border bg-sidebar/40">
+          {ConvListContent}
+        </div>
+      )}
+
+      {/* Chat area — flexible */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <ChatHeader
+          conversation={active}
+          leftOpen={leftOpen}
+          rightOpen={rightOpen && !artifact}
+          onToggleLeft={() => setLeftOpen((v) => !v)}
+          onToggleRight={() => setRightOpen((v) => !v)}
+          mobileLeft={ConvListContent}
+          mobileRight={ContextContent}
+        />
+        <ChatBody
+          conversation={active}
+          onSend={sendMessage}
+          onOpenArtifact={setArtifact}
+        />
+      </div>
+
+      {/* Artifact panel — replaces context when open */}
+      {artifact && !fullscreen && (
+        <div className="hidden lg:flex w-[420px] shrink-0 border-l border-border">
+          <ArtifactPanel
+            artifact={artifact}
+            onClose={() => setArtifact(null)}
+            fullscreen={false}
+            onToggleFullscreen={() => setFullscreen(true)}
           />
-        </ResizablePanel>
-        <ResizableHandle withHandle className="hidden md:flex" />
+        </div>
+      )}
 
-        {/* CENTER */}
-        <ResizablePanel defaultSize={artifact ? 50 : 60}>
-          <CenterPanel
-            conversation={active}
-            onSend={sendMessage}
-            onOpenArtifact={openArtifact}
-            onMobileToggleLeft={() => {}}
-          />
-        </ResizablePanel>
-
-        {/* ARTIFACT */}
-        {artifact && (
-          <>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={30} minSize={20}>
-              <ArtifactPanel
-                artifact={artifact}
-                onClose={() => setArtifact(null)}
-                fullscreen={fullscreen}
-                onToggleFullscreen={() => setFullscreen((f) => !f)}
-              />
-            </ResizablePanel>
-          </>
-        )}
-
-        {/* RIGHT */}
-        {!artifact && (
-          <>
-            <ResizableHandle withHandle className="hidden lg:flex" />
-            <ResizablePanel defaultSize={22} minSize={18} maxSize={32} className="hidden lg:block">
-              <RightPanel
-                memory={memory}
-                setMemory={setMemory}
-                skills={skills}
-                setSkills={setSkills}
-                onSuggestion={(s) => sendMessage(s)}
-              />
-            </ResizablePanel>
-          </>
-        )}
-      </ResizablePanelGroup>
+      {/* Context — fixed 320px */}
+      {!artifact && rightOpen && (
+        <div className="hidden lg:flex w-[320px] shrink-0 border-l border-border bg-sidebar/30">
+          {ContextContent}
+        </div>
+      )}
 
       {fullscreen && artifact && (
         <div className="fixed inset-0 z-50 bg-background">
@@ -177,8 +170,8 @@ function WorkspacePage() {
   );
 }
 
-/* ---------- LEFT PANEL ---------- */
-function LeftPanel({
+/* ---------- CONVERSATION LIST (280px) ---------- */
+function ConversationList({
   conversations, activeId, onSelect, onNew, onRename, onDelete, onTogglePin,
 }: {
   conversations: Conversation[]; activeId: string;
@@ -191,27 +184,21 @@ function LeftPanel({
   const recent = filtered.filter((c) => !c.pinned);
 
   return (
-    <div className="flex h-full flex-col border-r border-border bg-sidebar/50">
+    <div className="flex h-full w-full flex-col">
       <div className="p-3 space-y-2 border-b border-border">
         <Button size="sm" className="h-8 w-full gap-1.5 justify-start" onClick={onNew}>
           <Plus className="h-3.5 w-3.5" /> New chat
         </Button>
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats..." className="h-7 pl-7 text-xs" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats…" className="h-8 pl-7 text-xs" />
         </div>
       </div>
       <ScrollArea className="flex-1">
-        <div className="p-2 space-y-3">
-          {pinned.length > 0 && (
-            <ConvSection title="Pinned" items={pinned} activeId={activeId} onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />
-          )}
-          {recent.length > 0 && (
-            <ConvSection title="Recent" items={recent} activeId={activeId} onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />
-          )}
-          {filtered.length === 0 && (
-            <div className="p-6 text-center text-xs text-muted-foreground">No matching chats</div>
-          )}
+        <div className="p-2 space-y-4">
+          {pinned.length > 0 && <ConvSection title="Pinned" items={pinned} activeId={activeId} onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />}
+          {recent.length > 0 && <ConvSection title="Recent" items={recent} activeId={activeId} onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />}
+          {filtered.length === 0 && <div className="p-6 text-center text-xs text-muted-foreground">No matching chats</div>}
         </div>
       </ScrollArea>
     </div>
@@ -226,33 +213,33 @@ function ConvSection({
 }) {
   return (
     <div>
-      <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">{title}</div>
+      <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{title}</div>
       <div className="space-y-0.5">
         {items.map((c) => (
           <div
             key={c.id}
-            className={`group flex items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors ${c.id === activeId ? "bg-accent" : "hover:bg-accent/50"}`}
+            className={`group flex items-start gap-2 rounded-md px-2 py-2 text-xs transition-colors cursor-pointer ${c.id === activeId ? "bg-accent" : "hover:bg-accent/50"}`}
+            onClick={() => onSelect(c.id)}
           >
-            <button onClick={() => onSelect(c.id)} className="flex flex-1 min-w-0 items-center gap-2 text-left">
-              <MessageSquare className="h-3 w-3 text-muted-foreground shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate">{c.title}</p>
-                <p className="text-[10px] text-muted-foreground">{c.updatedAt}</p>
+            <span className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${c.id === activeId ? "bg-primary" : "bg-transparent"}`} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1 justify-between">
+                <p className="truncate font-medium">{c.title}</p>
+                <span className="text-[10px] text-muted-foreground font-mono shrink-0">{c.updatedAt}</span>
               </div>
-            </button>
+              {c.preview && <p className="truncate text-[10.5px] text-muted-foreground mt-0.5">{c.preview}</p>}
+            </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-background/50">
+                <button onClick={(e) => e.stopPropagation()} className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-background/50 shrink-0">
                   <MoreHorizontal className="h-3 w-3" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent align="end" className="w-40" onClick={(e) => e.stopPropagation()}>
                 <DropdownMenuItem onClick={() => onTogglePin(c.id)}>
                   {c.pinned ? <><PinOff className="mr-2 h-3.5 w-3.5" /> Unpin</> : <><Pin className="mr-2 h-3.5 w-3.5" /> Pin</>}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onRename(c.id)}>
-                  <Edit3 className="mr-2 h-3.5 w-3.5" /> Rename
-                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onRename(c.id)}><Edit3 className="mr-2 h-3.5 w-3.5" /> Rename</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onDelete(c.id)} className="text-destructive focus:text-destructive">
                   <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
                 </DropdownMenuItem>
@@ -265,23 +252,60 @@ function ConvSection({
   );
 }
 
-/* ---------- CENTER PANEL ---------- */
-function CenterPanel({
+/* ---------- CHAT ---------- */
+function ChatHeader({
+  conversation, leftOpen, rightOpen, onToggleLeft, onToggleRight, mobileLeft, mobileRight,
+}: {
+  conversation: Conversation;
+  leftOpen: boolean; rightOpen: boolean;
+  onToggleLeft: () => void; onToggleRight: () => void;
+  mobileLeft: React.ReactNode; mobileRight: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between border-b border-border px-3 sm:px-4 h-11 shrink-0">
+      <div className="flex items-center gap-1 min-w-0">
+        {/* Mobile chats */}
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden"><MessageSquare className="h-3.5 w-3.5" /></Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="p-0 w-[280px]">{mobileLeft}</SheetContent>
+        </Sheet>
+        {/* Desktop toggle */}
+        <Button variant="ghost" size="icon" className="h-7 w-7 hidden md:inline-flex" onClick={onToggleLeft} title={leftOpen ? "Hide chats" : "Show chats"}>
+          <PanelLeft className="h-3.5 w-3.5" />
+        </Button>
+        <h2 className="truncate text-sm font-medium ml-1">{conversation.title}</h2>
+      </div>
+      <div className="flex items-center gap-1">
+        <Badge variant="secondary" className="text-[10px] hidden sm:inline-flex">Claude Sonnet 4</Badge>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-7 w-7 lg:hidden"><PanelRight className="h-3.5 w-3.5" /></Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="p-0 w-[320px]">{mobileRight}</SheetContent>
+        </Sheet>
+        <Button variant="ghost" size="icon" className="h-7 w-7 hidden lg:inline-flex" onClick={onToggleRight} title={rightOpen ? "Hide context" : "Show context"}>
+          <PanelRight className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function ChatBody({
   conversation, onSend, onOpenArtifact,
 }: {
   conversation: Conversation;
   onSend: (text: string, attachments?: Message["attachments"]) => void;
   onOpenArtifact: (a: Artifact) => void;
-  onMobileToggleLeft: () => void;
 }) {
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Message["attachments"]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [conversation.messages]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [conversation.messages]);
 
   const submit = () => {
     if (!input.trim() && (!attachments || attachments.length === 0)) return;
@@ -292,54 +316,34 @@ function CenterPanel({
 
   const onFiles = (files: FileList | null) => {
     if (!files) return;
-    const next = Array.from(files).map((f) => ({
-      name: f.name,
-      size: `${(f.size / 1024).toFixed(1)} KB`,
-      type: f.type || "file",
-    }));
+    const next = Array.from(files).map((f) => ({ name: f.name, size: `${(f.size / 1024).toFixed(1)} KB`, type: f.type || "file" }));
     setAttachments((a) => [...(a || []), ...next]);
     toast.success(`${next.length} file${next.length > 1 ? "s" : ""} attached`);
   };
 
   const lastMessage = conversation.messages[conversation.messages.length - 1];
-  const isStreaming = lastMessage?.role === "assistant" && lastMessage.content.length < mockAIReply(conversation.messages[conversation.messages.length - 2]?.content || "").length;
+  const prevUserText = conversation.messages[conversation.messages.length - 2]?.content || "";
+  const isStreaming = lastMessage?.role === "assistant" && lastMessage.content.length < mockAIReply(prevUserText).length;
 
   return (
-    <div className="flex h-full flex-col bg-background">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-4 h-11">
-        <div className="flex items-center gap-2 min-w-0">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden"><MessageSquare className="h-3.5 w-3.5" /></Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-72">
-              {/* Mobile left panel reuse */}
-              <div className="h-full">
-                <iframe title="chats" className="hidden" />
-              </div>
-            </SheetContent>
-          </Sheet>
-          <h2 className="truncate text-sm font-medium">{conversation.title}</h2>
-        </div>
-        <div className="flex items-center gap-1">
-          <Badge variant="secondary" className="text-[10px]">Claude Sonnet 4</Badge>
-        </div>
-      </div>
-
-      {/* Messages */}
+    <>
       <ScrollArea className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-6 space-y-7">
           {conversation.messages.length === 0 && <EmptyChat onPick={(p) => setInput(p)} />}
-          {conversation.messages.map((m) => (
-            <MessageBubble key={m.id} message={m} onOpenArtifact={onOpenArtifact} streaming={m.id === lastMessage?.id && isStreaming} onRegenerate={() => onSend(conversation.messages[conversation.messages.indexOf(m) - 1]?.content || "")} />
+          {conversation.messages.map((m, idx) => (
+            <MessageBubble
+              key={m.id}
+              message={m}
+              onOpenArtifact={onOpenArtifact}
+              streaming={m.id === lastMessage?.id && isStreaming}
+              onRegenerate={() => onSend(conversation.messages[idx - 1]?.content || "")}
+            />
           ))}
           <div ref={endRef} />
         </div>
       </ScrollArea>
 
-      {/* Composer */}
-      <div className="border-t border-border bg-background p-3">
+      <div className="border-t border-border bg-background/80 backdrop-blur-sm p-3 sm:p-4 shrink-0">
         <div className="mx-auto max-w-3xl">
           {attachments && attachments.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
@@ -355,19 +359,20 @@ function CenterPanel({
               ))}
             </div>
           )}
-          <div className="relative rounded-2xl border border-border bg-card focus-within:border-primary/50 transition-colors">
+          <div className="relative rounded-2xl border border-border bg-card focus-within:border-primary/50 focus-within:shadow-glow transition-all">
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-              placeholder="Message Arvo..."
-              className="min-h-[68px] resize-none border-0 bg-transparent px-3 pt-3 pb-10 text-sm focus-visible:ring-0"
+              placeholder="Message Arvo…"
+              className="min-h-[72px] resize-none border-0 bg-transparent px-3.5 pt-3 pb-10 text-sm focus-visible:ring-0"
             />
             <div className="absolute inset-x-2 bottom-2 flex items-center justify-between">
-              <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => fileRef.current?.click()}>
-                <Paperclip className="h-3.5 w-3.5" />
-              </Button>
+              <div className="flex items-center gap-0.5">
+                <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => fileRef.current?.click()}><Paperclip className="h-3.5 w-3.5" /></Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast("Voice input coming soon")}><Mic className="h-3.5 w-3.5" /></Button>
+              </div>
               <Button size="icon" className="h-7 w-7" onClick={submit} disabled={!input.trim() && (!attachments || attachments.length === 0)}>
                 <Send className="h-3.5 w-3.5" />
               </Button>
@@ -376,7 +381,7 @@ function CenterPanel({
           <p className="mt-1.5 text-center text-[10px] text-muted-foreground">Arvo can make mistakes. Verify important info.</p>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -388,7 +393,7 @@ function EmptyChat({ onPick }: { onPick: (p: string) => void }) {
     { icon: Database, text: "Sketch a Postgres schema for a budget app" },
   ];
   return (
-    <div className="py-12 text-center space-y-6">
+    <div className="py-16 text-center space-y-6">
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-primary/30 to-primary/0 ring-1 ring-inset ring-primary/20">
         <Sparkles className="h-6 w-6 text-primary" />
       </div>
@@ -421,13 +426,12 @@ function MessageBubble({ message, onOpenArtifact, streaming, onRegenerate }: {
             <div className="mb-2 flex flex-wrap gap-1.5">
               {message.attachments.map((a, i) => (
                 <div key={i} className="flex items-center gap-1.5 rounded-md bg-primary-foreground/10 px-2 py-1 text-[11px]">
-                  <FileText className="h-3 w-3" />
-                  {a.name}
+                  <FileText className="h-3 w-3" />{a.name}
                 </div>
               ))}
             </div>
           )}
-          <p className="whitespace-pre-wrap">{message.content}</p>
+          <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
         </div>
       </div>
     );
@@ -439,7 +443,7 @@ function MessageBubble({ message, onOpenArtifact, streaming, onRegenerate }: {
         <AvatarFallback className="bg-primary/20 text-primary text-[10px]">AI</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0 space-y-2">
-        <div className="text-sm whitespace-pre-wrap leading-relaxed">
+        <div className="text-[14px] whitespace-pre-wrap leading-[1.65] text-foreground/90">
           {message.content || (streaming && <span className="inline-flex gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" /><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:200ms]" /><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:400ms]" /></span>)}
           {streaming && message.content && <span className="inline-block w-1.5 h-3.5 bg-foreground ml-0.5 animate-pulse" />}
         </div>
@@ -481,15 +485,13 @@ function MsgAction({ icon: Icon, label, onClick, active }: { icon: typeof Copy; 
   );
 }
 
-/* ---------- ARTIFACT PANEL ---------- */
+/* ---------- ARTIFACT ---------- */
 function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscreen }: {
   artifact: Artifact; onClose: () => void; fullscreen: boolean; onToggleFullscreen: () => void;
 }) {
-  const [mode, setMode] = useState<"preview" | "expand">("preview");
-
   return (
-    <div className="flex h-full flex-col bg-card border-l border-border">
-      <div className="flex items-center justify-between border-b border-border px-4 h-11">
+    <div className="flex h-full w-full flex-col bg-card">
+      <div className="flex items-center justify-between border-b border-border px-4 h-11 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <div className="grid h-6 w-6 place-items-center rounded bg-primary/15">
             <FileText className="h-3.5 w-3.5 text-primary" />
@@ -497,9 +499,6 @@ function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscreen }: {
           <h3 className="truncate text-sm font-medium">{artifact.title}</h3>
         </div>
         <div className="flex items-center gap-0.5">
-          <Button variant="ghost" size="sm" className="h-7 text-[11px]" onClick={() => setMode(mode === "preview" ? "expand" : "preview")}>
-            {mode === "preview" ? "Expand" : "Preview"}
-          </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleFullscreen}>
             {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </Button>
@@ -515,7 +514,7 @@ function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscreen }: {
         </div>
       </div>
       <ScrollArea className="flex-1">
-        <div className={`prose prose-sm prose-invert max-w-none p-6 ${mode === "expand" ? "text-base" : ""}`}>
+        <div className="prose prose-sm prose-invert max-w-none p-6">
           <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed bg-transparent p-0 m-0">{artifact.body}</pre>
         </div>
       </ScrollArea>
@@ -523,45 +522,60 @@ function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscreen }: {
   );
 }
 
-/* ---------- RIGHT PANEL ---------- */
-function RightPanel({ memory, setMemory, skills, setSkills, onSuggestion }: {
-  memory: MemoryItem[]; setMemory: (m: MemoryItem[]) => void;
-  skills: Skill[]; setSkills: (s: Skill[]) => void;
-  onSuggestion: (s: string) => void;
-}) {
+/* ---------- CONTEXT PANEL (320px) ---------- */
+function ContextPanel({ skills, setSkills }: { skills: Skill[]; setSkills: (s: Skill[]) => void }) {
   return (
-    <div className="flex h-full flex-col border-l border-border bg-sidebar/30">
+    <div className="flex h-full w-full flex-col">
+      <div className="px-4 py-3 border-b border-border shrink-0">
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">Context</p>
+        <p className="text-sm font-medium mt-0.5">Arvo Platform</p>
+      </div>
       <ScrollArea className="flex-1">
-        <div className="p-4 space-y-6">
-          {/* Project */}
-          <Section icon={BookOpen} title="Current project">
+        <div className="p-4 space-y-5">
+          <CtxSection icon={Folder} title="Project Context">
             <div className="rounded-lg border border-border bg-card p-3">
-              <p className="text-sm font-medium">Arvo Platform</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Core OS — agents, workspace, builder</p>
-              <div className="mt-2 flex items-center gap-2 text-[10px] text-muted-foreground font-mono">
-                <span className="h-1.5 w-1.5 rounded-full bg-success" /> Active · 68% complete
+              <div className="flex items-center gap-2">
+                <span className="text-base">🧠</span>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium truncate">Arvo Platform</p>
+                  <p className="text-[10px] text-muted-foreground truncate">Core OS — agents, workspace, builder</p>
+                </div>
+              </div>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex justify-between text-[10px] text-muted-foreground">
+                  <span>Progress</span><span className="font-mono">68%</span>
+                </div>
+                <Progress value={68} className="h-1" />
               </div>
             </div>
-          </Section>
+          </CtxSection>
 
-          {/* Memory */}
-          <Section icon={Brain} title="Memory" action={
-            <button onClick={() => setMemory([...memory, { id: crypto.randomUUID(), label: "New", value: "Click to edit" }])} className="text-muted-foreground hover:text-foreground">
-              <Plus className="h-3 w-3" />
-            </button>
-          }>
-            <div className="space-y-1.5">
-              {memory.map((m) => (
-                <MemoryRow key={m.id} item={m}
-                  onChange={(v) => setMemory(memory.map((x) => x.id === m.id ? { ...x, value: v } : x))}
-                  onDelete={() => { setMemory(memory.filter((x) => x.id !== m.id)); toast("Memory removed"); }}
-                />
-              ))}
-            </div>
-          </Section>
+          <CtxSection icon={Target} title="Project Goals">
+            <ul className="space-y-1 text-[11.5px] text-foreground/85">
+              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" /> Ship Builder Workspace v1</li>
+              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" /> Reduce onboarding to {"<"}2 min</li>
+              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" /> Hit 100 active builders</li>
+            </ul>
+          </CtxSection>
 
-          {/* Skills */}
-          <Section icon={Sparkles} title="Active skills">
+          <CtxSection icon={FileText} title="Connected Documents">
+            {["arvo-prd.md", "research-notes.pdf", "brand-guidelines.docx"].map((d) => (
+              <button key={d} className="w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[11.5px] hover:bg-accent transition-colors">
+                <FileText className="h-3 w-3 text-muted-foreground shrink-0" />
+                <span className="truncate">{d}</span>
+              </button>
+            ))}
+          </CtxSection>
+
+          <CtxSection icon={Activity} title="Recent Activity">
+            <ul className="space-y-1.5 text-[11px]">
+              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">deployed </span>arvo-landing</span><span className="text-[10px] font-mono text-muted-foreground shrink-0">2m</span></li>
+              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">completed </span>Design review</span><span className="text-[10px] font-mono text-muted-foreground shrink-0">1h</span></li>
+              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">uploaded </span>notes.pdf</span><span className="text-[10px] font-mono text-muted-foreground shrink-0">2h</span></li>
+            </ul>
+          </CtxSection>
+
+          <CtxSection icon={SparklesIcon} title="Active Skills">
             <div className="space-y-1.5">
               {skills.map((s) => (
                 <div key={s.id} className="flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-2">
@@ -573,73 +587,34 @@ function RightPanel({ memory, setMemory, skills, setSkills, onSuggestion }: {
                 </div>
               ))}
             </div>
-          </Section>
+          </CtxSection>
 
-          {/* Suggestions */}
-          <Section icon={Wand2} title="AI suggestions">
-            <div className="space-y-1">
-              {aiSuggestions.map((s) => (
-                <button key={s} onClick={() => onSuggestion(s)} className="w-full flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-2 text-left text-xs hover:border-primary/40 transition-colors group">
-                  <span>{s}</span>
-                  <ChevronRight className="h-3 w-3 text-muted-foreground group-hover:text-foreground" />
-                </button>
-              ))}
+          <CtxSection icon={BookOpen} title="Current Resources">
+            <div className="grid grid-cols-2 gap-1.5 text-[10.5px]">
+              <div className="rounded border border-border bg-card p-2">
+                <p className="text-muted-foreground">Tokens</p>
+                <p className="font-mono font-medium mt-0.5">12.4k / 200k</p>
+              </div>
+              <div className="rounded border border-border bg-card p-2">
+                <p className="text-muted-foreground">Cost</p>
+                <p className="font-mono font-medium mt-0.5">$0.18</p>
+              </div>
             </div>
-          </Section>
-
-          {/* Recent docs */}
-          <Section icon={FileText} title="Recent documents">
-            <div className="space-y-1">
-              {["research-notes.pdf", "brand-guidelines.docx", "competitive-analysis.md"].map((d) => (
-                <button key={d} className="w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent transition-colors">
-                  <FileText className="h-3 w-3 text-muted-foreground" />
-                  <span className="truncate">{d}</span>
-                </button>
-              ))}
-            </div>
-          </Section>
+          </CtxSection>
         </div>
       </ScrollArea>
     </div>
   );
 }
 
-function Section({ icon: Icon, title, action, children }: { icon: typeof Brain; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+function CtxSection({ icon: Icon, title, children }: { icon: typeof Folder; title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-1.5">
-          <Icon className="h-3 w-3 text-muted-foreground" />
-          <h4 className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{title}</h4>
-        </div>
-        {action}
+      <div className="flex items-center gap-1.5 mb-2">
+        <Icon className="h-3 w-3 text-muted-foreground" />
+        <h4 className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{title}</h4>
       </div>
-      {children}
-    </div>
-  );
-}
-
-function MemoryRow({ item, onChange, onDelete }: { item: MemoryItem; onChange: (v: string) => void; onDelete: () => void }) {
-  const [editing, setEditing] = useState(false);
-  const [val, setVal] = useState(item.value);
-  return (
-    <div className="group rounded-md border border-border bg-card px-2.5 py-2">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{item.label}</p>
-        <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-          {editing ? (
-            <button onClick={() => { onChange(val); setEditing(false); }} className="p-0.5 rounded hover:bg-accent"><Check className="h-3 w-3 text-success" /></button>
-          ) : (
-            <button onClick={() => setEditing(true)} className="p-0.5 rounded hover:bg-accent"><Edit3 className="h-3 w-3" /></button>
-          )}
-          <button onClick={onDelete} className="p-0.5 rounded hover:bg-accent text-destructive"><Trash2 className="h-3 w-3" /></button>
-        </div>
-      </div>
-      {editing ? (
-        <Input value={val} onChange={(e) => setVal(e.target.value)} className="mt-1 h-6 text-xs" />
-      ) : (
-        <p className="text-xs mt-0.5">{item.value}</p>
-      )}
+      <div className="space-y-1">{children}</div>
     </div>
   );
 }
