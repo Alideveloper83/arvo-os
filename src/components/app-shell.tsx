@@ -221,9 +221,13 @@ function NotificationBell() {
   const shown = filter === "unread" ? items.filter((i) => !i.read) : items;
 
   const kindIcon = (k: string) => {
-    const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, comment: MessageSquare, ai: Bot, system: Bell };
+    const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, project: MessageSquare, ai: Bot, system: Bell };
     return map[k] || Bell;
   };
+
+  const [activeKind, setActiveKind] = useState<string | null>(null);
+  const finalShown = activeKind ? shown.filter((i) => i.kind === activeKind) : shown;
+  void finalShown;
 
   return (
     <Sheet>
