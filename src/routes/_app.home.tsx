@@ -133,6 +133,27 @@ function HomePage() {
               </button>
             ))}
           </div>
+          {/* Contextual AI suggestions */}
+          <div className="mt-3 pt-3 border-t border-border/60">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 mb-1.5 font-medium">Suggested for you</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                `Continue ${projects[0]?.name ?? "project"}`,
+                `Review ${projects[1]?.name ?? "next project"}`,
+                "Generate weekly digest",
+                "Draft launch checklist",
+              ].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { setPrompt(s); toast(`Loaded: ${s}`); }}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary/[0.06] border border-primary/20 px-2 py-1 text-[11px] text-foreground/80 hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                >
+                  <Sparkles className="h-2.5 w-2.5 text-primary" />
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
