@@ -305,7 +305,7 @@ function NotificationBell() {
               <Button size="sm" variant="ghost" className="h-7 text-[11px] text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear</Button>
             </div>
           </div>
-          <div className="mt-2 flex gap-1 overflow-x-auto -mx-1 px-1 scrollbar-none">
+          <div className="mt-2 flex gap-1 overflow-x-auto -mx-1 px-1 ">
             {tabs.map((t) => (
               <button
                 key={t.id}
