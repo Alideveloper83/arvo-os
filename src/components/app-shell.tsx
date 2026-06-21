@@ -59,15 +59,35 @@ function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-2">
-        {/* New button */}
+        {/* New dropdown */}
         <div className="px-1 pb-2">
-          <Button
-            size="sm"
-            className="h-8 w-full gap-1.5 justify-start text-xs"
-            onClick={() => { toast.success("New project created"); navigate({ to: "/projects" }); }}
-          >
-            <Plus className="h-3.5 w-3.5" /> {!collapsed && "New"}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" className="h-8 w-full gap-1.5 justify-between text-xs">
+                <span className="flex items-center gap-1.5"><Plus className="h-3.5 w-3.5" /> {!collapsed && "New"}</span>
+                {!collapsed && <ChevronDown className="h-3 w-3 opacity-70" />}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Create</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => { toast.success("New chat started"); navigate({ to: "/workspace" }); }}>
+                <MessageSquare className="mr-2 h-4 w-4" /> <span className="text-xs">New chat</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
+                <FolderKanban className="mr-2 h-4 w-4" /> <span className="text-xs">New project</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => { toast("Research started…"); navigate({ to: "/workspace" }); }}>
+                <Microscope className="mr-2 h-4 w-4" /> <span className="text-xs">Research topic</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => toast("Upload dialog opening…")}>
+                <Upload className="mr-2 h-4 w-4" /> <span className="text-xs">Upload document</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { toast("Drafting PRD…"); navigate({ to: "/workspace" }); }}>
+                <FileSignature className="mr-2 h-4 w-4" /> <span className="text-xs">Generate PRD</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <SidebarGroup>
@@ -99,16 +119,48 @@ function AppSidebar() {
               </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {initialProjects.slice(0, 4).map((p) => (
-                    <SidebarMenuItem key={p.id}>
-                      <SidebarMenuButton asChild tooltip={p.name}>
-                        <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5">
-                          <span className="text-xs">{p.icon}</span>
-                          <span className="truncate">{p.name}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
+                  {initialProjects.slice(0, 4).map((p) => {
+                    const active = pathname === `/projects/${p.id}`;
+                    return (
+                      <SidebarMenuItem key={p.id} className="group/proj relative">
+                        <SidebarMenuButton asChild tooltip={p.name} isActive={active}>
+                          <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5 pr-7">
+                            <span className="text-xs">{p.icon}</span>
+                            <span className="truncate">{p.name}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-1 top-1/2 -translate-y-1/2 grid h-5 w-5 place-items-center rounded opacity-0 group-hover/proj:opacity-100 hover:bg-sidebar-accent"
+                              aria-label={`${p.name} actions`}
+                            >
+                              <MoreHorizontal className="h-3 w-3" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuItem onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}>
+                              <FolderKanban className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Open</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => toast(`Pinned ${p.name}`)}>
+                              <Pin className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Pin</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => toast(`Rename ${p.name}`)}>
+                              <Edit3 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Rename</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => toast(`Archived ${p.name}`)}>
+                              <Archive className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Archive</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => toast.error(`Deleted ${p.name}`)}>
+                              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Delete</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
