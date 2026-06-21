@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Search, Sun, Moon, Plus, Bell, User,
   LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, FileText, Bot, Trash2,
+  Upload, FileSignature, Microscope, Pin, Edit3, Archive, MoreHorizontal,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
