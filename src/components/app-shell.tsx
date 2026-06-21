@@ -269,42 +269,63 @@ function WorkspaceSelector() {
 
 function NotificationBell() {
   const [items, setItems] = useState(initialNotifications);
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "project" | "deploy" | "task" | "ai" | "system">("all");
   const unread = items.filter((i) => !i.read).length;
-  const shown = filter === "unread" ? items.filter((i) => !i.read) : items;
+  const shown = useMemo(() => {
+    if (filter === "all") return items;
+    if (filter === "unread") return items.filter((i) => !i.read);
+    return items.filter((i) => i.kind === filter);
+  }, [items, filter]);
 
   const kindIcon = (k: string) => {
     const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, project: MessageSquare, ai: Bot, system: Bell };
     return map[k] || Bell;
   };
 
+  const tabs: { id: typeof filter; label: string }[] = [
+    { id: "all", label: "All" }, { id: "unread", label: `Unread${unread ? ` · ${unread}` : ""}` },
+    { id: "project", label: "Projects" }, { id: "deploy", label: "Deploys" },
+    { id: "task", label: "Tasks" }, { id: "ai", label: "AI" }, { id: "system", label: "System" },
+  ];
+
   return (
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative h-8 w-8" aria-label="Notifications">
           <Bell className="h-3.5 w-3.5" />
-          {unread > 0 && (
-            <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />
-          )}
+          {unread > 0 && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />}
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md p-0 flex flex-col">
         <SheetHeader className="px-5 py-4 border-b border-border">
-          <SheetTitle className="text-sm">Notifications</SheetTitle>
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center justify-between">
+            <SheetTitle className="text-sm">Notifications</SheetTitle>
             <div className="flex gap-1">
-              <button onClick={() => setFilter("all")} className={`text-[11px] px-2 py-1 rounded ${filter === "all" ? "bg-accent" : "text-muted-foreground hover:bg-accent/50"}`}>All</button>
-              <button onClick={() => setFilter("unread")} className={`text-[11px] px-2 py-1 rounded ${filter === "unread" ? "bg-accent" : "text-muted-foreground hover:bg-accent/50"}`}>Unread ({unread})</button>
+              <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
+              <Button size="sm" variant="ghost" className="h-7 text-[11px] text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear</Button>
             </div>
-            <div className="flex gap-1">
-              <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setItems(items.map(i => ({ ...i, read: true })))}>Mark all read</Button>
-              <Button size="sm" variant="ghost" className="h-7 text-[11px] text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }}>Clear</Button>
-            </div>
+          </div>
+          <div className="mt-2 flex gap-1 overflow-x-auto -mx-1 px-1 scrollbar-none">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setFilter(t.id)}
+                className={`shrink-0 text-[11px] px-2 py-1 rounded transition-colors ${filter === t.id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/50"}`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
         </SheetHeader>
         <ScrollArea className="flex-1">
           {shown.length === 0 ? (
-            <div className="p-10 text-center text-xs text-muted-foreground">You're all caught up.</div>
+            <div className="p-10 text-center">
+              <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-muted mb-3">
+                <Bell className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <p className="text-xs font-medium">You're all caught up</p>
+              <p className="text-[11px] text-muted-foreground mt-1">New notifications will appear here.</p>
+            </div>
           ) : (
             <div className="divide-y divide-border">
               {shown.map((n) => {
@@ -320,7 +341,7 @@ function NotificationBell() {
                         <span className="text-[10px] text-muted-foreground font-mono shrink-0">{n.time}</span>
                       </div>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">{n.description}</p>
-                      <div className="mt-1.5 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="mt-1.5 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         {!n.read && (
                           <button onClick={() => setItems(items.map(i => i.id === n.id ? { ...i, read: true } : i))} className="text-[10px] text-primary hover:underline">Mark read</button>
                         )}
@@ -337,6 +358,7 @@ function NotificationBell() {
     </Sheet>
   );
 }
+
 
 function GlobalSearch() {
   const [q, setQ] = useState("");
