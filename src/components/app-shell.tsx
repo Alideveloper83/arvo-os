@@ -397,11 +397,13 @@ function NotificationBell() {
           ) : (
             <div className="divide-y divide-border">
               {shown.map((n) => {
-                const Icon = kindIcon(n.kind);
+                const sev = severityStyles[n.severity];
+                const SevIcon = sev.Icon;
                 return (
-                  <div key={n.id} className={`group flex gap-3 px-5 py-3 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
-                    <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted">
-                      <Icon className="h-3.5 w-3.5" />
+                  <div key={n.id} className={`group relative flex gap-3 px-5 py-3 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
+                    <span className={`absolute left-0 top-0 bottom-0 w-0.5 ${sev.dot}`} aria-hidden />
+                    <div className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md ${sev.bg}`}>
+                      <SevIcon className={`h-3.5 w-3.5 ${sev.text}`} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
