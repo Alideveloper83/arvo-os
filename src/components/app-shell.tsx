@@ -74,25 +74,23 @@ function AppSidebar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Create</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => { toast.success("New chat started"); navigate({ to: "/workspace" }); }}>
-                <MessageSquare className="mr-2 h-4 w-4" /> <span className="text-xs">New chat</span>
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
                 <FolderKanban className="mr-2 h-4 w-4" /> <span className="text-xs">New project</span>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => { toast("Research started…"); navigate({ to: "/workspace" }); }}>
-                <Microscope className="mr-2 h-4 w-4" /> <span className="text-xs">Research topic</span>
+              <DropdownMenuItem onClick={() => toast.success("Workspace created")}>
+                <Plus className="mr-2 h-4 w-4" /> <span className="text-xs">New workspace</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => toast("Upload dialog opening…")}>
                 <Upload className="mr-2 h-4 w-4" /> <span className="text-xs">Upload document</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { toast("Drafting PRD…"); navigate({ to: "/workspace" }); }}>
-                <FileSignature className="mr-2 h-4 w-4" /> <span className="text-xs">Generate PRD</span>
-              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] text-muted-foreground font-normal">
+                More actions in <kbd className="font-mono">⌘K</kbd>
+              </DropdownMenuLabel>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
 
         <SidebarGroup>
           <SidebarGroupContent>
