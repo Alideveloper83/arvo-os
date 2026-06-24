@@ -2,8 +2,8 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Search, Sun, Moon, Plus, Bell, User,
-  LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, FileText, Bot, Trash2,
-  Upload, FileSignature, Microscope, Pin, Edit3, Archive, MoreHorizontal,
+  LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, Bot, Trash2,
+  Upload, Pin, Edit3, Archive, MoreHorizontal, Hammer, Sparkles, AlertCircle, AlertTriangle, CheckCircle2, Info,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -26,15 +26,19 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
-import { initialNotifications, initialProjects, initialConversations } from "@/lib/mock-data";
+import {
+  Collapsible, CollapsibleContent, CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { initialNotifications, initialProjects, initialConversations, type NotificationSeverity } from "@/lib/mock-data";
 import { toast } from "sonner";
 import { auth } from "@/lib/mock-auth";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const nav = [
-  { title: "Home", url: "/home", icon: Home },
-  { title: "Workspace", url: "/workspace", icon: MessageSquare },
-  { title: "Projects", url: "/projects", icon: FolderKanban },
+  { title: "Home", url: "/home" as const, icon: Home, disabled: false, badge: null as string | null },
+  { title: "AI Workspace", url: "/workspace" as const, icon: MessageSquare, disabled: false, badge: null },
+  { title: "Projects", url: "/projects" as const, icon: FolderKanban, disabled: false, badge: null },
+  { title: "Builder", url: "/builder" as const, icon: Hammer, disabled: true, badge: "Soon" },
 ];
 
 function AppSidebar() {
