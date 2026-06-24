@@ -345,10 +345,6 @@ function NotificationBell() {
     return items.filter((i) => i.kind === filter);
   }, [items, filter]);
 
-  const kindIcon = (k: string) => {
-    const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, project: MessageSquare, ai: Bot, system: Bell };
-    return map[k] || Bell;
-  };
 
   const tabs: { id: typeof filter; label: string }[] = [
     { id: "all", label: "All" }, { id: "unread", label: `Unread${unread ? ` · ${unread}` : ""}` },
