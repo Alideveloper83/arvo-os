@@ -1,11 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
-  Plus, MoreHorizontal, Search, CheckCircle2, AlertTriangle, AlertCircle, Sparkles,
-  FolderKanban, Edit3, Copy, Archive, Trash2, FolderPlus,
+  Plus, Search, FolderPlus, FolderKanban, Activity, Clock, Pause, CheckCircle2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,23 +13,15 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { initialProjects, type ProjectHealth, type Project } from "@/lib/mock-data";
+import { initialProjects, type Project } from "@/lib/mock-data";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ProjectCard } from "@/components/project-card";
 
 export const Route = createFileRoute("/_app/projects")({
   head: () => ({ meta: [{ title: "Projects — Arvo" }] }),
   component: ProjectsPage,
 });
-
-const healthMap: Record<ProjectHealth, { label: string; color: string; bg: string; Icon: typeof CheckCircle2 }> = {
-  healthy: { label: "Healthy", color: "text-success", bg: "bg-success/10", Icon: CheckCircle2 },
-  attention: { label: "Needs Attention", color: "text-warning", bg: "bg-warning/10", Icon: AlertTriangle },
-  risk: { label: "At Risk", color: "text-destructive", bg: "bg-destructive/10", Icon: AlertCircle },
-};
 
 type StatusFilter = "all" | Project["status"];
 
@@ -68,18 +57,40 @@ function ProjectsPage() {
   const addProject = (p: Project) => setProjects((cur) => [p, ...cur]);
   const remove = (id: string) => setProjects((cur) => cur.filter((p) => p.id !== id));
 
+  const metrics = [
+    { label: "Total", value: counts.all, Icon: FolderKanban, tone: "text-foreground" },
+    { label: "Active", value: counts.active, Icon: Activity, tone: "text-primary" },
+    { label: "Planning", value: counts.planning, Icon: Clock, tone: "text-warning" },
+    { label: "Paused", value: counts.paused, Icon: Pause, tone: "text-muted-foreground" },
+    { label: "Shipped", value: counts.shipped, Icon: CheckCircle2, tone: "text-success" },
+  ];
+
   return (
     <div>
       <PageHeader
         title="Projects"
-        description={`${projects.length} projects · ${counts.active} active`}
+        description={`${counts.all} projects · ${counts.active} active`}
         actions={
           <Button size="sm" className="h-8 gap-1.5" onClick={() => setOpenNew(true)}>
             <Plus className="h-3.5 w-3.5" /> New project
           </Button>
         }
       />
-      <div className="p-4 sm:p-6 space-y-4">
+      <div className="p-4 sm:p-6 space-y-5">
+        {/* METRICS ROW */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          {metrics.map((m) => (
+            <div key={m.label} className="rounded-xl border border-border bg-card px-3 py-2.5">
+              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                <m.Icon className={`h-3 w-3 ${m.tone}`} />
+                {m.label}
+              </div>
+              <p className={`mt-1 text-xl font-semibold ${m.tone}`}>{m.value}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* SEARCH + FILTERS */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -117,81 +128,27 @@ function ProjectsPage() {
   );
 }
 
-function ProjectCard({ project: p, onDelete }: { project: Project; onDelete: () => void }) {
-  const navigate = useNavigate();
-  const h = healthMap[p.health];
+function EmptyState({ onCreate, hasQuery, q }: { onCreate: () => void; hasQuery: boolean; q: string }) {
   return (
-    <div className="group relative rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:shadow-elevated hover:-translate-y-0.5 transition-all">
-      <Link to="/projects/$id" params={{ id: p.id }} className="block">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-lg shrink-0">{p.icon}</span>
-            <div className="min-w-0">
-              <h3 className="truncate text-sm font-medium">{p.name}</h3>
-              <p className="truncate text-[10.5px] text-muted-foreground">{p.description}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] ${h.bg} ${h.color}`}>
-            <h.Icon className="h-2.5 w-2.5" /> {h.label}
-          </span>
-          <Badge variant="secondary" className="text-[10px] capitalize">{p.status}</Badge>
-        </div>
-
-        <div className="mt-3 space-y-1.5">
-          <div className="flex justify-between text-[10px] text-muted-foreground">
-            <span>{p.tasks.done}/{p.tasks.total} tasks</span>
-            <span className="font-mono">{p.progress}%</span>
-          </div>
-          <Progress value={p.progress} className="h-1" />
-        </div>
-
-        <div className="mt-3 flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground font-mono">Updated {p.updatedAt}</span>
-          {p.aiActive && (
-            <span className="inline-flex items-center gap-1 text-[10px] text-primary">
-              <Sparkles className="h-2.5 w-2.5" /> AI working
-            </span>
-          )}
-        </div>
-      </Link>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            onClick={(e) => e.stopPropagation()}
-            className="absolute top-3 right-3 grid h-6 w-6 place-items-center rounded-md opacity-0 group-hover:opacity-100 hover:bg-accent transition-opacity"
-            aria-label={`${p.name} actions`}
-          >
-            <MoreHorizontal className="h-3.5 w-3.5" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}>
-            <FolderKanban className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Open</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => toast(`Rename ${p.name}`)}>
-            <Edit3 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Rename</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => toast.success(`Duplicated ${p.name}`)}>
-            <Copy className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Duplicate</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => toast(`Archived ${p.name}`)}>
-            <Archive className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Archive</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { onDelete(); toast.error(`Deleted ${p.name}`); }}>
-            <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Delete</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <div className="rounded-xl border border-dashed border-border p-12 text-center">
+      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted mb-3">
+        <FolderPlus className="h-5 w-5 text-muted-foreground" />
+      </div>
+      <p className="text-sm font-medium">
+        {hasQuery ? `No projects match "${q}"` : "No projects yet"}
+      </p>
+      <p className="text-xs text-muted-foreground mt-1">
+        {hasQuery ? "Try a different search or status filter." : "Create your first project to get started."}
+      </p>
+      {!hasQuery && (
+        <Button size="sm" className="mt-4 h-8 gap-1.5" onClick={onCreate}>
+          <Plus className="h-3.5 w-3.5" /> Create project
+        </Button>
+      )}
     </div>
   );
 }
 
-function EmptyState({ onCreate, hasQuery, q }: { onCreate: () => void; hasQuery: boolean; q: string }) {
   return (
     <div className="rounded-xl border border-dashed border-border p-12 text-center">
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted mb-3">
