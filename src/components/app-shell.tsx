@@ -96,7 +96,25 @@ function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {nav.map((item) => {
-                const active = pathname === item.url || pathname.startsWith(item.url + "/");
+                const active = !item.disabled && (pathname === item.url || pathname.startsWith(item.url + "/"));
+                if (item.disabled) {
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton
+                        tooltip={`${item.title} — coming soon`}
+                        disabled
+                        className="opacity-60 cursor-not-allowed gap-2.5"
+                        onClick={() => toast("Builder is coming soon")}
+                      >
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                        {item.badge && !collapsed && (
+                          <Badge variant="secondary" className="ml-auto h-4 px-1.5 text-[9px] font-normal">{item.badge}</Badge>
+                        )}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                }
                 return (
                   <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
@@ -112,62 +130,8 @@ function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {!collapsed && (
-          <>
-            <div className="my-1 h-px bg-sidebar-border" />
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/70">
-                Recent Projects
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {initialProjects.slice(0, 4).map((p) => {
-                    const active = pathname === `/projects/${p.id}`;
-                    return (
-                      <SidebarMenuItem key={p.id} className="group/proj relative">
-                        <SidebarMenuButton asChild tooltip={p.name} isActive={active}>
-                          <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5 pr-7">
-                            <span className="text-xs">{p.icon}</span>
-                            <span className="truncate">{p.name}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-1 top-1/2 -translate-y-1/2 grid h-5 w-5 place-items-center rounded opacity-0 group-hover/proj:opacity-100 hover:bg-sidebar-accent"
-                              aria-label={`${p.name} actions`}
-                            >
-                              <MoreHorizontal className="h-3 w-3" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-40">
-                            <DropdownMenuItem onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}>
-                              <FolderKanban className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Open</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toast(`Pinned ${p.name}`)}>
-                              <Pin className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Pin</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toast(`Rename ${p.name}`)}>
-                              <Edit3 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Rename</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toast(`Archived ${p.name}`)}>
-                              <Archive className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Archive</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => toast.error(`Deleted ${p.name}`)}>
-                              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Delete</span>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
+        {!collapsed && <ProjectGroups pathname={pathname} navigate={navigate} />}
+
 
         <div className="my-1 h-px bg-sidebar-border" />
         <SidebarGroup>
