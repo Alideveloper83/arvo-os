@@ -149,25 +149,7 @@ function EmptyState({ onCreate, hasQuery, q }: { onCreate: () => void; hasQuery:
   );
 }
 
-  return (
-    <div className="rounded-xl border border-dashed border-border p-12 text-center">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted mb-3">
-        <FolderPlus className="h-5 w-5 text-muted-foreground" />
-      </div>
-      <p className="text-sm font-medium">
-        {hasQuery ? `No projects match "${q}"` : "No projects yet"}
-      </p>
-      <p className="text-xs text-muted-foreground mt-1">
-        {hasQuery ? "Try a different search or status filter." : "Create your first project to get started."}
-      </p>
-      {!hasQuery && (
-        <Button size="sm" className="mt-4 h-8 gap-1.5" onClick={onCreate}>
-          <Plus className="h-3.5 w-3.5" /> Create project
-        </Button>
-      )}
-    </div>
-  );
-}
+
 
 const icons = ["🚀", "✨", "📦", "🧠", "💡", "🎯", "📚", "💸", "🛠️", "🌱"];
 
