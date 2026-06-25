@@ -14,6 +14,8 @@ export type Project = {
   aiActive: boolean;
   tasks: { total: number; done: number };
   icon: string;
+  pinned?: boolean;
+  archived?: boolean;
 };
 
 export type Conversation = {
@@ -42,6 +44,7 @@ export type Artifact = {
 };
 
 export type NotificationKind = "system" | "project" | "task" | "deploy" | "ai";
+export type NotificationSeverity = "critical" | "important" | "info" | "success";
 export type Notification = {
   id: string;
   title: string;
@@ -49,6 +52,7 @@ export type Notification = {
   time: string;
   read: boolean;
   kind: NotificationKind;
+  severity: NotificationSeverity;
 };
 
 export type ActivityKind = "deploy" | "task" | "doc" | "ai" | "project";
@@ -73,10 +77,10 @@ export type TaskItem = {
 };
 
 export const initialProjects: Project[] = [
-  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastAiActivity: "12m ago", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠" },
-  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastAiActivity: "1h ago", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸" },
+  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastAiActivity: "12m ago", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true },
+  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastAiActivity: "1h ago", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true },
   { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastAiActivity: "3d ago", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚" },
-  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastAiActivity: "1w ago", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️" },
+  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastAiActivity: "1w ago", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true },
 ];
 
 export const initialTasks: TaskItem[] = [
@@ -107,11 +111,11 @@ export const initialConversations: Conversation[] = [
 ];
 
 export const initialNotifications: Notification[] = [
-  { id: "n1", title: "Deployment succeeded", description: "arvo-landing deployed to production", time: "2m ago", read: false, kind: "deploy" },
-  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h ago", read: false, kind: "task" },
-  { id: "n3", title: "New comment from Maya", description: "On Q1 Roadmap: 'love this direction'", time: "3h ago", read: false, kind: "project" },
-  { id: "n4", title: "Agent finished", description: "Weekly digest is ready to review", time: "5h ago", read: true, kind: "ai" },
-  { id: "n5", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d ago", read: true, kind: "system" },
+  { id: "n1", title: "Deployment succeeded", description: "arvo-landing deployed to production", time: "2m ago", read: false, kind: "deploy", severity: "success" },
+  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h ago", read: false, kind: "task", severity: "critical" },
+  { id: "n3", title: "New comment from Maya", description: "On Q1 Roadmap: 'love this direction'", time: "3h ago", read: false, kind: "project", severity: "info" },
+  { id: "n4", title: "Agent needs attention", description: "Weekly digest is ready to review", time: "5h ago", read: true, kind: "ai", severity: "important" },
+  { id: "n5", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d ago", read: true, kind: "system", severity: "info" },
 ];
 
 export const initialActivity: ActivityItem[] = [

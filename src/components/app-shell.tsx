@@ -2,8 +2,8 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Search, Sun, Moon, Plus, Bell, User,
-  LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, FileText, Bot, Trash2,
-  Upload, FileSignature, Microscope, Pin, Edit3, Archive, MoreHorizontal,
+  LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, Bot, Trash2,
+  Upload, Pin, Edit3, Archive, MoreHorizontal, Hammer, Sparkles, AlertCircle, AlertTriangle, CheckCircle2, Info,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -26,15 +26,19 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
-import { initialNotifications, initialProjects, initialConversations } from "@/lib/mock-data";
+import {
+  Collapsible, CollapsibleContent, CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { initialNotifications, initialProjects, initialConversations, type NotificationSeverity } from "@/lib/mock-data";
 import { toast } from "sonner";
 import { auth } from "@/lib/mock-auth";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const nav = [
-  { title: "Home", url: "/home", icon: Home },
-  { title: "Workspace", url: "/workspace", icon: MessageSquare },
-  { title: "Projects", url: "/projects", icon: FolderKanban },
+  { title: "Home", url: "/home" as const, icon: Home, disabled: false, badge: null as string | null },
+  { title: "AI Workspace", url: "/workspace" as const, icon: MessageSquare, disabled: false, badge: null },
+  { title: "Projects", url: "/projects" as const, icon: FolderKanban, disabled: false, badge: null },
+  { title: "Builder", url: "/builder" as const, icon: Hammer, disabled: true, badge: "Soon" },
 ];
 
 function AppSidebar() {
@@ -70,31 +74,47 @@ function AppSidebar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Create</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => { toast.success("New chat started"); navigate({ to: "/workspace" }); }}>
-                <MessageSquare className="mr-2 h-4 w-4" /> <span className="text-xs">New chat</span>
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
                 <FolderKanban className="mr-2 h-4 w-4" /> <span className="text-xs">New project</span>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => { toast("Research started…"); navigate({ to: "/workspace" }); }}>
-                <Microscope className="mr-2 h-4 w-4" /> <span className="text-xs">Research topic</span>
+              <DropdownMenuItem onClick={() => toast.success("Workspace created")}>
+                <Plus className="mr-2 h-4 w-4" /> <span className="text-xs">New workspace</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => toast("Upload dialog opening…")}>
                 <Upload className="mr-2 h-4 w-4" /> <span className="text-xs">Upload document</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { toast("Drafting PRD…"); navigate({ to: "/workspace" }); }}>
-                <FileSignature className="mr-2 h-4 w-4" /> <span className="text-xs">Generate PRD</span>
-              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] text-muted-foreground font-normal">
+                More actions in <kbd className="font-mono">⌘K</kbd>
+              </DropdownMenuLabel>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
 
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               {nav.map((item) => {
-                const active = pathname === item.url || pathname.startsWith(item.url + "/");
+                const active = !item.disabled && (pathname === item.url || pathname.startsWith(item.url + "/"));
+                if (item.disabled) {
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton
+                        tooltip={`${item.title} — coming soon`}
+                        disabled
+                        className="opacity-60 cursor-not-allowed gap-2.5"
+                        onClick={() => toast("Builder is coming soon")}
+                      >
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                        {item.badge && !collapsed && (
+                          <Badge variant="secondary" className="ml-auto h-4 px-1.5 text-[9px] font-normal">{item.badge}</Badge>
+                        )}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                }
                 return (
                   <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
@@ -110,62 +130,8 @@ function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {!collapsed && (
-          <>
-            <div className="my-1 h-px bg-sidebar-border" />
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/70">
-                Recent Projects
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {initialProjects.slice(0, 4).map((p) => {
-                    const active = pathname === `/projects/${p.id}`;
-                    return (
-                      <SidebarMenuItem key={p.id} className="group/proj relative">
-                        <SidebarMenuButton asChild tooltip={p.name} isActive={active}>
-                          <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5 pr-7">
-                            <span className="text-xs">{p.icon}</span>
-                            <span className="truncate">{p.name}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-1 top-1/2 -translate-y-1/2 grid h-5 w-5 place-items-center rounded opacity-0 group-hover/proj:opacity-100 hover:bg-sidebar-accent"
-                              aria-label={`${p.name} actions`}
-                            >
-                              <MoreHorizontal className="h-3 w-3" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-40">
-                            <DropdownMenuItem onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}>
-                              <FolderKanban className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Open</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toast(`Pinned ${p.name}`)}>
-                              <Pin className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Pin</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toast(`Rename ${p.name}`)}>
-                              <Edit3 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Rename</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toast(`Archived ${p.name}`)}>
-                              <Archive className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Archive</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => toast.error(`Deleted ${p.name}`)}>
-                              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Delete</span>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
+        {!collapsed && <ProjectGroups pathname={pathname} navigate={navigate} />}
+
 
         <div className="my-1 h-px bg-sidebar-border" />
         <SidebarGroup>
@@ -267,6 +233,108 @@ function WorkspaceSelector() {
   );
 }
 
+const severityStyles: Record<NotificationSeverity, { dot: string; text: string; bg: string; Icon: typeof Bell }> = {
+  critical: { dot: "bg-destructive", text: "text-destructive", bg: "bg-destructive/10", Icon: AlertCircle },
+  important: { dot: "bg-warning", text: "text-warning", bg: "bg-warning/10", Icon: AlertTriangle },
+  info: { dot: "bg-primary", text: "text-primary", bg: "bg-primary/10", Icon: Info },
+  success: { dot: "bg-success", text: "text-success", bg: "bg-success/10", Icon: CheckCircle2 },
+};
+
+function ProjectGroups({
+  pathname, navigate,
+}: { pathname: string; navigate: ReturnType<typeof useNavigate> }) {
+  const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
+  const recent = initialProjects.filter((p) => !p.pinned && !p.archived);
+  const archived = initialProjects.filter((p) => p.archived);
+
+  const renderItem = (p: typeof initialProjects[number]) => {
+    const active = pathname === `/projects/${p.id}`;
+    return (
+      <SidebarMenuItem key={p.id} className="group/proj relative">
+        <SidebarMenuButton asChild tooltip={p.name} isActive={active}>
+          <Link to="/projects/$id" params={{ id: p.id }} className="gap-2.5 pr-7">
+            <span className="text-xs">{p.icon}</span>
+            <span className="truncate">{p.name}</span>
+          </Link>
+        </SidebarMenuButton>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              onClick={(e) => e.stopPropagation()}
+              className="absolute right-1 top-1/2 -translate-y-1/2 grid h-5 w-5 place-items-center rounded opacity-0 group-hover/proj:opacity-100 hover:bg-sidebar-accent"
+              aria-label={`${p.name} actions`}
+            >
+              <MoreHorizontal className="h-3 w-3" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuItem onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}>
+              <FolderKanban className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Open</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast(p.pinned ? `Unpinned ${p.name}` : `Pinned ${p.name}`)}>
+              <Pin className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">{p.pinned ? "Unpin" : "Pin"}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast(`Rename ${p.name}`)}>
+              <Edit3 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Rename</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast(`Archived ${p.name}`)}>
+              <Archive className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Archive</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => toast.error(`Deleted ${p.name}`)}>
+              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Delete</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    );
+  };
+
+  return (
+    <>
+      <div className="my-1 h-px bg-sidebar-border" />
+      {pinned.length > 0 && (
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
+            <Pin className="h-2.5 w-2.5" /> Pinned
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{pinned.map(renderItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
+      {recent.length > 0 && (
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/70">
+            Recent
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{recent.map(renderItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
+      {archived.length > 0 && (
+        <Collapsible>
+          <SidebarGroup>
+            <CollapsibleTrigger className="w-full text-left">
+              <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1 cursor-pointer hover:text-muted-foreground">
+                <Archive className="h-2.5 w-2.5" /> Archived
+                <span className="ml-1 font-mono">({archived.length})</span>
+                <ChevronDown className="ml-auto h-3 w-3" />
+              </SidebarGroupLabel>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarGroupContent>
+                <SidebarMenu>{archived.map(renderItem)}</SidebarMenu>
+              </SidebarGroupContent>
+            </CollapsibleContent>
+          </SidebarGroup>
+        </Collapsible>
+      )}
+    </>
+  );
+}
+
 function NotificationBell() {
   const [items, setItems] = useState(initialNotifications);
   const [filter, setFilter] = useState<"all" | "unread" | "project" | "deploy" | "task" | "ai" | "system">("all");
@@ -277,10 +345,6 @@ function NotificationBell() {
     return items.filter((i) => i.kind === filter);
   }, [items, filter]);
 
-  const kindIcon = (k: string) => {
-    const map: Record<string, typeof Bell> = { deploy: GitBranch, task: CheckSquare, project: MessageSquare, ai: Bot, system: Bell };
-    return map[k] || Bell;
-  };
 
   const tabs: { id: typeof filter; label: string }[] = [
     { id: "all", label: "All" }, { id: "unread", label: `Unread${unread ? ` · ${unread}` : ""}` },
@@ -329,11 +393,13 @@ function NotificationBell() {
           ) : (
             <div className="divide-y divide-border">
               {shown.map((n) => {
-                const Icon = kindIcon(n.kind);
+                const sev = severityStyles[n.severity];
+                const SevIcon = sev.Icon;
                 return (
-                  <div key={n.id} className={`group flex gap-3 px-5 py-3 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
-                    <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted">
-                      <Icon className="h-3.5 w-3.5" />
+                  <div key={n.id} className={`group relative flex gap-3 px-5 py-3 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
+                    <span className={`absolute left-0 top-0 bottom-0 w-0.5 ${sev.dot}`} aria-hidden />
+                    <div className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md ${sev.bg}`}>
+                      <SevIcon className={`h-3.5 w-3.5 ${sev.text}`} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
