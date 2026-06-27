@@ -212,41 +212,59 @@ function ConvSection({
   onSelect: (id: string) => void; onRename: (id: string) => void; onDelete: (id: string) => void; onTogglePin: (id: string) => void;
 }) {
   return (
-    <div>
-      <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{title}</div>
+    <div className="space-y-1">
+      <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium flex items-center gap-1">
+        {title === "Pinned" && <Pin className="h-2.5 w-2.5" />}
+        {title}
+      </div>
       <div className="space-y-0.5">
-        {items.map((c) => (
-          <div
-            key={c.id}
-            className={`group flex items-start gap-2 rounded-md px-2 py-2 text-xs transition-colors cursor-pointer ${c.id === activeId ? "bg-accent" : "hover:bg-accent/50"}`}
-            onClick={() => onSelect(c.id)}
-          >
-            <span className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${c.id === activeId ? "bg-primary" : "bg-transparent"}`} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1 justify-between">
-                <p className="truncate font-medium">{c.title}</p>
-                <span className="text-[10px] text-muted-foreground font-mono shrink-0">{c.updatedAt}</span>
+        {items.map((c) => {
+          const active = c.id === activeId;
+          return (
+            <div
+              key={c.id}
+              className={`group relative flex items-center gap-2 rounded-md pl-2 pr-1 h-[44px] text-xs cursor-pointer transition-colors ${
+                active
+                  ? "bg-primary/10 text-foreground"
+                  : "hover:bg-accent/60 text-foreground/85"
+              }`}
+              onClick={() => onSelect(c.id)}
+            >
+              {active && <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-primary" aria-hidden />}
+              <MessageSquare className={`h-3.5 w-3.5 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate font-medium leading-tight">{c.title}</p>
+                  {c.pinned && title !== "Pinned" && <Pin className="h-2.5 w-2.5 shrink-0 text-muted-foreground" />}
+                </div>
+                {c.preview && (
+                  <p className="truncate text-[10.5px] text-muted-foreground leading-tight mt-0.5">{c.preview}</p>
+                )}
               </div>
-              {c.preview && <p className="truncate text-[10.5px] text-muted-foreground mt-0.5">{c.preview}</p>}
+              <span className="text-[10px] text-muted-foreground font-mono shrink-0 group-hover:opacity-0 transition-opacity tabular-nums">{c.updatedAt}</span>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); }}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded opacity-0 group-hover:opacity-100 hover:bg-background/50 transition-opacity"
+                    aria-label={`${c.title} actions`}
+                  >
+                    <MoreHorizontal className="h-3 w-3" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-40" onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenuItem onClick={() => onTogglePin(c.id)}>
+                    {c.pinned ? <><PinOff className="mr-2 h-3.5 w-3.5" /> Unpin</> : <><Pin className="mr-2 h-3.5 w-3.5" /> Pin</>}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onRename(c.id)}><Edit3 className="mr-2 h-3.5 w-3.5" /> Rename</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onDelete(c.id)} className="text-destructive focus:text-destructive">
+                    <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button onClick={(e) => e.stopPropagation()} className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-background/50 shrink-0">
-                  <MoreHorizontal className="h-3 w-3" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40" onClick={(e) => e.stopPropagation()}>
-                <DropdownMenuItem onClick={() => onTogglePin(c.id)}>
-                  {c.pinned ? <><PinOff className="mr-2 h-3.5 w-3.5" /> Unpin</> : <><Pin className="mr-2 h-3.5 w-3.5" /> Pin</>}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onRename(c.id)}><Edit3 className="mr-2 h-3.5 w-3.5" /> Rename</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onDelete(c.id)} className="text-destructive focus:text-destructive">
-                  <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -262,8 +280,8 @@ function ChatHeader({
   mobileLeft: React.ReactNode; mobileRight: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-3 sm:px-4 h-11 shrink-0">
-      <div className="flex items-center gap-1 min-w-0">
+    <div className="flex items-center justify-between border-b border-border px-3 sm:px-4 h-12 shrink-0 bg-background/60 backdrop-blur-sm">
+      <div className="flex items-center gap-1.5 min-w-0">
         {/* Mobile chats */}
         <Sheet>
           <SheetTrigger asChild>
@@ -275,10 +293,17 @@ function ChatHeader({
         <Button variant="ghost" size="icon" className="h-7 w-7 hidden md:inline-flex" onClick={onToggleLeft} title={leftOpen ? "Hide chats" : "Show chats"}>
           <PanelLeft className="h-3.5 w-3.5" />
         </Button>
-        <h2 className="truncate text-sm font-medium ml-1">{conversation.title}</h2>
+        <div className="min-w-0 ml-1 flex items-center gap-2">
+          <h2 className="truncate text-sm font-medium">{conversation.title}</h2>
+          {conversation.pinned && <Pin className="h-3 w-3 text-muted-foreground shrink-0" />}
+        </div>
       </div>
-      <div className="flex items-center gap-1">
-        <Badge variant="secondary" className="text-[10px] hidden sm:inline-flex">Claude Sonnet 4</Badge>
+      <div className="flex items-center gap-1.5">
+        <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
+          {conversation.updatedAt}
+        </span>
+        <Badge variant="secondary" className="text-[10px] hidden sm:inline-flex h-5">Claude Sonnet 4</Badge>
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="h-7 w-7 lg:hidden"><PanelRight className="h-3.5 w-3.5" /></Button>
@@ -328,7 +353,7 @@ function ChatBody({
   return (
     <>
       <ScrollArea className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-6 space-y-7">
+        <div className="mx-auto max-w-[760px] px-4 sm:px-6 py-6 space-y-7">
           {conversation.messages.length === 0 && <EmptyChat onPick={(p) => setInput(p)} />}
           {conversation.messages.map((m, idx) => (
             <MessageBubble
@@ -344,7 +369,7 @@ function ChatBody({
       </ScrollArea>
 
       <div className="border-t border-border bg-background/80 backdrop-blur-sm p-3 sm:p-4 shrink-0">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-[760px]">
           {attachments && attachments.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {attachments.map((a, i) => (

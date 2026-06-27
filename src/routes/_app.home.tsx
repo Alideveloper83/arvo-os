@@ -2,10 +2,10 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowUp, Sparkles, RefreshCw, GitBranch, CheckSquare, FileText, Bot,
-  FolderKanban, ArrowRight, Hammer, Search, FileSignature, GitFork, Activity, Command,
+  FolderKanban, ArrowRight, Hammer, Search, FileSignature, GitFork, Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { initialProjects, initialActivity, initialTasks, greeting } from "@/lib/mock-data";
 import { toast } from "sonner";
@@ -43,9 +43,9 @@ function HomePage() {
   const [briefing, setBriefing] = useState(briefingA);
   const [refreshing, setRefreshing] = useState(false);
 
-  const pinned = initialProjects.filter((p) => p.pinned);
+  const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
   const recent = initialProjects.filter((p) => !p.archived).slice(0, 3);
-  const continueWorking = pinned.length ? pinned : recent;
+  const continueWorking = (pinned.length ? pinned : recent).slice(0, 4);
 
   const submit = () => {
     if (!prompt.trim()) return;
@@ -61,53 +61,25 @@ function HomePage() {
     }, 500);
   };
 
-  const openPalette = () => {
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
-  };
-
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-8">
-      {/* TOP — Search + Palette */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search projects, chats, documents…"
-            onFocus={openPalette}
-            className="h-9 pl-9 bg-muted/40 border-border/60"
-            readOnly
-          />
-        </div>
-        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={openPalette}>
-          <Command className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Palette</span>
-          <kbd className="ml-1 hidden sm:inline rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] text-muted-foreground">⌘K</kbd>
-        </Button>
-      </div>
-
-      {/* GREETING */}
-      <div className="text-center space-y-1">
-        <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-mono">
-          {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-          {greeting()}, <span className="text-foreground/90">{name}</span>
-        </h1>
-        <p className="text-sm text-muted-foreground">What do you want to build today?</p>
-      </div>
-
-      {/* COMMAND CENTER — Cursor-style bar */}
-      <section className="space-y-3">
-        <div className="relative rounded-2xl border border-border bg-card shadow-elevated focus-within:border-primary/50 focus-within:shadow-glow transition-all">
-          <Input
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 py-10 lg:py-14 space-y-10">
+      {/* COMMAND CENTER — primary focal point */}
+      <section className="space-y-4">
+        <div className="relative rounded-2xl border border-border/80 bg-card shadow-elevated focus-within:border-primary/60 focus-within:shadow-glow hover:border-border transition-all">
+          <div className="absolute left-5 top-5 pointer-events-none">
+            <Sparkles className="h-4 w-4 text-primary/70" />
+          </div>
+          <Textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
             placeholder="Ask Arvo to build, research, plan, or analyze…"
-            className="h-14 bg-transparent border-0 pl-5 pr-14 text-sm focus-visible:ring-0"
+            rows={2}
+            className="min-h-[88px] resize-none bg-transparent border-0 pl-12 pr-16 pt-4 pb-4 text-[15px] leading-relaxed placeholder:text-muted-foreground/70 focus-visible:ring-0"
           />
           <Button
             size="icon"
-            className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 rounded-lg"
+            className="absolute right-3 bottom-3 h-10 w-10 rounded-xl shadow-glow"
             onClick={submit}
             disabled={!prompt.trim()}
           >
@@ -128,58 +100,73 @@ function HomePage() {
         </div>
       </section>
 
-      {/* CONTINUE WORKING */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium">Continue working</h2>
-          <Link to="/projects" className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            All projects <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-        <div className="space-y-2">
-          {continueWorking.map((p) => (
-            <ProjectRow key={p.id} project={p} />
-          ))}
-        </div>
-      </section>
+      {/* GREETING — supporting */}
+      <div className="text-center space-y-1">
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70 font-mono">
+          {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+        </p>
+        <h1 className="text-lg sm:text-xl font-medium tracking-tight text-foreground/90">
+          {greeting()}, <span className="text-foreground">{name}</span>
+          <span className="text-muted-foreground"> — what do you want to build today?</span>
+        </h1>
+      </div>
 
-      {/* DAILY BRIEFING — compact */}
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <h3 className="text-sm font-medium">Daily briefing</h3>
+      {/* CONTINUE WORKING + DAILY BRIEFING — side by side on desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Continue working — 2/3 */}
+        <section className="space-y-3 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium">Continue working</h2>
+            <Link to="/projects" className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+              All projects <ArrowRight className="h-3 w-3" />
+            </Link>
           </div>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={refreshBriefing} disabled={refreshing}>
-            <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
-          </Button>
-        </div>
-        {refreshing ? (
-          <div className="p-4 space-y-2">
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-5/6" />
+          <div className="space-y-2">
+            {continueWorking.map((p) => (
+              <ProjectRow key={p.id} project={p} />
+            ))}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
-            <BriefingCell icon={CheckSquare} label="Tasks Due" count={briefing.tasks.length}>
-              {briefing.tasks.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-2">
-                  <span className="truncate">{t.title}</span>
-                  <span className={`shrink-0 text-[9px] font-mono uppercase ${t.priority === "high" ? "text-destructive" : "text-muted-foreground"}`}>{t.priority}</span>
-                </li>
-              ))}
-            </BriefingCell>
-            <BriefingCell icon={Bot} label="Agent Updates" count={briefing.agents.length}>
-              {briefing.agents.map((s) => (<li key={s} className="truncate">{s}</li>))}
-            </BriefingCell>
-            <BriefingCell icon={GitBranch} label="Deployments" count={briefing.deploys.length}>
-              {briefing.deploys.map((s) => (<li key={s} className="font-mono text-[10.5px] truncate">{s}</li>))}
-            </BriefingCell>
-          </div>
-        )}
-      </section>
+        </section>
 
-      {/* RECENT ACTIVITY — last 5 */}
+        {/* Daily briefing — 1/3 */}
+        <section className="rounded-xl border border-border bg-card overflow-hidden self-start">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <h3 className="text-sm font-medium">Daily briefing</h3>
+            </div>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={refreshBriefing} disabled={refreshing}>
+              <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
+            </Button>
+          </div>
+          {refreshing ? (
+            <div className="p-4 space-y-2">
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-5/6" />
+              <Skeleton className="h-3 w-4/6" />
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              <BriefingCell icon={CheckSquare} label="Tasks Due" count={briefing.tasks.length}>
+                {briefing.tasks.map((t) => (
+                  <li key={t.id} className="flex items-center justify-between gap-2">
+                    <span className="truncate">{t.title}</span>
+                    <span className={`shrink-0 text-[9px] font-mono uppercase ${t.priority === "high" ? "text-destructive" : "text-muted-foreground"}`}>{t.priority}</span>
+                  </li>
+                ))}
+              </BriefingCell>
+              <BriefingCell icon={Bot} label="Agent Updates" count={briefing.agents.length}>
+                {briefing.agents.map((s) => (<li key={s} className="truncate">{s}</li>))}
+              </BriefingCell>
+              <BriefingCell icon={GitBranch} label="Deployments" count={briefing.deploys.length}>
+                {briefing.deploys.map((s) => (<li key={s} className="font-mono text-[10.5px] truncate">{s}</li>))}
+              </BriefingCell>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* RECENT ACTIVITY */}
       <section>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
@@ -189,19 +176,19 @@ function HomePage() {
           <span className="text-[10px] text-muted-foreground font-mono">Last 24h</span>
         </div>
         <ul className="rounded-xl border border-border bg-card divide-y divide-border">
-          {initialActivity.slice(0, 5).map((a) => {
+          {initialActivity.slice(0, 6).map((a) => {
             const icons = { deploy: GitBranch, task: CheckSquare, doc: FileText, ai: Bot, project: FolderKanban };
             const Icon = icons[a.kind] || Bot;
             return (
-              <li key={a.id} className="flex items-center gap-3 px-4 py-2.5 text-[11.5px]">
-                <div className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-muted">
-                  <Icon className="h-3 w-3" />
+              <li key={a.id} className="flex items-center gap-3 px-4 py-3 text-[12px] hover:bg-accent/20 transition-colors">
+                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted">
+                  <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                 </div>
-                <span className="truncate flex-1">
+                <span className="truncate flex-1 leading-tight">
                   <span className="text-muted-foreground">{a.text} </span>
-                  <span className="font-medium">{a.target}</span>
+                  <span className="font-medium text-foreground">{a.target}</span>
                 </span>
-                <span className="text-[10px] text-muted-foreground font-mono shrink-0">{a.time}</span>
+                <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums">{a.time}</span>
               </li>
             );
           })}
@@ -215,7 +202,7 @@ function BriefingCell({
   icon: Icon, label, count, children,
 }: { icon: typeof Sparkles; label: string; count: number; children: React.ReactNode }) {
   return (
-    <div className="p-4">
+    <div className="px-4 py-3">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5">
           <Icon className="h-3 w-3 text-muted-foreground" />
