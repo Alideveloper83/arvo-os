@@ -397,24 +397,25 @@ function NotificationBell() {
                 const sev = severityStyles[n.severity];
                 const SevIcon = sev.Icon;
                 return (
-                  <div key={n.id} className={`group relative flex gap-3 px-5 py-3 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
-                    <span className={`absolute left-0 top-0 bottom-0 w-0.5 ${sev.dot}`} aria-hidden />
-                    <div className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md ${sev.bg}`}>
+                  <div key={n.id} className={`group relative flex gap-3 px-5 py-3.5 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/[0.04]" : ""}`}>
+                    <span className={`absolute left-0 top-0 bottom-0 w-0.5 ${!n.read ? sev.dot : "bg-transparent"}`} aria-hidden />
+                    <div className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${sev.bg}`}>
                       <SevIcon className={`h-3.5 w-3.5 ${sev.text}`} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs font-medium leading-tight">{n.title}</p>
-                        <span className="text-[10px] text-muted-foreground font-mono shrink-0">{n.time}</span>
+                      <div className="flex items-start justify-between gap-3">
+                        <p className={`truncate text-xs leading-tight ${!n.read ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>{n.title}</p>
+                        <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">{n.description}</p>
-                      <div className="mt-1.5 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <p className="mt-1 text-[11px] text-muted-foreground leading-snug line-clamp-2">{n.description}</p>
+                      <div className="mt-2 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
                         {!n.read && (
-                          <button onClick={() => setItems(items.map(i => i.id === n.id ? { ...i, read: true } : i))} className="text-[10px] text-primary hover:underline">Mark read</button>
+                          <button onClick={() => setItems(items.map(i => i.id === n.id ? { ...i, read: true } : i))} className="text-[10.5px] text-primary hover:underline">Mark read</button>
                         )}
-                        <button onClick={() => setItems(items.filter(i => i.id !== n.id))} className="text-[10px] text-muted-foreground hover:text-destructive">Remove</button>
+                        <button onClick={() => setItems(items.filter(i => i.id !== n.id))} className="text-[10.5px] text-muted-foreground hover:text-destructive">Remove</button>
                       </div>
                     </div>
+                    {!n.read && <span className="absolute right-4 top-4 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
                   </div>
                 );
               })}
