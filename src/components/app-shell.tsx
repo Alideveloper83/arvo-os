@@ -102,14 +102,15 @@ function AppSidebar() {
                     <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton
                         tooltip={`${item.title} — coming soon`}
-                        disabled
-                        className="opacity-60 cursor-not-allowed gap-2.5"
-                        onClick={() => toast("Builder is coming soon")}
+                        className="gap-2.5 cursor-default text-foreground/80 hover:text-foreground"
+                        onClick={() => toast("Builder is coming soon ✨")}
                       >
                         <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
                         {item.badge && !collapsed && (
-                          <Badge variant="secondary" className="ml-auto h-4 px-1.5 text-[9px] font-normal">{item.badge}</Badge>
+                          <span className="ml-auto inline-flex items-center rounded-full border border-primary/30 bg-gradient-to-r from-primary/15 to-primary/5 px-1.5 py-0.5 text-[9px] font-medium text-primary tracking-wide">
+                            {item.badge}
+                          </span>
                         )}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
