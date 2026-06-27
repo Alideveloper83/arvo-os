@@ -280,8 +280,8 @@ function ChatHeader({
   mobileLeft: React.ReactNode; mobileRight: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-3 sm:px-4 h-11 shrink-0">
-      <div className="flex items-center gap-1 min-w-0">
+    <div className="flex items-center justify-between border-b border-border px-3 sm:px-4 h-12 shrink-0 bg-background/60 backdrop-blur-sm">
+      <div className="flex items-center gap-1.5 min-w-0">
         {/* Mobile chats */}
         <Sheet>
           <SheetTrigger asChild>
@@ -293,10 +293,17 @@ function ChatHeader({
         <Button variant="ghost" size="icon" className="h-7 w-7 hidden md:inline-flex" onClick={onToggleLeft} title={leftOpen ? "Hide chats" : "Show chats"}>
           <PanelLeft className="h-3.5 w-3.5" />
         </Button>
-        <h2 className="truncate text-sm font-medium ml-1">{conversation.title}</h2>
+        <div className="min-w-0 ml-1 flex items-center gap-2">
+          <h2 className="truncate text-sm font-medium">{conversation.title}</h2>
+          {conversation.pinned && <Pin className="h-3 w-3 text-muted-foreground shrink-0" />}
+        </div>
       </div>
-      <div className="flex items-center gap-1">
-        <Badge variant="secondary" className="text-[10px] hidden sm:inline-flex">Claude Sonnet 4</Badge>
+      <div className="flex items-center gap-1.5">
+        <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
+          {conversation.updatedAt}
+        </span>
+        <Badge variant="secondary" className="text-[10px] hidden sm:inline-flex h-5">Claude Sonnet 4</Badge>
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="h-7 w-7 lg:hidden"><PanelRight className="h-3.5 w-3.5" /></Button>
