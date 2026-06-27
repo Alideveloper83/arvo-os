@@ -353,7 +353,7 @@ function ChatBody({
   return (
     <>
       <ScrollArea className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-6 space-y-7">
+        <div className="mx-auto max-w-[760px] px-4 sm:px-6 py-6 space-y-7">
           {conversation.messages.length === 0 && <EmptyChat onPick={(p) => setInput(p)} />}
           {conversation.messages.map((m, idx) => (
             <MessageBubble
@@ -369,7 +369,7 @@ function ChatBody({
       </ScrollArea>
 
       <div className="border-t border-border bg-background/80 backdrop-blur-sm p-3 sm:p-4 shrink-0">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-[760px]">
           {attachments && attachments.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {attachments.map((a, i) => (
