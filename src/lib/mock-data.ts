@@ -23,11 +23,15 @@ export type Project = {
   category?: string;
 };
 
+export type ConvBucket = "today" | "yesterday" | "week" | "older";
 export type Conversation = {
   id: string;
   title: string;
   pinned: boolean;
   updatedAt: string;
+  bucket?: ConvBucket;
+  model?: string;
+  project?: string;
   preview?: string;
   messages: Message[];
 };
