@@ -133,11 +133,13 @@ export const initialConversations: Conversation[] = [
 ];
 
 export const initialNotifications: Notification[] = [
-  { id: "n1", title: "Deployment succeeded", description: "arvo-landing deployed to production", time: "2m ago", read: false, kind: "deploy", severity: "success" },
-  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h ago", read: false, kind: "task", severity: "critical" },
-  { id: "n3", title: "New comment from Maya", description: "On Q1 Roadmap: 'love this direction'", time: "3h ago", read: false, kind: "project", severity: "info" },
-  { id: "n4", title: "Agent needs attention", description: "Weekly digest is ready to review", time: "5h ago", read: true, kind: "ai", severity: "important" },
-  { id: "n5", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d ago", read: true, kind: "system", severity: "info" },
+  { id: "n1", title: "Deployment succeeded", description: "arvo-landing shipped to production", time: "2m", read: false, kind: "deploy", severity: "success", bucket: "today" },
+  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h", read: false, kind: "task", severity: "critical", bucket: "today" },
+  { id: "n3", title: "Maya mentioned you", description: "On Q1 Roadmap: 'love this direction — LGTM'", time: "3h", read: false, kind: "project", severity: "info", bucket: "today", actor: { initials: "MC", name: "Maya Chen" } },
+  { id: "n4", title: "Research agent finished", description: "Notion AI teardown ready to review", time: "5h", read: true, kind: "ai", severity: "important", bucket: "today" },
+  { id: "n5", title: "Preview built", description: "feature/builder-workspace on preview URL", time: "Yesterday", read: true, kind: "deploy", severity: "success", bucket: "yesterday" },
+  { id: "n6", title: "Jordan commented", description: "On Postgres schema: 'add index on user_id'", time: "Yesterday", read: true, kind: "project", severity: "info", bucket: "yesterday", actor: { initials: "JS", name: "Jordan Smith" } },
+  { id: "n7", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d", read: true, kind: "system", severity: "info", bucket: "earlier" },
 ];
 
 export const initialActivity: ActivityItem[] = [
