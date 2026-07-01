@@ -2,6 +2,8 @@
 
 export type ProjectHealth = "healthy" | "attention" | "risk";
 
+export type TeamMember = { id: string; name: string; initials: string; color?: string };
+
 export type Project = {
   id: string;
   name: string;
@@ -16,13 +18,20 @@ export type Project = {
   icon: string;
   pinned?: boolean;
   archived?: boolean;
+  team?: TeamMember[];
+  velocity?: number; // tasks/week
+  category?: string;
 };
 
+export type ConvBucket = "today" | "yesterday" | "week" | "older";
 export type Conversation = {
   id: string;
   title: string;
   pinned: boolean;
   updatedAt: string;
+  bucket?: ConvBucket;
+  model?: string;
+  project?: string;
   preview?: string;
   messages: Message[];
 };
@@ -45,6 +54,7 @@ export type Artifact = {
 
 export type NotificationKind = "system" | "project" | "task" | "deploy" | "ai";
 export type NotificationSeverity = "critical" | "important" | "info" | "success";
+export type NotificationBucket = "today" | "yesterday" | "earlier";
 export type Notification = {
   id: string;
   title: string;
@@ -53,6 +63,8 @@ export type Notification = {
   read: boolean;
   kind: NotificationKind;
   severity: NotificationSeverity;
+  bucket?: NotificationBucket;
+  actor?: { initials: string; name: string };
 };
 
 export type ActivityKind = "deploy" | "task" | "doc" | "ai" | "project";
@@ -76,11 +88,18 @@ export type TaskItem = {
   priority: "low" | "med" | "high";
 };
 
+const team = {
+  ak: { id: "u1", name: "Alex Karpov", initials: "AK" },
+  mc: { id: "u2", name: "Maya Chen", initials: "MC" },
+  js: { id: "u3", name: "Jordan Smith", initials: "JS" },
+  dr: { id: "u4", name: "Diego Ruiz", initials: "DR" },
+} as const;
+
 export const initialProjects: Project[] = [
-  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastAiActivity: "12m ago", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true },
-  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastAiActivity: "1h ago", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true },
-  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastAiActivity: "3d ago", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚" },
-  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastAiActivity: "1w ago", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true },
+  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastAiActivity: "PM agent drafted Q3 roadmap", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true, team: [team.ak, team.mc, team.js], velocity: 8, category: "Product" },
+  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastAiActivity: "Frontend agent shipped auth", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true, team: [team.ak, team.dr], velocity: 5, category: "Product" },
+  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastAiActivity: "Research agent finished", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚", team: [team.mc], velocity: 3, category: "Product" },
+  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastAiActivity: "Paused — awaiting spec", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true, team: [team.js], velocity: 0, category: "Product" },
 ];
 
 export const initialTasks: TaskItem[] = [
@@ -93,9 +112,8 @@ export const initialTasks: TaskItem[] = [
 export const initialConversations: Conversation[] = [
   {
     id: "c1",
-    title: "Build Student Budget Tracker",
-    pinned: true,
-    updatedAt: "2m ago",
+    title: "Build Student Budget Tracker MVP with Plaid",
+    pinned: true, updatedAt: "2m ago", bucket: "today", model: "Claude Sonnet 4", project: "Student Budget Tracker",
     preview: "Here's a minimal scope for a v1 you could ship in 2 weeks…",
     messages: [
       { id: "m1", role: "user", content: "Help me scope a student budget tracker MVP.", createdAt: "10:02" },
@@ -103,19 +121,25 @@ export const initialConversations: Conversation[] = [
         artifact: { id: "a1", type: "document", title: "Student Budget Tracker — PRD v0.1", body: "# Student Budget Tracker — PRD\n\n## Problem\nStudents lack a simple tool to track spending across cash, debit, and Venmo.\n\n## Users\n- Undergrads (18–24)\n- Grad students on stipends\n\n## Goals\n1. Connect accounts in <2 min\n2. Surface overspend in real time\n3. Weekly digest via email\n\n## Non-goals\n- Investing\n- Tax filing\n\n## Milestones\n- Week 1: Auth + Plaid sandbox\n- Week 2: Dashboard + categories\n- Week 3: Digest + polish" } },
     ],
   },
-  { id: "c2", title: "Research AI Agents", pinned: true, updatedAt: "1h ago", preview: "Compare AutoGPT, CrewAI, and LangGraph.",
+  { id: "c2", title: "Research: AutoGPT vs CrewAI vs LangGraph", pinned: true, updatedAt: "1h ago", bucket: "today", model: "GPT-4o", project: "Arvo Platform", preview: "Compare AutoGPT, CrewAI, and LangGraph.",
     messages: [{ id: "m3", role: "user", content: "Compare AutoGPT, CrewAI, and LangGraph.", createdAt: "09:14" }] },
-  { id: "c3", title: "Marketing Strategy", pinned: false, updatedAt: "Yesterday", preview: "Draft a launch plan for Arvo.",
-    messages: [{ id: "m4", role: "user", content: "Draft a launch plan for Arvo.", createdAt: "Yesterday" }] },
-  { id: "c4", title: "SaaS Roadmap", pinned: false, updatedAt: "2d ago", preview: "—", messages: [] },
+  { id: "c3", title: "Marketing launch plan — waitlist to 10k users", pinned: false, updatedAt: "3h ago", bucket: "today", model: "Claude Sonnet 4", project: "Arvo Platform", preview: "Draft a launch plan for Arvo.",
+    messages: [{ id: "m4", role: "user", content: "Draft a launch plan for Arvo.", createdAt: "07:20" }] },
+  { id: "c4", title: "SaaS pricing model exploration", pinned: false, updatedAt: "Yesterday", bucket: "yesterday", model: "Gemini 1.5 Pro", project: "Arvo Platform", preview: "Compare freemium vs trial vs usage.", messages: [] },
+  { id: "c5", title: "Onboarding copy revision pass", pinned: false, updatedAt: "Yesterday", bucket: "yesterday", model: "Claude Sonnet 4", project: "Arvo Platform", preview: "Tighten the 5-step wizard microcopy.", messages: [] },
+  { id: "c6", title: "Postgres schema for budgets and categories", pinned: false, updatedAt: "3d ago", bucket: "week", model: "Claude Sonnet 4", project: "Student Budget Tracker", preview: "RLS-aware schema draft.", messages: [] },
+  { id: "c7", title: "Competitive teardown — Notion AI", pinned: false, updatedAt: "5d ago", bucket: "week", model: "GPT-4o", project: "Arvo Platform", preview: "Screens, pricing, positioning.", messages: [] },
+  { id: "c8", title: "Old brainstorm — naming exercises", pinned: false, updatedAt: "3w ago", bucket: "older", model: "GPT-4o", project: "Arvo Platform", preview: "Domain and vibe checks.", messages: [] },
 ];
 
 export const initialNotifications: Notification[] = [
-  { id: "n1", title: "Deployment succeeded", description: "arvo-landing deployed to production", time: "2m ago", read: false, kind: "deploy", severity: "success" },
-  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h ago", read: false, kind: "task", severity: "critical" },
-  { id: "n3", title: "New comment from Maya", description: "On Q1 Roadmap: 'love this direction'", time: "3h ago", read: false, kind: "project", severity: "info" },
-  { id: "n4", title: "Agent needs attention", description: "Weekly digest is ready to review", time: "5h ago", read: true, kind: "ai", severity: "important" },
-  { id: "n5", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d ago", read: true, kind: "system", severity: "info" },
+  { id: "n1", title: "Deployment succeeded", description: "arvo-landing shipped to production", time: "2m", read: false, kind: "deploy", severity: "success", bucket: "today" },
+  { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h", read: false, kind: "task", severity: "critical", bucket: "today" },
+  { id: "n3", title: "Maya mentioned you", description: "On Q1 Roadmap: 'love this direction — LGTM'", time: "3h", read: false, kind: "project", severity: "info", bucket: "today", actor: { initials: "MC", name: "Maya Chen" } },
+  { id: "n4", title: "Research agent finished", description: "Notion AI teardown ready to review", time: "5h", read: true, kind: "ai", severity: "important", bucket: "today" },
+  { id: "n5", title: "Preview built", description: "feature/builder-workspace on preview URL", time: "Yesterday", read: true, kind: "deploy", severity: "success", bucket: "yesterday" },
+  { id: "n6", title: "Jordan commented", description: "On Postgres schema: 'add index on user_id'", time: "Yesterday", read: true, kind: "project", severity: "info", bucket: "yesterday", actor: { initials: "JS", name: "Jordan Smith" } },
+  { id: "n7", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d", read: true, kind: "system", severity: "info", bucket: "earlier" },
 ];
 
 export const initialActivity: ActivityItem[] = [

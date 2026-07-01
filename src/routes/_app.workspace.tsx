@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus, Search, MessageSquare, Pin, MoreHorizontal, Trash2, Edit3, PinOff, Send, Paperclip,
   Sparkles, Copy, RefreshCw, ThumbsUp, ThumbsDown, Share2, Download, FileText, X,
   Code as CodeIcon, ListChecks, Table as TableIcon, ChevronRight, Maximize2, Minimize2,
-  Wand2, Database, Compass, Layout, Folder, Target, Activity, BookOpen, Sparkles as SparklesIcon,
-  PanelLeft, PanelRight, Mic,
+  Wand2, Database, Compass, Layout, Folder, Target, Activity, BookOpen,
+  PanelLeft, PanelRight, Mic, ChevronDown, Cpu, Circle, FolderKanban, Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,19 +16,22 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import {
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { toast } from "sonner";
 import {
   initialConversations, initialSkills, mockAIReply,
-  type Conversation, type Message, type Artifact, type Skill,
+  type Conversation, type Message, type Artifact, type Skill, type ConvBucket,
 } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/_app/workspace")({
   head: () => ({ meta: [{ title: "Workspace — Arvo" }] }),
   component: WorkspacePage,
 });
+
+const MODELS = ["Claude Sonnet 4", "GPT-4o", "Gemini 1.5 Pro", "Llama 3.1 405B"];
 
 function WorkspacePage() {
   const [conversations, setConversations] = useState<Conversation[]>(initialConversations);
@@ -38,6 +41,7 @@ function WorkspacePage() {
   const [fullscreen, setFullscreen] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+  const [model, setModel] = useState("Claude Sonnet 4");
   const active = conversations.find((c) => c.id === activeId)!;
 
   const updateConv = (id: string, fn: (c: Conversation) => Conversation) => {
@@ -75,7 +79,7 @@ function WorkspacePage() {
 
   const newChat = () => {
     const id = crypto.randomUUID();
-    setConversations((cs) => [{ id, title: "New chat", pinned: false, updatedAt: "now", messages: [] }, ...cs]);
+    setConversations((cs) => [{ id, title: "New chat", pinned: false, updatedAt: "now", bucket: "today", model, messages: [] }, ...cs]);
     setActiveId(id);
     toast.success("New chat created");
   };
@@ -95,7 +99,7 @@ function WorkspacePage() {
   const togglePin = (id: string) => updateConv(id, (c) => ({ ...c, pinned: !c.pinned }));
 
   const ConvListContent = (
-    <ConversationList
+    <ConversationExplorer
       conversations={conversations}
       activeId={activeId}
       onSelect={setActiveId}
@@ -106,23 +110,21 @@ function WorkspacePage() {
     />
   );
 
-  const ContextContent = (
-    <ContextPanel skills={skills} setSkills={setSkills} />
-  );
+  const ContextContent = <ContextPanel skills={skills} setSkills={setSkills} project={active.project} model={model} />;
 
   return (
-    <div className="flex h-[calc(100vh-3rem)] overflow-hidden">
-      {/* Conversation List — fixed 280px */}
+    <div className="flex h-[calc(100vh-3rem)] overflow-hidden bg-background">
       {leftOpen && (
-        <div className="hidden md:flex w-[280px] shrink-0 border-r border-border bg-sidebar/40">
+        <div className="hidden md:flex w-[300px] shrink-0 border-r border-border bg-sidebar/40">
           {ConvListContent}
         </div>
       )}
 
-      {/* Chat area — flexible */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <ChatHeader
+        <ChatToolbar
           conversation={active}
+          model={model}
+          onModelChange={setModel}
           leftOpen={leftOpen}
           rightOpen={rightOpen && !artifact}
           onToggleLeft={() => setLeftOpen((v) => !v)}
@@ -137,9 +139,8 @@ function WorkspacePage() {
         />
       </div>
 
-      {/* Artifact panel — replaces context when open */}
       {artifact && !fullscreen && (
-        <div className="hidden lg:flex w-[420px] shrink-0 border-l border-border">
+        <div className="hidden lg:flex w-[440px] shrink-0 border-l border-border">
           <ArtifactPanel
             artifact={artifact}
             onClose={() => setArtifact(null)}
@@ -149,9 +150,8 @@ function WorkspacePage() {
         </div>
       )}
 
-      {/* Context — fixed 320px */}
       {!artifact && rightOpen && (
-        <div className="hidden lg:flex w-[320px] shrink-0 border-l border-border bg-sidebar/30">
+        <div className="hidden lg:flex w-[340px] shrink-0 border-l border-border bg-sidebar/30">
           {ContextContent}
         </div>
       )}
@@ -170,8 +170,12 @@ function WorkspacePage() {
   );
 }
 
-/* ---------- CONVERSATION LIST (280px) ---------- */
-function ConversationList({
+/* ---------- CONVERSATION EXPLORER (300px) ---------- */
+const bucketLabel: Record<ConvBucket, string> = {
+  today: "Today", yesterday: "Yesterday", week: "This week", older: "Older",
+};
+
+function ConversationExplorer({
   conversations, activeId, onSelect, onNew, onRename, onDelete, onTogglePin,
 }: {
   conversations: Conversation[]; activeId: string;
@@ -181,41 +185,74 @@ function ConversationList({
   const [q, setQ] = useState("");
   const filtered = conversations.filter((c) => c.title.toLowerCase().includes(q.toLowerCase()));
   const pinned = filtered.filter((c) => c.pinned);
-  const recent = filtered.filter((c) => !c.pinned);
+  const rest = filtered.filter((c) => !c.pinned);
+
+  const groups = useMemo(() => {
+    const g: Record<ConvBucket, Conversation[]> = { today: [], yesterday: [], week: [], older: [] };
+    rest.forEach((c) => g[(c.bucket ?? "today")].push(c));
+    return g;
+  }, [rest]);
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="p-3 space-y-2 border-b border-border">
-        <Button size="sm" className="h-8 w-full gap-1.5 justify-start" onClick={onNew}>
-          <Plus className="h-3.5 w-3.5" /> New chat
-        </Button>
+      {/* Header */}
+      <div className="px-3 pt-3 pb-2 shrink-0">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-mono">Chats</p>
+          <button
+            onClick={onNew}
+            className="grid h-6 w-6 place-items-center rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+            title="New chat"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats…" className="h-8 pl-7 text-xs" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" className="h-8 pl-7 text-xs bg-background/60" />
         </div>
       </div>
+
       <ScrollArea className="flex-1">
-        <div className="p-2 space-y-4">
-          {pinned.length > 0 && <ConvSection title="Pinned" items={pinned} activeId={activeId} onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />}
-          {recent.length > 0 && <ConvSection title="Recent" items={recent} activeId={activeId} onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />}
-          {filtered.length === 0 && <div className="p-6 text-center text-xs text-muted-foreground">No matching chats</div>}
+        <div className="px-2 pb-4 space-y-4">
+          {pinned.length > 0 && (
+            <ConvSection label="Pinned" pinnedLook items={pinned} activeId={activeId}
+              onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />
+          )}
+          {(["today", "yesterday", "week", "older"] as ConvBucket[]).map((b) =>
+            groups[b].length > 0 ? (
+              <ConvSection key={b} label={bucketLabel[b]} items={groups[b]} activeId={activeId}
+                onSelect={onSelect} onRename={onRename} onDelete={onDelete} onTogglePin={onTogglePin} />
+            ) : null
+          )}
+          {filtered.length === 0 && (
+            <div className="px-2 py-8 text-center text-[11px] text-muted-foreground">No matching chats</div>
+          )}
         </div>
       </ScrollArea>
+
+      <div className="border-t border-border p-2 shrink-0">
+        <Button size="sm" onClick={onNew} className="h-8 w-full gap-1.5 text-xs">
+          <Plus className="h-3.5 w-3.5" /> New chat
+        </Button>
+      </div>
     </div>
   );
 }
 
 function ConvSection({
-  title, items, activeId, onSelect, onRename, onDelete, onTogglePin,
+  label, items, activeId, pinnedLook, onSelect, onRename, onDelete, onTogglePin,
 }: {
-  title: string; items: Conversation[]; activeId: string;
-  onSelect: (id: string) => void; onRename: (id: string) => void; onDelete: (id: string) => void; onTogglePin: (id: string) => void;
+  label: string; items: Conversation[]; activeId: string; pinnedLook?: boolean;
+  onSelect: (id: string) => void; onRename: (id: string) => void;
+  onDelete: (id: string) => void; onTogglePin: (id: string) => void;
 }) {
   return (
     <div className="space-y-1">
-      <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium flex items-center gap-1">
-        {title === "Pinned" && <Pin className="h-2.5 w-2.5" />}
-        {title}
+      <div className="flex items-center gap-1.5 px-2 py-1">
+        {pinnedLook && <Pin className="h-2.5 w-2.5 text-primary/70" />}
+        <span className="text-[10px] uppercase tracking-widest text-muted-foreground/80 font-medium">{label}</span>
+        <span className="ml-auto text-[10px] text-muted-foreground/50 font-mono tabular-nums">{items.length}</span>
       </div>
       <div className="space-y-0.5">
         {items.map((c) => {
@@ -223,30 +260,42 @@ function ConvSection({
           return (
             <div
               key={c.id}
-              className={`group relative flex items-center gap-2 rounded-md pl-2 pr-1 h-[44px] text-xs cursor-pointer transition-colors ${
-                active
-                  ? "bg-primary/10 text-foreground"
-                  : "hover:bg-accent/60 text-foreground/85"
-              }`}
               onClick={() => onSelect(c.id)}
+              className={`group relative rounded-lg cursor-pointer transition-colors ${
+                active ? "bg-primary/10" : "hover:bg-accent/50"
+              }`}
             >
-              {active && <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-primary" aria-hidden />}
-              <MessageSquare className={`h-3.5 w-3.5 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <p className="truncate font-medium leading-tight">{c.title}</p>
-                  {c.pinned && title !== "Pinned" && <Pin className="h-2.5 w-2.5 shrink-0 text-muted-foreground" />}
+              {active && <span className="absolute left-0 top-2.5 bottom-2.5 w-0.5 rounded-r bg-primary" aria-hidden />}
+              <div className="flex items-start gap-2 px-2.5 py-2 pr-8">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <p className={`truncate text-[12.5px] leading-tight ${active ? "font-medium text-foreground" : "text-foreground/85"}`}>
+                      {c.title}
+                    </p>
+                    {c.pinned && !pinnedLook && <Pin className="h-2.5 w-2.5 shrink-0 text-muted-foreground/60" />}
+                  </div>
+                  {c.preview && (
+                    <p className="mt-1 truncate text-[10.5px] text-muted-foreground leading-tight">{c.preview}</p>
+                  )}
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[9.5px] text-muted-foreground/70 font-mono">
+                    {c.model && (
+                      <>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="h-1 w-1 rounded-full bg-primary/60" />
+                          {c.model}
+                        </span>
+                        <span className="opacity-50">·</span>
+                      </>
+                    )}
+                    <span className="tabular-nums">{c.updatedAt}</span>
+                  </div>
                 </div>
-                {c.preview && (
-                  <p className="truncate text-[10.5px] text-muted-foreground leading-tight mt-0.5">{c.preview}</p>
-                )}
               </div>
-              <span className="text-[10px] text-muted-foreground font-mono shrink-0 group-hover:opacity-0 transition-opacity tabular-nums">{c.updatedAt}</span>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    onClick={(e) => { e.stopPropagation(); }}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded opacity-0 group-hover:opacity-100 hover:bg-background/50 transition-opacity"
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded opacity-0 group-hover:opacity-100 hover:bg-background/60 transition-opacity"
                     aria-label={`${c.title} actions`}
                   >
                     <MoreHorizontal className="h-3 w-3" />
@@ -270,45 +319,88 @@ function ConvSection({
   );
 }
 
-/* ---------- CHAT ---------- */
-function ChatHeader({
-  conversation, leftOpen, rightOpen, onToggleLeft, onToggleRight, mobileLeft, mobileRight,
+/* ---------- CHAT TOOLBAR — IDE-style ---------- */
+function ChatToolbar({
+  conversation, model, onModelChange, leftOpen, rightOpen, onToggleLeft, onToggleRight, mobileLeft, mobileRight,
 }: {
-  conversation: Conversation;
+  conversation: Conversation; model: string; onModelChange: (m: string) => void;
   leftOpen: boolean; rightOpen: boolean;
   onToggleLeft: () => void; onToggleRight: () => void;
   mobileLeft: React.ReactNode; mobileRight: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-3 sm:px-4 h-12 shrink-0 bg-background/60 backdrop-blur-sm">
-      <div className="flex items-center gap-1.5 min-w-0">
-        {/* Mobile chats */}
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden"><MessageSquare className="h-3.5 w-3.5" /></Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="p-0 w-[280px]">{mobileLeft}</SheetContent>
-        </Sheet>
-        {/* Desktop toggle */}
-        <Button variant="ghost" size="icon" className="h-7 w-7 hidden md:inline-flex" onClick={onToggleLeft} title={leftOpen ? "Hide chats" : "Show chats"}>
-          <PanelLeft className="h-3.5 w-3.5" />
-        </Button>
-        <div className="min-w-0 ml-1 flex items-center gap-2">
-          <h2 className="truncate text-sm font-medium">{conversation.title}</h2>
-          {conversation.pinned && <Pin className="h-3 w-3 text-muted-foreground shrink-0" />}
-        </div>
+    <div className="flex items-center gap-1 border-b border-border px-2 sm:px-3 h-12 shrink-0 bg-background/70 backdrop-blur-sm">
+      {/* Mobile chats */}
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden"><MessageSquare className="h-3.5 w-3.5" /></Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="p-0 w-[300px]">{mobileLeft}</SheetContent>
+      </Sheet>
+      <Button variant="ghost" size="icon" className="h-7 w-7 hidden md:inline-flex" onClick={onToggleLeft} title={leftOpen ? "Hide chats" : "Show chats"}>
+        <PanelLeft className="h-3.5 w-3.5" />
+      </Button>
+
+      <div className="mx-1 h-4 w-px bg-border" />
+
+      {/* Project pill */}
+      <button className="hidden sm:inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] hover:bg-accent/60 transition-colors">
+        <FolderKanban className="h-3 w-3 text-muted-foreground" />
+        <span className="text-foreground/85 truncate max-w-[140px]">{conversation.project ?? "No project"}</span>
+        <ChevronDown className="h-2.5 w-2.5 opacity-50" />
+      </button>
+
+      <span className="hidden sm:inline text-muted-foreground/40 text-[10px] mx-0.5">/</span>
+
+      {/* Title */}
+      <div className="min-w-0 flex items-center gap-1.5 flex-1">
+        <h2 className="truncate text-[13px] font-medium">{conversation.title}</h2>
+        {conversation.pinned && <Pin className="h-3 w-3 text-muted-foreground shrink-0" />}
       </div>
-      <div className="flex items-center gap-1.5">
-        <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+
+      {/* Right rail — model, memory, agents */}
+      <div className="flex items-center gap-0.5 shrink-0">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors">
+              <Cpu className="h-3 w-3 text-primary" />
+              <span className="hidden sm:inline">{model}</span>
+              <ChevronDown className="h-2.5 w-2.5 opacity-50" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Model</DropdownMenuLabel>
+            {MODELS.map((m) => (
+              <DropdownMenuItem key={m} onClick={() => onModelChange(m)}>
+                <Cpu className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">{m}</span>
+                {m === model && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <button
+          onClick={() => toast("4 memories active")}
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
+        >
+          <Database className="h-3 w-3" />
+          <span>Memory · 4</span>
+        </button>
+
+        <button
+          onClick={() => toast("3 agents idle")}
+          className="hidden md:inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
+        >
           <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-          {conversation.updatedAt}
-        </span>
-        <Badge variant="secondary" className="text-[10px] hidden sm:inline-flex h-5">Claude Sonnet 4</Badge>
+          <span>Agents ready</span>
+        </button>
+
+        <div className="mx-1 h-4 w-px bg-border" />
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="h-7 w-7 lg:hidden"><PanelRight className="h-3.5 w-3.5" /></Button>
           </SheetTrigger>
-          <SheetContent side="right" className="p-0 w-[320px]">{mobileRight}</SheetContent>
+          <SheetContent side="right" className="p-0 w-[340px]">{mobileRight}</SheetContent>
         </Sheet>
         <Button variant="ghost" size="icon" className="h-7 w-7 hidden lg:inline-flex" onClick={onToggleRight} title={rightOpen ? "Hide context" : "Show context"}>
           <PanelRight className="h-3.5 w-3.5" />
@@ -353,7 +445,7 @@ function ChatBody({
   return (
     <>
       <ScrollArea className="flex-1">
-        <div className="mx-auto max-w-[760px] px-4 sm:px-6 py-6 space-y-7">
+        <div className="mx-auto max-w-[820px] px-4 sm:px-8 py-10 space-y-8">
           {conversation.messages.length === 0 && <EmptyChat onPick={(p) => setInput(p)} />}
           {conversation.messages.map((m, idx) => (
             <MessageBubble
@@ -368,8 +460,8 @@ function ChatBody({
         </div>
       </ScrollArea>
 
-      <div className="border-t border-border bg-background/80 backdrop-blur-sm p-3 sm:p-4 shrink-0">
-        <div className="mx-auto max-w-[760px]">
+      <div className="border-t border-border bg-background/80 backdrop-blur-sm p-3 sm:p-5 shrink-0">
+        <div className="mx-auto max-w-[820px]">
           {attachments && attachments.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {attachments.map((a, i) => (
@@ -390,7 +482,7 @@ function ChatBody({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
               placeholder="Message Arvo…"
-              className="min-h-[72px] resize-none border-0 bg-transparent px-3.5 pt-3 pb-10 text-sm focus-visible:ring-0"
+              className="min-h-[76px] resize-none border-0 bg-transparent px-4 pt-3.5 pb-10 text-sm focus-visible:ring-0"
             />
             <div className="absolute inset-x-2 bottom-2 flex items-center justify-between">
               <div className="flex items-center gap-0.5">
@@ -403,7 +495,7 @@ function ChatBody({
               </Button>
             </div>
           </div>
-          <p className="mt-1.5 text-center text-[10px] text-muted-foreground">Arvo can make mistakes. Verify important info.</p>
+          <p className="mt-2 text-center text-[10px] text-muted-foreground">Arvo can make mistakes. Verify important info.</p>
         </div>
       </div>
     </>
@@ -468,7 +560,7 @@ function MessageBubble({ message, onOpenArtifact, streaming, onRegenerate }: {
         <AvatarFallback className="bg-primary/20 text-primary text-[10px]">AI</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0 space-y-2">
-        <div className="text-[14px] whitespace-pre-wrap leading-[1.65] text-foreground/90">
+        <div className="text-[14px] whitespace-pre-wrap leading-[1.7] text-foreground/90">
           {message.content || (streaming && <span className="inline-flex gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" /><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:200ms]" /><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:400ms]" /></span>)}
           {streaming && message.content && <span className="inline-block w-1.5 h-3.5 bg-foreground ml-0.5 animate-pulse" />}
         </div>
@@ -547,99 +639,118 @@ function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscreen }: {
   );
 }
 
-/* ---------- CONTEXT PANEL (320px) ---------- */
-function ContextPanel({ skills, setSkills }: { skills: Skill[]; setSkills: (s: Skill[]) => void }) {
+/* ---------- CONTEXT PANEL (IDE-style, collapsible sections) ---------- */
+function ContextPanel({ skills, setSkills, project, model }: {
+  skills: Skill[]; setSkills: (s: Skill[]) => void; project?: string; model: string;
+}) {
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="px-4 py-3 border-b border-border shrink-0">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">Context</p>
-        <p className="text-sm font-medium mt-0.5">Arvo Platform</p>
+      <div className="px-4 pt-4 pb-3 border-b border-border shrink-0">
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-mono">Context</p>
+        <div className="mt-1 flex items-center gap-2">
+          <span className="text-base">🧠</span>
+          <p className="text-sm font-medium truncate">{project ?? "Arvo Platform"}</p>
+        </div>
+        <div className="mt-2 space-y-1">
+          <div className="flex justify-between text-[10px] text-muted-foreground">
+            <span>Progress</span><span className="font-mono tabular-nums">68%</span>
+          </div>
+          <Progress value={68} className="h-1" />
+        </div>
       </div>
       <ScrollArea className="flex-1">
-        <div className="p-4 space-y-5">
-          <CtxSection icon={Folder} title="Project Context">
-            <div className="rounded-lg border border-border bg-card p-3">
-              <div className="flex items-center gap-2">
-                <span className="text-base">🧠</span>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium truncate">Arvo Platform</p>
-                  <p className="text-[10px] text-muted-foreground truncate">Core OS — agents, workspace, builder</p>
-                </div>
-              </div>
-              <div className="mt-3 space-y-1.5">
-                <div className="flex justify-between text-[10px] text-muted-foreground">
-                  <span>Progress</span><span className="font-mono">68%</span>
-                </div>
-                <Progress value={68} className="h-1" />
-              </div>
-            </div>
-          </CtxSection>
+        <div className="py-1">
+          <IDESection icon={Cpu} label="Runtime" defaultOpen>
+            <KV k="Model" v={model} />
+            <KV k="Tokens" v="12.4k / 200k" />
+            <KV k="Cost" v="$0.18" />
+            <KV k="Latency" v="1.2s" />
+          </IDESection>
 
-          <CtxSection icon={Target} title="Project Goals">
-            <ul className="space-y-1 text-[11.5px] text-foreground/85">
-              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" /> Ship Builder Workspace v1</li>
-              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" /> Reduce onboarding to {"<"}2 min</li>
-              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 rounded-full bg-primary shrink-0" /> Hit 100 active builders</li>
+          <IDESection icon={Target} label="Goals" defaultOpen count={3}>
+            <ul className="space-y-1 text-[11.5px] text-foreground/85 px-3.5">
+              <li className="flex gap-2"><Circle className="h-2 w-2 mt-1 text-primary/70 shrink-0" /> Ship Builder Workspace v1</li>
+              <li className="flex gap-2"><Circle className="h-2 w-2 mt-1 text-primary/70 shrink-0" /> Reduce onboarding to &lt;2 min</li>
+              <li className="flex gap-2"><Circle className="h-2 w-2 mt-1 text-primary/70 shrink-0" /> Hit 100 active builders</li>
             </ul>
-          </CtxSection>
+          </IDESection>
 
-          <CtxSection icon={FileText} title="Connected Documents">
+          <IDESection icon={Folder} label="Documents" count={3}>
             {["arvo-prd.md", "research-notes.pdf", "brand-guidelines.docx"].map((d) => (
-              <button key={d} className="w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[11.5px] hover:bg-accent transition-colors">
+              <button key={d} className="w-full flex items-center gap-2 px-3.5 py-1.5 text-left text-[11.5px] hover:bg-accent transition-colors">
                 <FileText className="h-3 w-3 text-muted-foreground shrink-0" />
                 <span className="truncate">{d}</span>
               </button>
             ))}
-          </CtxSection>
+          </IDESection>
 
-          <CtxSection icon={Activity} title="Recent Activity">
-            <ul className="space-y-1.5 text-[11px]">
-              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">deployed </span>arvo-landing</span><span className="text-[10px] font-mono text-muted-foreground shrink-0">2m</span></li>
-              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">completed </span>Design review</span><span className="text-[10px] font-mono text-muted-foreground shrink-0">1h</span></li>
-              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">uploaded </span>notes.pdf</span><span className="text-[10px] font-mono text-muted-foreground shrink-0">2h</span></li>
-            </ul>
-          </CtxSection>
-
-          <CtxSection icon={SparklesIcon} title="Active Skills">
-            <div className="space-y-1.5">
+          <IDESection icon={Zap} label="Skills" count={skills.filter((s) => s.enabled).length}>
+            <div className="px-2 space-y-1">
               {skills.map((s) => (
-                <div key={s.id} className="flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-2">
+                <div key={s.id} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent/50 transition-colors">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium truncate">{s.name}</p>
-                    <p className="text-[10px] text-muted-foreground truncate">{s.description}</p>
+                    <p className="text-[11.5px] font-medium truncate leading-tight">{s.name}</p>
+                    <p className="text-[10px] text-muted-foreground truncate leading-tight">{s.description}</p>
                   </div>
-                  <Switch checked={s.enabled} onCheckedChange={(v) => { setSkills(skills.map((x) => x.id === s.id ? { ...x, enabled: v } : x)); toast(`${s.name} ${v ? "enabled" : "disabled"}`); }} />
+                  <Switch
+                    checked={s.enabled}
+                    onCheckedChange={(v) => { setSkills(skills.map((x) => x.id === s.id ? { ...x, enabled: v } : x)); toast(`${s.name} ${v ? "enabled" : "disabled"}`); }}
+                  />
                 </div>
               ))}
             </div>
-          </CtxSection>
+          </IDESection>
 
-          <CtxSection icon={BookOpen} title="Current Resources">
-            <div className="grid grid-cols-2 gap-1.5 text-[10.5px]">
-              <div className="rounded border border-border bg-card p-2">
-                <p className="text-muted-foreground">Tokens</p>
-                <p className="font-mono font-medium mt-0.5">12.4k / 200k</p>
-              </div>
-              <div className="rounded border border-border bg-card p-2">
-                <p className="text-muted-foreground">Cost</p>
-                <p className="font-mono font-medium mt-0.5">$0.18</p>
-              </div>
+          <IDESection icon={Activity} label="Activity" count={3}>
+            <ul className="px-3.5 space-y-1.5 text-[11px]">
+              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">deployed </span>arvo-landing</span><span className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums">2m</span></li>
+              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">completed </span>Design review</span><span className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums">1h</span></li>
+              <li className="flex justify-between gap-2"><span className="truncate"><span className="text-muted-foreground">uploaded </span>notes.pdf</span><span className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums">2h</span></li>
+            </ul>
+          </IDESection>
+
+          <IDESection icon={BookOpen} label="Memory" count={4}>
+            <div className="px-3.5 space-y-1 text-[11px]">
+              {[
+                ["Role", "Founder & full-stack"],
+                ["Stack", "TanStack, Tailwind, Supabase"],
+                ["Tone", "Direct, concise"],
+                ["Focus", "Shipping Arvo v1"],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-baseline gap-2">
+                  <span className="text-muted-foreground text-[10px] uppercase tracking-wider font-mono w-14 shrink-0">{k}</span>
+                  <span className="truncate text-foreground/85">{v}</span>
+                </div>
+              ))}
             </div>
-          </CtxSection>
+          </IDESection>
         </div>
       </ScrollArea>
     </div>
   );
 }
 
-function CtxSection({ icon: Icon, title, children }: { icon: typeof Folder; title: string; children: React.ReactNode }) {
+function IDESection({
+  icon: Icon, label, count, defaultOpen, children,
+}: { icon: typeof Folder; label: string; count?: number; defaultOpen?: boolean; children: React.ReactNode }) {
   return (
-    <div>
-      <div className="flex items-center gap-1.5 mb-2">
+    <Collapsible defaultOpen={defaultOpen} className="border-b border-border/60 last:border-b-0">
+      <CollapsibleTrigger className="group flex w-full items-center gap-1.5 px-3.5 py-2 hover:bg-accent/40 transition-colors">
+        <ChevronRight className="h-2.5 w-2.5 text-muted-foreground/60 transition-transform group-data-[state=open]:rotate-90" />
         <Icon className="h-3 w-3 text-muted-foreground" />
-        <h4 className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{title}</h4>
-      </div>
-      <div className="space-y-1">{children}</div>
+        <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">{label}</span>
+        {count !== undefined && <span className="ml-auto text-[10px] font-mono text-muted-foreground/60 tabular-nums">{count}</span>}
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pb-2">{children}</CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+function KV({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex items-center justify-between px-3.5 py-1 text-[11px]">
+      <span className="text-muted-foreground">{k}</span>
+      <span className="font-mono text-foreground/85 tabular-nums">{v}</span>
     </div>
   );
 }
