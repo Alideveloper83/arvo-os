@@ -81,11 +81,18 @@ export type TaskItem = {
   priority: "low" | "med" | "high";
 };
 
+const team = {
+  ak: { id: "u1", name: "Alex Karpov", initials: "AK" },
+  mc: { id: "u2", name: "Maya Chen", initials: "MC" },
+  js: { id: "u3", name: "Jordan Smith", initials: "JS" },
+  dr: { id: "u4", name: "Diego Ruiz", initials: "DR" },
+} as const;
+
 export const initialProjects: Project[] = [
-  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastAiActivity: "12m ago", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true },
-  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastAiActivity: "1h ago", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true },
-  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastAiActivity: "3d ago", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚" },
-  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastAiActivity: "1w ago", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true },
+  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastAiActivity: "PM agent drafted Q3 roadmap", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true, team: [team.ak, team.mc, team.js], velocity: 8, category: "Product" },
+  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastAiActivity: "Frontend agent shipped auth", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true, team: [team.ak, team.dr], velocity: 5, category: "Product" },
+  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastAiActivity: "Research agent finished", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚", team: [team.mc], velocity: 3, category: "Product" },
+  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastAiActivity: "Paused — awaiting spec", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true, team: [team.js], velocity: 0, category: "Product" },
 ];
 
 export const initialTasks: TaskItem[] = [
