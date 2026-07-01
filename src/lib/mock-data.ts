@@ -2,6 +2,8 @@
 
 export type ProjectHealth = "healthy" | "attention" | "risk";
 
+export type TeamMember = { id: string; name: string; initials: string; color?: string };
+
 export type Project = {
   id: string;
   name: string;
@@ -16,6 +18,9 @@ export type Project = {
   icon: string;
   pinned?: boolean;
   archived?: boolean;
+  team?: TeamMember[];
+  velocity?: number; // tasks/week
+  category?: string;
 };
 
 export type Conversation = {
