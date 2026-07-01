@@ -393,34 +393,56 @@ function NotificationBell() {
               <p className="text-[11px] text-muted-foreground mt-1">New notifications will appear here.</p>
             </div>
           ) : (
-            <div className="divide-y divide-border">
-              {shown.map((n) => {
-                const sev = severityStyles[n.severity];
-                const SevIcon = sev.Icon;
+            <div>
+              {(["today", "yesterday", "earlier"] as const).map((bucket) => {
+                const group = shown.filter((n) => (n.bucket ?? "today") === bucket);
+                if (group.length === 0) return null;
+                const label = bucket === "today" ? "Today" : bucket === "yesterday" ? "Yesterday" : "Earlier";
                 return (
-                  <div key={n.id} className={`group relative flex gap-3 px-5 py-3.5 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/[0.04]" : ""}`}>
-                    <span className={`absolute left-0 top-0 bottom-0 w-0.5 ${!n.read ? sev.dot : "bg-transparent"}`} aria-hidden />
-                    <div className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${sev.bg}`}>
-                      <SevIcon className={`h-3.5 w-3.5 ${sev.text}`} />
+                  <div key={bucket}>
+                    <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 backdrop-blur-sm px-5 py-1.5 border-b border-border/60">
+                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">{label}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground/60 tabular-nums">{group.length}</span>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className={`truncate text-xs leading-tight ${!n.read ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>{n.title}</p>
-                        <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-muted-foreground leading-snug line-clamp-2">{n.description}</p>
-                      <div className="mt-2 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                        {!n.read && (
-                          <button onClick={() => setItems(items.map(i => i.id === n.id ? { ...i, read: true } : i))} className="text-[10.5px] text-primary hover:underline">Mark read</button>
-                        )}
-                        <button onClick={() => setItems(items.filter(i => i.id !== n.id))} className="text-[10.5px] text-muted-foreground hover:text-destructive">Remove</button>
-                      </div>
+                    <div className="divide-y divide-border/60">
+                      {group.map((n) => {
+                        const sev = severityStyles[n.severity];
+                        const SevIcon = sev.Icon;
+                        return (
+                          <div key={n.id} className={`group relative flex gap-3 px-5 py-3 hover:bg-accent/30 transition-colors ${!n.read ? "bg-primary/[0.04]" : ""}`}>
+                            <span className={`absolute left-0 top-0 bottom-0 w-0.5 ${!n.read ? sev.dot : "bg-transparent"}`} aria-hidden />
+                            {n.actor ? (
+                              <Avatar className="h-8 w-8 shrink-0 mt-0.5">
+                                <AvatarFallback className="text-[10px] bg-muted">{n.actor.initials}</AvatarFallback>
+                              </Avatar>
+                            ) : (
+                              <div className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${sev.bg}`}>
+                                <SevIcon className={`h-3.5 w-3.5 ${sev.text}`} />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-3">
+                                <p className={`truncate text-xs leading-tight ${!n.read ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>{n.title}</p>
+                                <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
+                              </div>
+                              <p className="mt-1 text-[11px] text-muted-foreground leading-snug line-clamp-2">{n.description}</p>
+                              <div className="mt-1.5 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                {!n.read && (
+                                  <button onClick={() => setItems(items.map(i => i.id === n.id ? { ...i, read: true } : i))} className="text-[10.5px] text-primary hover:underline">Mark read</button>
+                                )}
+                                <button onClick={() => setItems(items.filter(i => i.id !== n.id))} className="text-[10.5px] text-muted-foreground hover:text-destructive">Remove</button>
+                              </div>
+                            </div>
+                            {!n.read && <span className="absolute right-4 top-4 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
+                          </div>
+                        );
+                      })}
                     </div>
-                    {!n.read && <span className="absolute right-4 top-4 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
                   </div>
                 );
               })}
             </div>
+
           )}
         </ScrollArea>
       </SheetContent>
