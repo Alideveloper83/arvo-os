@@ -30,6 +30,9 @@ import {
 import {
   Collapsible, CollapsibleContent, CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { initialNotifications, initialProjects, initialConversations, type NotificationSeverity } from "@/lib/mock-data";
 import { toast } from "sonner";
 import { auth } from "@/lib/mock-auth";
