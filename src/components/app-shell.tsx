@@ -499,7 +499,7 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur-md">
       <SidebarTrigger className="-ml-1" />
-      <WorkspaceSelector />
+      <BrandBadge />
       <div className="hidden sm:flex flex-1 max-w-md items-center">
         <GlobalSearch />
       </div>
