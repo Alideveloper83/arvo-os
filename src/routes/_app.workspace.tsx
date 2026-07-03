@@ -335,13 +335,15 @@ function ConvSection({
 
 /* ---------- CHAT TOOLBAR — IDE-style ---------- */
 function ChatToolbar({
-  conversation, model, onModelChange, leftOpen, rightOpen, onToggleLeft, onToggleRight, mobileLeft, mobileRight,
+  conversation, model, onModelChange, mode, onModeChange, leftOpen, rightOpen, onToggleLeft, onToggleRight, mobileLeft, mobileRight,
 }: {
   conversation: Conversation; model: string; onModelChange: (m: string) => void;
+  mode: AiMode; onModeChange: (m: AiMode) => void;
   leftOpen: boolean; rightOpen: boolean;
   onToggleLeft: () => void; onToggleRight: () => void;
   mobileLeft: React.ReactNode; mobileRight: React.ReactNode;
 }) {
+  const currentMode = AI_MODES.find((m) => m.id === mode)!;
   return (
     <div className="flex items-center gap-1 border-b border-border px-2 sm:px-3 h-12 shrink-0 bg-background/70 backdrop-blur-sm">
       {/* Mobile chats */}
@@ -357,14 +359,30 @@ function ChatToolbar({
 
       <div className="mx-1 h-4 w-px bg-border" />
 
-      {/* Project pill */}
-      <button className="hidden sm:inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] hover:bg-accent/60 transition-colors">
-        <FolderKanban className="h-3 w-3 text-muted-foreground" />
-        <span className="text-foreground/85 truncate max-w-[140px]">{conversation.project ?? "No project"}</span>
-        <ChevronDown className="h-2.5 w-2.5 opacity-50" />
-      </button>
+      {/* AI Mode selector */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${currentMode.tone}`}>
+            <Sparkles className="h-3 w-3" />
+            <span>{currentMode.label}</span>
+            <ChevronDown className="h-2.5 w-2.5 opacity-60" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">AI mode</DropdownMenuLabel>
+          {AI_MODES.map((m) => (
+            <DropdownMenuItem key={m.id} onClick={() => { onModeChange(m.id); toast(`Mode: ${m.label}`); }}>
+              <Sparkles className="mr-2 h-3.5 w-3.5" />
+              <span className="text-xs flex-1">{m.label}</span>
+              <span className="text-[10px] text-muted-foreground">{m.hint}</span>
+              {m.id === mode && <span className="ml-2 h-1.5 w-1.5 rounded-full bg-primary" />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <span className="hidden sm:inline text-muted-foreground/40 text-[10px] mx-0.5">/</span>
+
 
       {/* Title */}
       <div className="min-w-0 flex items-center gap-1.5 flex-1">
