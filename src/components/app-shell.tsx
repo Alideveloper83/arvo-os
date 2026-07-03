@@ -520,6 +520,49 @@ function TopBar() {
   );
 }
 
+function AppContextMenu({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  const openPalette = () => {
+    // dispatch synthetic ⌘K
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+  };
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <main className="flex-1 min-w-0">{children}</main>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-56">
+        <ContextMenuItem onSelect={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
+          <FolderKanban className="mr-2 h-3.5 w-3.5" /> New project
+          <ContextMenuShortcut>⌘⇧P</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => { toast.success("New chat"); navigate({ to: "/workspace" }); }}>
+          <MessageSquare className="mr-2 h-3.5 w-3.5" /> New chat
+          <ContextMenuShortcut>⌘N</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={openPalette}>
+          <CommandIcon className="mr-2 h-3.5 w-3.5" /> Command palette
+          <ContextMenuShortcut>⌘K</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={openPalette}>
+          <Search className="mr-2 h-3.5 w-3.5" /> Search everything
+          <ContextMenuShortcut>⌘K</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => { toast("Refreshed"); }}>
+          <RefreshCw className="mr-2 h-3.5 w-3.5" /> Refresh workspace
+          <ContextMenuShortcut>⌘R</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={() => navigate({ to: "/settings" })}>
+          <SettingsIcon className="mr-2 h-3.5 w-3.5" /> Settings
+          <ContextMenuShortcut>⌘,</ContextMenuShortcut>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
@@ -527,7 +570,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0">
           <TopBar />
-          <main className="flex-1 min-w-0">{children}</main>
+          <AppContextMenu>{children}</AppContextMenu>
         </div>
         <CommandPalette />
       </div>
