@@ -89,12 +89,24 @@ export function CommandPalette() {
           </CommandItem>
           <CommandItem onSelect={() => { close(); toast.success("Project created"); navigate({ to: "/projects" }); }}>
             <FolderPlus className="mr-2 h-3.5 w-3.5" /> New project
+            <kbd className="ml-auto text-[10px] text-muted-foreground font-mono">⌘⇧P</kbd>
           </CommandItem>
           <CommandItem onSelect={() => { close(); toast("Upload dialog opening…"); }}>
             <Upload className="mr-2 h-3.5 w-3.5" /> Upload document
           </CommandItem>
+        </CommandGroup>
+
+        <CommandSeparator />
+
+        <CommandGroup heading="AI actions">
           <CommandItem onSelect={() => { close(); toast("Drafting PRD…"); navigate({ to: "/workspace" }); }}>
             <FileSignature className="mr-2 h-3.5 w-3.5" /> Generate PRD
+          </CommandItem>
+          <CommandItem onSelect={() => { close(); toast("Running research agent…"); navigate({ to: "/workspace" }); }}>
+            <Sparkles className="mr-2 h-3.5 w-3.5" /> Research a topic
+          </CommandItem>
+          <CommandItem onSelect={() => { close(); toast("Summarizing conversation…"); }}>
+            <FileText className="mr-2 h-3.5 w-3.5" /> Summarize conversation
           </CommandItem>
           <CommandItem onSelect={() => { close(); toast("Running agent…"); }}>
             <Sparkles className="mr-2 h-3.5 w-3.5" /> Run AI agent
@@ -112,13 +124,13 @@ export function CommandPalette() {
             >
               <span className="mr-2 text-sm">{p.icon}</span>
               <span className="flex-1 truncate">{p.name}</span>
-              <span className="ml-2 text-[10px] text-muted-foreground capitalize">{p.status}</span>
+              <span className="ml-2 text-[10px] text-muted-foreground capitalize">{p.stage}</span>
             </CommandItem>
           ))}
         </CommandGroup>
 
-        <CommandGroup heading="Chats">
-          {chats.map((c) => (
+        <CommandGroup heading="Recent chats">
+          {chats.slice(0, 6).map((c) => (
             <CommandItem
               key={c.id}
               value={`chat ${c.title} ${c.preview ?? ""}`}
@@ -131,13 +143,30 @@ export function CommandPalette() {
           ))}
         </CommandGroup>
 
+        <CommandGroup heading="Recent files">
+          {["research-notes.pdf", "arvo-prd-v01.md", "budget-schema.sql"].map((f) => (
+            <CommandItem key={f} onSelect={() => { close(); toast(`Opening ${f}`); }}>
+              <FileText className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
+              <span className="flex-1 truncate">{f}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+
         <CommandSeparator />
 
         <CommandGroup heading="Navigate">
-          <CommandItem onSelect={() => go("/home")}><Home className="mr-2 h-3.5 w-3.5" /> Home</CommandItem>
-          <CommandItem onSelect={() => go("/workspace")}><MessageSquare className="mr-2 h-3.5 w-3.5" /> Workspace</CommandItem>
-          <CommandItem onSelect={() => go("/projects")}><FolderKanban className="mr-2 h-3.5 w-3.5" /> Projects</CommandItem>
-          <CommandItem onSelect={() => go("/settings")}><SettingsIcon className="mr-2 h-3.5 w-3.5" /> Settings</CommandItem>
+          <CommandItem onSelect={() => go("/home")}><Home className="mr-2 h-3.5 w-3.5" /> Home
+            <kbd className="ml-auto text-[10px] text-muted-foreground font-mono">G H</kbd>
+          </CommandItem>
+          <CommandItem onSelect={() => go("/workspace")}><MessageSquare className="mr-2 h-3.5 w-3.5" /> AI Workspace
+            <kbd className="ml-auto text-[10px] text-muted-foreground font-mono">G W</kbd>
+          </CommandItem>
+          <CommandItem onSelect={() => go("/projects")}><FolderKanban className="mr-2 h-3.5 w-3.5" /> Projects
+            <kbd className="ml-auto text-[10px] text-muted-foreground font-mono">G P</kbd>
+          </CommandItem>
+          <CommandItem onSelect={() => go("/settings")}><SettingsIcon className="mr-2 h-3.5 w-3.5" /> Settings
+            <kbd className="ml-auto text-[10px] text-muted-foreground font-mono">⌘,</kbd>
+          </CommandItem>
           <CommandItem onSelect={() => { close(); toast("Notifications opened"); }}>
             <Bell className="mr-2 h-3.5 w-3.5" /> Open notifications
           </CommandItem>

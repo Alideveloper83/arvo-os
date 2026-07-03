@@ -224,12 +224,16 @@ function NewProjectDialog({
       status: "planning",
       health: "healthy",
       updatedAt: "just now",
+      lastOpened: "just now",
       lastAiActivity: aiLevel[0] > 1 ? "Arvo is preparing your workspace…" : "—",
       aiActive: aiLevel[0] >= 3,
       tasks: { total: 0, done: 0 },
       icon,
       category,
       velocity: 0,
+      stage: "Discovery",
+      currentTask: "Define scope",
+      resumeAction: "Continue setup",
     };
     onCreate(project);
     toast.success(`Created ${project.name}`);

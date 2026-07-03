@@ -2,8 +2,9 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Search, Sun, Moon, Plus, Bell, User,
-  LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, Bot, Trash2,
+  LogOut, HelpCircle, ChevronDown, GitBranch, CheckSquare, Bot, Trash2,
   Upload, Pin, Edit3, Archive, MoreHorizontal, Hammer, Sparkles, AlertCircle, AlertTriangle, CheckCircle2, Info,
+  RefreshCw, Command as CommandIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -29,6 +30,9 @@ import {
 import {
   Collapsible, CollapsibleContent, CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { initialNotifications, initialProjects, initialConversations, type NotificationSeverity } from "@/lib/mock-data";
 import { toast } from "sonner";
 import { auth } from "@/lib/mock-auth";
@@ -205,33 +209,15 @@ function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-function WorkspaceSelector() {
-  const [current, setCurrent] = useState("Personal");
-  const workspaces = ["Personal", "Arvo Team", "Side Projects"];
+function BrandBadge() {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs font-medium">
-          <div className="grid h-4 w-4 place-items-center rounded bg-primary/20 text-[9px] text-primary">{current[0]}</div>
-          <span className="hidden sm:inline">{current}</span>
-          <ChevronDown className="h-3 w-3 opacity-60" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Workspaces</DropdownMenuLabel>
-        {workspaces.map((w) => (
-          <DropdownMenuItem key={w} onClick={() => { setCurrent(w); toast(`Switched to ${w}`); }}>
-            <div className="grid h-5 w-5 place-items-center rounded bg-primary/20 text-[10px] text-primary mr-2">{w[0]}</div>
-            <span className="flex-1 text-xs">{w}</span>
-            {current === w && <Check className="h-3.5 w-3.5 text-primary" />}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => toast.success("Workspace created")}>
-          <Plus className="mr-2 h-4 w-4" /> <span className="text-xs">New workspace</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-2 px-1">
+      <div className="grid h-5 w-5 place-items-center rounded-md bg-gradient-to-br from-primary to-primary/50">
+        <span className="text-[10px] font-bold text-primary-foreground">A</span>
+      </div>
+      <span className="text-xs font-semibold tracking-tight hidden sm:inline">Arvo</span>
+      <Badge variant="secondary" className="h-4 px-1 text-[9px] font-mono hidden sm:inline-flex">OS</Badge>
+    </div>
   );
 }
 
@@ -363,15 +349,16 @@ function NotificationBell() {
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md p-0 flex flex-col">
-        <SheetHeader className="px-5 py-4 border-b border-border">
-          <div className="flex items-center justify-between">
+        <SheetHeader className="px-5 pt-4 pb-3 pr-14 border-b border-border space-y-3">
+          <div className="flex items-center gap-2">
             <SheetTitle className="text-sm">Notifications</SheetTitle>
-            <div className="flex gap-1">
-              <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
-              <Button size="sm" variant="ghost" className="h-7 text-[11px] text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear</Button>
-            </div>
+            {unread > 0 && (
+              <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary/15 px-1 text-[10px] font-mono text-primary tabular-nums">
+                {unread}
+              </span>
+            )}
           </div>
-          <div className="mt-2 flex gap-1 overflow-x-auto -mx-1 px-1 ">
+          <div className="flex gap-1 overflow-x-auto -mx-1 px-1">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -445,6 +432,10 @@ function NotificationBell() {
 
           )}
         </ScrollArea>
+        <div className="border-t border-border px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
+          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-destructive hover:text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear all</Button>
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -517,7 +508,7 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur-md">
       <SidebarTrigger className="-ml-1" />
-      <WorkspaceSelector />
+      <BrandBadge />
       <div className="hidden sm:flex flex-1 max-w-md items-center">
         <GlobalSearch />
       </div>
@@ -534,6 +525,49 @@ function TopBar() {
   );
 }
 
+function AppContextMenu({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  const openPalette = () => {
+    // dispatch synthetic ⌘K
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+  };
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <main className="flex-1 min-w-0">{children}</main>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-56">
+        <ContextMenuItem onSelect={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
+          <FolderKanban className="mr-2 h-3.5 w-3.5" /> New project
+          <ContextMenuShortcut>⌘⇧P</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => { toast.success("New chat"); navigate({ to: "/workspace" }); }}>
+          <MessageSquare className="mr-2 h-3.5 w-3.5" /> New chat
+          <ContextMenuShortcut>⌘N</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={openPalette}>
+          <CommandIcon className="mr-2 h-3.5 w-3.5" /> Command palette
+          <ContextMenuShortcut>⌘K</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={openPalette}>
+          <Search className="mr-2 h-3.5 w-3.5" /> Search everything
+          <ContextMenuShortcut>⌘K</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => { toast("Refreshed"); }}>
+          <RefreshCw className="mr-2 h-3.5 w-3.5" /> Refresh workspace
+          <ContextMenuShortcut>⌘R</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={() => navigate({ to: "/settings" })}>
+          <SettingsIcon className="mr-2 h-3.5 w-3.5" /> Settings
+          <ContextMenuShortcut>⌘,</ContextMenuShortcut>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
@@ -541,7 +575,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0">
           <TopBar />
-          <main className="flex-1 min-w-0">{children}</main>
+          <AppContextMenu>{children}</AppContextMenu>
         </div>
         <CommandPalette />
       </div>
