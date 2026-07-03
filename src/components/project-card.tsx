@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   MoreHorizontal, CheckCircle2, AlertTriangle, AlertCircle, Sparkles,
-  FolderKanban, Edit3, Copy, Archive, Trash2, Pin, ArrowRight, Users, Zap,
+  FolderKanban, Edit3, Copy, Archive, Trash2, Pin, ArrowRight, Zap, Play,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -60,28 +60,6 @@ function ProjectMenu({ project, onDelete }: { project: Project; onDelete?: () =>
   );
 }
 
-function TeamStack({ team }: { team?: Project["team"] }) {
-  if (!team || team.length === 0) return null;
-  return (
-    <div className="flex -space-x-1.5">
-      {team.slice(0, 3).map((m) => (
-        <span
-          key={m.id}
-          title={m.name}
-          className="grid h-5 w-5 place-items-center rounded-full bg-muted ring-2 ring-card text-[9px] font-medium text-foreground/80"
-        >
-          {m.initials}
-        </span>
-      ))}
-      {team.length > 3 && (
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-muted ring-2 ring-card text-[9px] text-muted-foreground">
-          +{team.length - 3}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export function ProjectCard({ project: p, onDelete }: { project: Project; onDelete?: () => void }) {
   const h = healthMap[p.health];
   const navigate = useNavigate();
@@ -92,12 +70,10 @@ export function ProjectCard({ project: p, onDelete }: { project: Project; onDele
       onClick={open}
       className="group relative flex flex-col rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-elevated hover:-translate-y-0.5 transition-all cursor-pointer"
     >
-      {/* AI active pulse rail */}
       {p.aiActive && (
         <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
       )}
 
-      {/* HEADER — icon tile, name, menu (no overlap) */}
       <div className="flex items-start gap-3 px-4 pt-4">
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-muted to-muted/40 border border-border/60 text-base leading-none">
           {p.icon}
@@ -112,14 +88,12 @@ export function ProjectCard({ project: p, onDelete }: { project: Project; onDele
         <ProjectMenu project={p} onDelete={onDelete} />
       </div>
 
-      {/* AI ACTIVITY STRIP */}
       <div className="mx-4 mt-3 flex items-center gap-2 rounded-md bg-primary/[0.06] border border-primary/10 px-2 py-1.5">
         <Sparkles className={`h-3 w-3 shrink-0 ${p.aiActive ? "text-primary" : "text-muted-foreground/60"}`} />
         <span className="min-w-0 truncate text-[10.5px] text-foreground/80">{p.lastAiActivity}</span>
         {p.aiActive && <span className="ml-auto shrink-0 text-[9px] font-mono text-primary uppercase tracking-wider">Live</span>}
       </div>
 
-      {/* PROGRESS */}
       <div className="px-4 pt-3 pb-2 space-y-1.5">
         <div className="flex items-baseline justify-between">
           <span className="text-[10.5px] text-muted-foreground">
@@ -131,18 +105,14 @@ export function ProjectCard({ project: p, onDelete }: { project: Project; onDele
         <Progress value={p.progress} className="h-1" />
       </div>
 
-      {/* FOOTER — status, velocity, team, time */}
       <div className="mt-2 flex items-center gap-2 border-t border-border/60 bg-muted/20 px-4 py-2.5">
-        <Badge variant="secondary" className="h-5 px-1.5 text-[10px] capitalize font-normal shrink-0">{p.status}</Badge>
+        <Badge variant="secondary" className="h-5 px-1.5 text-[10px] capitalize font-normal shrink-0">{p.stage}</Badge>
         {p.velocity !== undefined && p.velocity > 0 && (
           <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
             <Zap className="h-2.5 w-2.5" />{p.velocity}/wk
           </span>
         )}
-        <div className="ml-auto flex items-center gap-2.5 shrink-0">
-          <TeamStack team={p.team} />
-          <span className="text-[10px] text-muted-foreground font-mono tabular-nums">{p.updatedAt}</span>
-        </div>
+        <span className="ml-auto text-[10px] text-muted-foreground font-mono tabular-nums shrink-0">{p.updatedAt}</span>
       </div>
     </div>
   );
@@ -174,13 +144,83 @@ export function ProjectRow({ project: p, onDelete }: { project: Project; onDelet
             </div>
           </div>
         </div>
-        <TeamStack team={p.team} />
         <span className="hidden sm:inline text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums w-16 text-right">{p.updatedAt}</span>
         <Button variant="ghost" size="sm" className="h-7 gap-1 text-[11px] shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" asChild>
           <span>Open <ArrowRight className="h-3 w-3" /></span>
         </Button>
       </Link>
       <ProjectMenu project={p} onDelete={onDelete} />
+    </div>
+  );
+}
+
+/** Snapshot card used by Home's "Continue working" */
+export function ProjectSnapshotCard({ project: p }: { project: Project }) {
+  const h = healthMap[p.health];
+  const navigate = useNavigate();
+  const open = () => navigate({ to: "/projects/$id", params: { id: p.id } });
+
+  return (
+    <div
+      onClick={open}
+      className="group relative flex flex-col rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-elevated transition-all cursor-pointer"
+    >
+      {p.aiActive && (
+        <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+      )}
+      <div className="flex items-start gap-3 p-3.5">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-muted to-muted/40 border border-border/60 text-base leading-none">
+          {p.icon}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h3 className="truncate text-[13px] font-medium leading-tight">{p.name}</h3>
+            <span className={`h-1.5 w-1.5 rounded-full ${h.dot} shrink-0`} />
+          </div>
+          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+            <Badge variant="secondary" className="h-4 px-1.5 text-[9.5px] font-normal">{p.stage}</Badge>
+            <span className="opacity-40">·</span>
+            <span className="tabular-nums">Opened {p.lastOpened}</span>
+          </div>
+        </div>
+        <ProjectMenu project={p} />
+      </div>
+
+      <div className="mx-3.5 grid grid-cols-2 gap-2 text-[10.5px]">
+        <div className="rounded-md border border-border/60 bg-muted/30 px-2 py-1.5">
+          <p className="text-[9.5px] uppercase tracking-wider text-muted-foreground/80 font-medium">Current task</p>
+          <p className="mt-0.5 truncate text-foreground/90">{p.currentTask}</p>
+        </div>
+        <div className="rounded-md border border-primary/15 bg-primary/[0.06] px-2 py-1.5">
+          <p className="text-[9.5px] uppercase tracking-wider text-primary/80 font-medium flex items-center gap-1">
+            <Sparkles className="h-2.5 w-2.5" /> Last AI
+          </p>
+          <p className="mt-0.5 truncate text-foreground/90">{p.lastAiActivity}</p>
+        </div>
+      </div>
+
+      <div className="px-3.5 pt-2.5 pb-2 space-y-1">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[10px] text-muted-foreground">
+            <span className="text-foreground font-medium tabular-nums">{p.tasks.done}</span>
+            <span className="text-muted-foreground">/{p.tasks.total} tasks</span>
+          </span>
+          <span className="text-[10px] font-mono text-muted-foreground tabular-nums">{p.progress}%</span>
+        </div>
+        <Progress value={p.progress} className="h-1" />
+      </div>
+
+      <div className="mt-1.5 flex items-center gap-2 border-t border-border/60 bg-muted/20 px-3.5 py-2">
+        <span className="text-[10px] text-muted-foreground font-mono truncate">{p.resumeAction}</span>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="ml-auto h-6 gap-1 px-2 text-[10.5px] text-primary hover:text-primary hover:bg-primary/10"
+          onClick={(e) => { e.stopPropagation(); open(); }}
+        >
+          <Play className="h-2.5 w-2.5 fill-current" /> Resume
+        </Button>
+      </div>
     </div>
   );
 }
