@@ -432,6 +432,10 @@ function NotificationBell() {
 
           )}
         </ScrollArea>
+        <div className="border-t border-border px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
+          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-destructive hover:text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear all</Button>
+        </div>
       </SheetContent>
     </Sheet>
   );
