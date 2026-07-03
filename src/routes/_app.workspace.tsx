@@ -137,6 +137,8 @@ function WorkspacePage() {
           conversation={active}
           model={model}
           onModelChange={setModel}
+          mode={mode}
+          onModeChange={setMode}
           leftOpen={leftOpen}
           rightOpen={rightOpen && !artifact}
           onToggleLeft={() => setLeftOpen((v) => !v)}
