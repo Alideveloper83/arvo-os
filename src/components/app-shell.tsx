@@ -349,15 +349,16 @@ function NotificationBell() {
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md p-0 flex flex-col">
-        <SheetHeader className="px-5 py-4 border-b border-border">
-          <div className="flex items-center justify-between">
+        <SheetHeader className="px-5 pt-4 pb-3 pr-14 border-b border-border space-y-3">
+          <div className="flex items-center gap-2">
             <SheetTitle className="text-sm">Notifications</SheetTitle>
-            <div className="flex gap-1">
-              <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
-              <Button size="sm" variant="ghost" className="h-7 text-[11px] text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear</Button>
-            </div>
+            {unread > 0 && (
+              <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary/15 px-1 text-[10px] font-mono text-primary tabular-nums">
+                {unread}
+              </span>
+            )}
           </div>
-          <div className="mt-2 flex gap-1 overflow-x-auto -mx-1 px-1 ">
+          <div className="flex gap-1 overflow-x-auto -mx-1 px-1">
             {tabs.map((t) => (
               <button
                 key={t.id}
