@@ -32,6 +32,17 @@ export const Route = createFileRoute("/_app/workspace")({
 });
 
 const MODELS = ["Claude Sonnet 4", "GPT-4o", "Gemini 1.5 Pro", "Llama 3.1 405B"];
+const AI_MODES = [
+  { id: "build",      label: "Build",      hint: "Ship code + UI", tone: "bg-primary/15 text-primary border-primary/30" },
+  { id: "research",   label: "Research",   hint: "Web + citations", tone: "bg-warning/15 text-warning border-warning/30" },
+  { id: "plan",       label: "Plan",       hint: "Roadmap + tasks", tone: "bg-primary/15 text-primary border-primary/30" },
+  { id: "design",     label: "Design",     hint: "UI + design system", tone: "bg-primary/15 text-primary border-primary/30" },
+  { id: "debug",      label: "Debug",      hint: "Diagnose + fix", tone: "bg-destructive/15 text-destructive border-destructive/30" },
+  { id: "review",     label: "Review",     hint: "Critique + audit", tone: "bg-warning/15 text-warning border-warning/30" },
+  { id: "deploy",     label: "Deploy",     hint: "Ship to production", tone: "bg-success/15 text-success border-success/30" },
+  { id: "brainstorm", label: "Brainstorm", hint: "Explore ideas", tone: "bg-muted text-foreground border-border" },
+] as const;
+type AiMode = typeof AI_MODES[number]["id"];
 
 function WorkspacePage() {
   const [conversations, setConversations] = useState<Conversation[]>(initialConversations);
