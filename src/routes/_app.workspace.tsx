@@ -53,6 +53,7 @@ function WorkspacePage() {
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [model, setModel] = useState("Claude Sonnet 4");
+  const [mode, setMode] = useState<AiMode>("build");
   const active = conversations.find((c) => c.id === activeId)!;
 
   const updateConv = (id: string, fn: (c: Conversation) => Conversation) => {
