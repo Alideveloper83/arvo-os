@@ -1,8 +1,7 @@
 // Mock data store for Arvo (client-side, localStorage-backed where useful)
 
 export type ProjectHealth = "healthy" | "attention" | "risk";
-
-export type TeamMember = { id: string; name: string; initials: string; color?: string };
+export type ProjectStage = "Discovery" | "Planning" | "Building" | "Reviewing" | "Deploying" | "Shipped" | "Paused";
 
 export type Project = {
   id: string;
@@ -12,15 +11,18 @@ export type Project = {
   status: "active" | "planning" | "shipped" | "paused";
   health: ProjectHealth;
   updatedAt: string;
+  lastOpened: string;
   lastAiActivity: string;
   aiActive: boolean;
   tasks: { total: number; done: number };
   icon: string;
   pinned?: boolean;
   archived?: boolean;
-  team?: TeamMember[];
-  velocity?: number; // tasks/week
+  velocity?: number;
   category?: string;
+  stage: ProjectStage;
+  currentTask: string;
+  resumeAction: string;
 };
 
 export type ConvBucket = "today" | "yesterday" | "week" | "older";
