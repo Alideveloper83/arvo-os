@@ -130,11 +130,28 @@ export const initialConversations: Conversation[] = [
 export const initialNotifications: Notification[] = [
   { id: "n1", title: "Deployment succeeded", description: "arvo-landing shipped to production", time: "2m", read: false, kind: "deploy", severity: "success", bucket: "today" },
   { id: "n2", title: "Task overdue", description: "Finish Builder Workspace design", time: "1h", read: false, kind: "task", severity: "critical", bucket: "today" },
-  { id: "n3", title: "Maya mentioned you", description: "On Q1 Roadmap: 'love this direction — LGTM'", time: "3h", read: false, kind: "project", severity: "info", bucket: "today", actor: { initials: "MC", name: "Maya Chen" } },
-  { id: "n4", title: "Research agent finished", description: "Notion AI teardown ready to review", time: "5h", read: true, kind: "ai", severity: "important", bucket: "today" },
+  { id: "n3", title: "PRD ready for review", description: "Arvo drafted Student Budget Tracker PRD v0.1", time: "3h", read: false, kind: "ai", severity: "important", bucket: "today" },
+  { id: "n4", title: "Research completed", description: "Notion AI teardown — 12 findings ready", time: "5h", read: true, kind: "ai", severity: "info", bucket: "today" },
   { id: "n5", title: "Preview built", description: "feature/builder-workspace on preview URL", time: "Yesterday", read: true, kind: "deploy", severity: "success", bucket: "yesterday" },
-  { id: "n6", title: "Jordan commented", description: "On Postgres schema: 'add index on user_id'", time: "Yesterday", read: true, kind: "project", severity: "info", bucket: "yesterday", actor: { initials: "JS", name: "Jordan Smith" } },
+  { id: "n6", title: "Documentation generated", description: "API reference regenerated for arvo-core", time: "Yesterday", read: true, kind: "ai", severity: "info", bucket: "yesterday" },
   { id: "n7", title: "Welcome to Arvo", description: "Your workspace is live", time: "2d", read: true, kind: "system", severity: "info", bucket: "earlier" },
+];
+
+export type CommandCenterItem = {
+  id: string;
+  title: string;
+  detail: string;
+  time: string;
+  kind: "ai" | "deploy" | "doc" | "research" | "review";
+  suggested?: { label: string; path?: string };
+};
+
+export const initialCommandCenter: CommandCenterItem[] = [
+  { id: "cc1", title: "Builder Agent completed Authentication", detail: "OAuth + magic link wired · Student Budget Tracker", time: "12m", kind: "ai", suggested: { label: "Continue Dashboard", path: "/workspace" } },
+  { id: "cc2", title: "Research Agent found 4 competitors", detail: "Notion AI, Raycast AI, Cursor, Linear", time: "1h", kind: "research", suggested: { label: "Review findings", path: "/workspace" } },
+  { id: "cc3", title: "Deployment succeeded", detail: "arvo-landing → production · 2m ago", time: "2m", kind: "deploy", suggested: { label: "Open production", path: "/projects" } },
+  { id: "cc4", title: "PRD ready for review", detail: "Student Budget Tracker — PRD v0.1 drafted", time: "3h", kind: "review", suggested: { label: "Review PRD", path: "/workspace" } },
+  { id: "cc5", title: "Documentation generated", detail: "arvo-core API reference · 42 endpoints", time: "5h", kind: "doc", suggested: { label: "Open docs", path: "/projects" } },
 ];
 
 export const initialActivity: ActivityItem[] = [
