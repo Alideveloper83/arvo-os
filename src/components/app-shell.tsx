@@ -205,33 +205,15 @@ function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-function WorkspaceSelector() {
-  const [current, setCurrent] = useState("Personal");
-  const workspaces = ["Personal", "Arvo Team", "Side Projects"];
+function BrandBadge() {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs font-medium">
-          <div className="grid h-4 w-4 place-items-center rounded bg-primary/20 text-[9px] text-primary">{current[0]}</div>
-          <span className="hidden sm:inline">{current}</span>
-          <ChevronDown className="h-3 w-3 opacity-60" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Workspaces</DropdownMenuLabel>
-        {workspaces.map((w) => (
-          <DropdownMenuItem key={w} onClick={() => { setCurrent(w); toast(`Switched to ${w}`); }}>
-            <div className="grid h-5 w-5 place-items-center rounded bg-primary/20 text-[10px] text-primary mr-2">{w[0]}</div>
-            <span className="flex-1 text-xs">{w}</span>
-            {current === w && <Check className="h-3.5 w-3.5 text-primary" />}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => toast.success("Workspace created")}>
-          <Plus className="mr-2 h-4 w-4" /> <span className="text-xs">New workspace</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-2 px-1">
+      <div className="grid h-5 w-5 place-items-center rounded-md bg-gradient-to-br from-primary to-primary/50">
+        <span className="text-[10px] font-bold text-primary-foreground">A</span>
+      </div>
+      <span className="text-xs font-semibold tracking-tight hidden sm:inline">Arvo</span>
+      <Badge variant="secondary" className="h-4 px-1 text-[9px] font-mono hidden sm:inline-flex">OS</Badge>
+    </div>
   );
 }
 
