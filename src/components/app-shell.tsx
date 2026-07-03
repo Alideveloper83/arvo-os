@@ -2,8 +2,9 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Search, Sun, Moon, Plus, Bell, User,
-  LogOut, HelpCircle, ChevronDown, Check, GitBranch, CheckSquare, Bot, Trash2,
+  LogOut, HelpCircle, ChevronDown, GitBranch, CheckSquare, Bot, Trash2,
   Upload, Pin, Edit3, Archive, MoreHorizontal, Hammer, Sparkles, AlertCircle, AlertTriangle, CheckCircle2, Info,
+  RefreshCw, Command as CommandIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
