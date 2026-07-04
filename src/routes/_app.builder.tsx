@@ -1,401 +1,720 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Separator } from "@/components/ui/separator";
 import {
   Lightbulb, ListChecks, Palette, Code2, Rocket, Sparkles, ArrowRight, Check,
-  Bot, Github, Cloud, Database, FileText, Layers, Workflow, Send, Hammer,
-  CircleDot, Loader2, Brain, Cpu, ExternalLink, Plus,
+  Github, Cloud, Database, FileText, Send, Hammer, Loader2, Brain, Cpu,
+  Play, Pause, Download, Plus, Zap, Activity, Target, AlertTriangle,
+  ShieldCheck, Layers, GitBranch, Boxes, Wand2, ChevronRight, Copy, Eye,
+  RefreshCw, MoreHorizontal, TerminalSquare, BookOpen, Bug, ServerCog,
+  FlaskConical, Command, CornerDownLeft, Radio, Bot, Figma,
+  CircleDot, ClipboardList, Waves,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/builder")({
-  head: () => ({ meta: [{ title: "Builder Workspace — Arvo" }] }),
+  head: () => ({
+    meta: [
+      { title: "Builder — Arvo" },
+      { name: "description", content: "Mission control for building software with AI agents." },
+    ],
+  }),
   component: BuilderPage,
 });
 
+/* ────────────────────────────────  DATA  ──────────────────────────────── */
+
+type StageId = "idea" | "planning" | "design" | "development" | "testing" | "deployment" | "monitoring";
+type StageStatus = "done" | "active" | "queued";
+
 type Stage = {
-  id: string;
+  id: StageId;
   name: string;
   short: string;
   icon: typeof Lightbulb;
-  status: "done" | "active" | "queued";
+  status: StageStatus;
   progress: number;
+  owner: string;
+  task: string;
+  artifacts: number;
 };
 
 const stages: Stage[] = [
-  { id: "idea", name: "Idea", short: "Vision & PRD", icon: Lightbulb, status: "done", progress: 100 },
-  { id: "planning", name: "Planning", short: "Stories & schema", icon: ListChecks, status: "done", progress: 100 },
-  { id: "design", name: "Design", short: "UI specs & prompts", icon: Palette, status: "active", progress: 64 },
-  { id: "development", name: "Development", short: "Frontend, backend, AI", icon: Code2, status: "queued", progress: 0 },
-  { id: "deployment", name: "Deployment", short: "Ship & monitor", icon: Rocket, status: "queued", progress: 0 },
+  { id: "idea", name: "Idea", short: "Vision & PRD", icon: Lightbulb, status: "done", progress: 100, owner: "PM Agent", task: "Locked scope", artifacts: 4 },
+  { id: "planning", name: "Planning", short: "Stories & schema", icon: ListChecks, status: "done", progress: 100, owner: "PM Agent", task: "Roadmap approved", artifacts: 6 },
+  { id: "design", name: "Design", short: "UI specs & prompts", icon: Palette, status: "active", progress: 64, owner: "UI/UX Agent", task: "Drafting v0 component variants", artifacts: 5 },
+  { id: "development", name: "Development", short: "Frontend, backend, AI", icon: Code2, status: "queued", progress: 0, owner: "FE Agent", task: "Awaiting design lock", artifacts: 0 },
+  { id: "testing", name: "Testing", short: "QA & coverage", icon: FlaskConical, status: "queued", progress: 0, owner: "QA Agent", task: "—", artifacts: 0 },
+  { id: "deployment", name: "Deployment", short: "Ship to production", icon: Rocket, status: "queued", progress: 0, owner: "DevOps", task: "—", artifacts: 0 },
+  { id: "monitoring", name: "Monitoring", short: "Health & telemetry", icon: Activity, status: "queued", progress: 0, owner: "SRE Agent", task: "—", artifacts: 0 },
 ];
 
-const agents = [
-  { name: "Product Manager", icon: Brain, color: "from-violet-500/30 to-violet-500/5", tasks: 4, status: "Idle" },
-  { name: "UI/UX Designer", icon: Palette, color: "from-pink-500/30 to-pink-500/5", tasks: 3, status: "Working" },
-  { name: "Frontend Engineer", icon: Layers, color: "from-blue-500/30 to-blue-500/5", tasks: 12, status: "Queued" },
-  { name: "Backend Engineer", icon: Database, color: "from-emerald-500/30 to-emerald-500/5", tasks: 8, status: "Queued" },
-  { name: "DevOps", icon: Cloud, color: "from-orange-500/30 to-orange-500/5", tasks: 2, status: "Idle" },
-  { name: "QA", icon: Workflow, color: "from-yellow-500/30 to-yellow-500/5", tasks: 6, status: "Idle" },
+type AgentStatus = "thinking" | "working" | "waiting" | "blocked" | "completed" | "idle";
+
+const agentTone: Record<AgentStatus, string> = {
+  thinking: "text-violet-400 border-violet-400/30 bg-violet-400/10",
+  working: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
+  waiting: "text-amber-400 border-amber-400/30 bg-amber-400/10",
+  blocked: "text-red-400 border-red-400/30 bg-red-400/10",
+  completed: "text-sky-400 border-sky-400/30 bg-sky-400/10",
+  idle: "text-muted-foreground border-border bg-muted/40",
+};
+
+const agents: {
+  name: string; role: string; icon: typeof Brain; status: AgentStatus;
+  objective: string; task: string; progress: number;
+}[] = [
+  { name: "Product Manager", role: "PM", icon: Brain, status: "completed", objective: "Ship v1 GPA calculator", task: "Approved MVP scope", progress: 100 },
+  { name: "Research Agent", role: "RSCH", icon: BookOpen, status: "completed", objective: "Benchmark NG universities", task: "Mapped 6 grading scales", progress: 100 },
+  { name: "UI/UX Designer", role: "UX", icon: Palette, status: "working", objective: "Design system + flows", task: "Semester selector variants", progress: 64 },
+  { name: "Frontend Engineer", role: "FE", icon: Layers, status: "waiting", objective: "Implement React shell", task: "Waiting on design lock", progress: 0 },
+  { name: "Backend Engineer", role: "BE", icon: ServerCog, status: "thinking", objective: "API contract", task: "Drafting tRPC router", progress: 22 },
+  { name: "Database Engineer", role: "DB", icon: Database, status: "completed", objective: "Schema for grades", task: "Migrations generated", progress: 100 },
+  { name: "QA Engineer", role: "QA", icon: Bug, status: "idle", objective: "Coverage plan", task: "—", progress: 0 },
+  { name: "DevOps", role: "OPS", icon: Cloud, status: "idle", objective: "CI/CD + preview", task: "—", progress: 0 },
+  { name: "Docs Agent", role: "DOC", icon: FileText, status: "waiting", objective: "README + user guide", task: "Waiting for feature freeze", progress: 12 },
 ];
 
 const models = [
-  { name: "Claude", role: "Architecture & long-form reasoning", tag: "anthropic" },
-  { name: "GPT-5", role: "General purpose & code", tag: "openai" },
-  { name: "Gemini", role: "Multimodal & research", tag: "google" },
-  { name: "Lovable", role: "Full-stack web apps", tag: "lovable" },
-  { name: "v0", role: "UI components", tag: "vercel" },
-  { name: "Cursor", role: "Repo-aware coding", tag: "cursor" },
+  { name: "Auto", tag: "arvo", hint: "Arvo picks the best model" },
+  { name: "Claude", tag: "anthropic", hint: "Long-form reasoning" },
+  { name: "GPT-5", tag: "openai", hint: "General purpose" },
+  { name: "Gemini", tag: "google", hint: "Multimodal" },
+  { name: "Lovable", tag: "lovable", hint: "Full-stack web" },
+  { name: "Cursor", tag: "cursor", hint: "Repo-aware coding" },
+  { name: "DeepSeek", tag: "deepseek", hint: "Cost-efficient code" },
 ];
 
-const recentRuns = [
-  { stage: "Design", task: "Generate Lovable prompt for GPA dashboard", model: "Claude", status: "completed", time: "2m ago" },
-  { stage: "Planning", task: "Draft database schema for university courses", model: "GPT-5", status: "completed", time: "8m ago" },
-  { stage: "Idea", task: "Expand PRD with edge cases", model: "Gemini", status: "completed", time: "14m ago" },
-  { stage: "Design", task: "Wireframe semester selector flow", model: "v0", status: "running", time: "now" },
+const artifacts: Record<StageId, { name: string; kind: string; updated: string; version: string; status: "ready" | "draft" | "generating" }[]> = {
+  idea: [
+    { name: "Product Vision", kind: "Doc", updated: "2d", version: "v1.2", status: "ready" },
+    { name: "PRD", kind: "Doc", updated: "2d", version: "v1.0", status: "ready" },
+    { name: "Feature Priorities", kind: "List", updated: "2d", version: "v1.1", status: "ready" },
+    { name: "Roadmap", kind: "Timeline", updated: "1d", version: "v1.0", status: "ready" },
+  ],
+  planning: [
+    { name: "User Stories", kind: "List", updated: "1d", version: "v1.3", status: "ready" },
+    { name: "Database Schema", kind: "SQL", updated: "18h", version: "v2.0", status: "ready" },
+    { name: "API Contract", kind: "OpenAPI", updated: "12h", version: "v1.1", status: "ready" },
+    { name: "UI Requirements", kind: "Doc", updated: "10h", version: "v1.0", status: "ready" },
+  ],
+  design: [
+    { name: "Design Brief", kind: "Doc", updated: "3h", version: "v1.0", status: "ready" },
+    { name: "Lovable Prompt", kind: "Prompt", updated: "42m", version: "v2.1", status: "ready" },
+    { name: "v0 Prompt", kind: "Prompt", updated: "8m", version: "v0.4", status: "generating" },
+    { name: "Figma Spec", kind: "Figma", updated: "—", version: "—", status: "draft" },
+    { name: "Brand Guidelines", kind: "Doc", updated: "1d", version: "v1.0", status: "ready" },
+  ],
+  development: [],
+  testing: [],
+  deployment: [],
+  monitoring: [],
+};
+
+const activity = [
+  { time: "10:42", agent: "UI Agent", text: "Completed Design Brief", tone: "completed" as AgentStatus },
+  { time: "10:31", agent: "Research Agent", text: "Found 18 competitors, extracted 12 insights", tone: "completed" as AgentStatus },
+  { time: "10:15", agent: "PM Agent", text: "Updated roadmap — moved auth to v1.1", tone: "completed" as AgentStatus },
+  { time: "09:58", agent: "Backend Agent", text: "Generated database schema (7 tables)", tone: "completed" as AgentStatus },
+  { time: "09:41", agent: "UX Agent", text: "Started v0 component generation", tone: "working" as AgentStatus },
+  { time: "09:22", agent: "PM Agent", text: "Locked MVP scope", tone: "completed" as AgentStatus },
 ];
 
-const integrations = [
-  { name: "GitHub", icon: Github, connected: true },
-  { name: "Vercel", icon: Cloud, connected: true },
-  { name: "Netlify", icon: Cloud, connected: false },
-  { name: "Supabase", icon: Database, connected: true },
+const memory = [
+  { label: "Requirements", count: 23, icon: ClipboardList },
+  { label: "Architecture Decisions", count: 6, icon: Boxes },
+  { label: "User Decisions", count: 14, icon: Target },
+  { label: "Prompts", count: 41, icon: Wand2 },
+  { label: "Generated Assets", count: 128, icon: Layers },
+  { label: "Risks", count: 3, icon: AlertTriangle },
 ];
+
+const tools = [
+  { name: "GitHub", icon: Github, status: "connected", meta: "main · 42 commits" },
+  { name: "Vercel", icon: Cloud, status: "connected", meta: "Preview · 2m ago" },
+  { name: "Supabase", icon: Database, status: "connected", meta: "prod · healthy" },
+  { name: "Figma", icon: Figma, status: "connected", meta: "1 file synced" },
+  { name: "Linear", icon: GitBranch, status: "disconnected", meta: "Connect" },
+  { name: "Cloudflare", icon: Cloud, status: "disconnected", meta: "Connect" },
+];
+
+const health = [
+  { label: "Architecture", value: 92 },
+  { label: "Frontend", value: 81 },
+  { label: "Backend", value: 88 },
+  { label: "Testing", value: 43 },
+  { label: "Performance", value: 90 },
+  { label: "Accessibility", value: 79 },
+  { label: "Documentation", value: 65 },
+];
+
+/* ────────────────────────────────  PAGE  ──────────────────────────────── */
 
 function BuilderPage() {
-  const [active, setActive] = useState("design");
-  const current = stages.find((s) => s.id === active) ?? stages[0];
+  const [active, setActive] = useState<StageId>("design");
+  const [selectedModel, setSelectedModel] = useState("Auto");
+  const [paused, setPaused] = useState(false);
+  const [prompt, setPrompt] = useState("");
+
+  const current = stages.find((s) => s.id === active)!;
+  const overall = Math.round(stages.reduce((a, s) => a + s.progress, 0) / stages.length);
+  const overallHealth = Math.round(health.reduce((a, h) => a + h.value, 0) / health.length);
+  const running = agents.filter((a) => a.status === "working" || a.status === "thinking").length;
+
+  // Keyboard: arrow keys navigate stages, Esc closes, ⌘Enter runs
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      const inField = tag === "INPUT" || tag === "TEXTAREA";
+      if (!inField && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault();
+        const i = stages.findIndex((s) => s.id === active);
+        const next = e.key === "ArrowRight" ? Math.min(i + 1, stages.length - 1) : Math.max(i - 1, 0);
+        setActive(stages[next].id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active]);
 
   return (
-    <div>
+    <TooltipProvider delayDuration={200}>
       <PageHeader
-        title="Builder Workspace"
-        description="Take ideas from spark to deployed product · Arvo orchestrates the agents"
+        title="Builder"
+        description="Mission control · from idea to production"
         actions={
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-[10px] gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" /> 2 agents running
+          <div className="flex items-center gap-1.5">
+            <Badge variant="outline" className="h-7 gap-1.5 pl-2 pr-2.5 text-[10px] font-mono">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              </span>
+              {running} agents running
             </Badge>
-            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs">
-              <Plus className="h-3.5 w-3.5" /> New build
+            <Separator orientation="vertical" className="h-5 mx-1" />
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => setPaused((p) => !p)}>
+              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              {paused ? "Resume" : "Pause"}
             </Button>
-            <Button size="sm" className="h-8 gap-1.5 text-xs">
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs">
+              <Download className="h-3.5 w-3.5" /> Export
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs">
+              <Plus className="h-3.5 w-3.5" /> New Build
+            </Button>
+            <Button size="sm" className="h-8 gap-1.5 text-xs bg-gradient-to-br from-primary to-primary/70">
               <Sparkles className="h-3.5 w-3.5" /> Orchestrate
             </Button>
           </div>
         }
       />
 
-      <div className="p-6 space-y-6">
-        {/* Project header */}
-        <div className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-primary/5 p-6">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+      <div className="p-6 space-y-5 max-w-[1600px]">
+        {/* ══ 1. BUILD HEADER ══ */}
+        <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card via-card to-primary/[0.06] p-6">
+          <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+          <div className="relative flex items-start justify-between gap-6 flex-wrap">
+            <div className="min-w-0 max-w-2xl">
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
                 <Hammer className="h-3 w-3" /> BUILD #042
-                <span>·</span>
+                <span className="opacity-40">·</span>
                 <span>Started Jun 14</span>
+                <span className="opacity-40">·</span>
+                <span>ETA 18 min</span>
               </div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">GPA Calculator for Nigerian Universities</h2>
-              <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
+              <h1 className="mt-2.5 text-[26px] font-semibold tracking-tight leading-tight">
+                GPA Calculator for Nigerian Universities
+              </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
                 A mobile-first web app that calculates CGPA across the WAEC / 4-point / 5-point grading scales used by NG universities, with semester history and PDF export.
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Badge variant="outline" className="text-[10px]">Stage 3 of 5</Badge>
-              <Badge variant="secondary" className="text-[10px]">53% complete</Badge>
+
+            {/* KPI Grid */}
+            <div className="grid grid-cols-4 gap-px rounded-xl overflow-hidden bg-border/60 min-w-[440px]">
+              <Kpi label="Completion" value={`${overall}%`} accent />
+              <Kpi label="Stage" value={current.name} sub={`${stages.findIndex(s => s.id === active) + 1}/${stages.length}`} />
+              <Kpi label="Health" value={`${overallHealth}%`} tone="success" />
+              <Kpi label="ETA" value="18m" sub="on track" />
             </div>
           </div>
 
-          {/* Stage rail */}
-          <div className="mt-6 grid grid-cols-5 gap-2">
-            {stages.map((s, i) => {
-              const isActive = s.id === active;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => setActive(s.id)}
-                  className={`group relative text-left rounded-xl border p-3 transition-all ${
-                    isActive
-                      ? "border-primary/60 bg-primary/5"
-                      : "border-border bg-background/40 hover:border-foreground/20"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className={`grid h-7 w-7 place-items-center rounded-lg ${
-                      s.status === "done" ? "bg-success/15 text-success" :
-                      s.status === "active" ? "bg-primary/15 text-primary" :
-                      "bg-muted text-muted-foreground"
-                    }`}>
-                      {s.status === "done" ? <Check className="h-3.5 w-3.5" /> : <s.icon className="h-3.5 w-3.5" />}
-                    </div>
-                    <span className="font-mono text-[10px] text-muted-foreground">0{i + 1}</span>
-                  </div>
-                  <p className="mt-2.5 text-sm font-medium">{s.name}</p>
-                  <p className="text-[11px] text-muted-foreground">{s.short}</p>
-                  <Progress value={s.progress} className="mt-2.5 h-1" />
-                </button>
-              );
-            })}
+          {/* Overall bar */}
+          <div className="relative mt-5">
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
+              <span>Overall progress</span>
+              <span>{overall}%</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-primary via-primary/80 to-primary/40 rounded-full transition-all" style={{ width: `${overall}%` }} />
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Main grid: stage detail + right rail */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Stage detail */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="rounded-xl border border-border bg-card">
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-                <div className="flex items-center gap-2.5">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary">
+        {/* ══ 2. AI BUILD INTELLIGENCE ══ */}
+        <section className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] via-transparent to-transparent p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="grid h-6 w-6 place-items-center rounded-md bg-primary/15 text-primary">
+              <Sparkles className="h-3 w-3" />
+            </div>
+            <h2 className="text-xs font-medium uppercase tracking-widest">AI Build Intelligence</h2>
+            <Badge variant="outline" className="ml-auto text-[10px] gap-1 border-primary/30 text-primary">
+              <Radio className="h-2.5 w-2.5" /> Live
+            </Badge>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <Intel icon={Layers} label="Current stage" value="Design" sub="Owned by UX Agent" />
+            <Intel icon={AlertTriangle} label="Bottleneck" value="Waiting for UI approval" sub="Design brief · 12m idle" tone="warning" />
+            <Intel icon={Zap} label="Suggested next action" value="Approve Design Brief" sub="Unblocks 3 agents" tone="primary" cta />
+            <Intel icon={ShieldCheck} label="Confidence" value="94%" sub="High · scope stable" tone="success" />
+          </div>
+        </section>
+
+        {/* ══ 3. PRODUCT PIPELINE ══ */}
+        <section className="rounded-2xl border border-border bg-card">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+            <div className="flex items-center gap-2">
+              <Waves className="h-3.5 w-3.5 text-muted-foreground" />
+              <h2 className="text-xs font-medium uppercase tracking-widest">Product pipeline</h2>
+              <span className="text-[10px] text-muted-foreground font-mono ml-1">← → to navigate</span>
+            </div>
+            <Badge variant="secondary" className="text-[10px]">{stages.filter(s => s.status === "done").length} of {stages.length} complete</Badge>
+          </div>
+
+          <div className="relative p-5">
+            {/* Flow line */}
+            <div className="absolute top-1/2 left-8 right-8 h-px bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 pointer-events-none" />
+            <div className="relative grid grid-cols-7 gap-2">
+              {stages.map((s, i) => {
+                const isActive = s.id === active;
+                const isDone = s.status === "done";
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setActive(s.id)}
+                    className={cn(
+                      "group relative rounded-xl border p-3 text-left transition-all",
+                      isActive && "border-primary/60 bg-primary/[0.06] shadow-[0_0_0_1px_var(--color-primary)]/20",
+                      !isActive && isDone && "border-border bg-background/60 opacity-70 hover:opacity-100",
+                      !isActive && !isDone && "border-dashed border-border bg-background/40 opacity-60 hover:opacity-100",
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className={cn(
+                        "grid h-7 w-7 place-items-center rounded-lg transition-colors",
+                        isDone && "bg-emerald-500/15 text-emerald-400",
+                        isActive && "bg-primary/20 text-primary",
+                        !isActive && !isDone && "bg-muted text-muted-foreground",
+                      )}>
+                        {isDone ? <Check className="h-3.5 w-3.5" /> : <s.icon className="h-3.5 w-3.5" />}
+                      </div>
+                      <span className="font-mono text-[9px] text-muted-foreground">0{i + 1}</span>
+                    </div>
+                    <p className="mt-2.5 text-[13px] font-medium leading-tight">{s.name}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">{s.short}</p>
+                    {isActive && (
+                      <div className="mt-2 space-y-1.5">
+                        <Progress value={s.progress} className="h-1" />
+                        <p className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
+                          <Loader2 className="h-2.5 w-2.5 animate-spin text-primary shrink-0" />
+                          {s.task}
+                        </p>
+                      </div>
+                    )}
+                    {i < stages.length - 1 && (
+                      <ChevronRight className="absolute top-1/2 -right-2.5 h-3 w-3 -translate-y-1/2 text-border" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ══ MAIN GRID: STAGE WORKSPACE + RIGHT SIDEBAR ══ */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-5">
+          <div className="space-y-5 min-w-0">
+            {/* ══ 4. CURRENT STAGE WORKSPACE ══ */}
+            <section className="rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-gradient-to-r from-primary/[0.03] to-transparent">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary">
                     <current.icon className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium">Stage {stages.findIndex(s => s.id === active) + 1} — {current.name}</h3>
-                    <p className="text-[11px] text-muted-foreground">{current.short}</p>
-                  </div>
-                </div>
-                <Badge variant="secondary" className="text-[10px] capitalize">{current.status}</Badge>
-              </div>
-
-              {active === "idea" && (
-                <StageContent
-                  artifacts={[
-                    { label: "Product Vision", desc: "One-paragraph north star", status: "done" },
-                    { label: "Features", desc: "12 features prioritised into MVP / v2", status: "done" },
-                    { label: "PRD", desc: "Drafted by PM agent (Claude)", status: "done" },
-                    { label: "Roadmap", desc: "3-week build plan", status: "done" },
-                  ]}
-                />
-              )}
-
-              {active === "planning" && (
-                <StageContent
-                  artifacts={[
-                    { label: "User Stories", desc: "23 stories grouped by epic", status: "done" },
-                    { label: "Database Schema", desc: "users, courses, semesters, grades", status: "done" },
-                    { label: "API Requirements", desc: "REST + tRPC contract", status: "done" },
-                    { label: "UI Requirements", desc: "Mobile-first, dark/light, offline", status: "done" },
-                  ]}
-                />
-              )}
-
-              {active === "design" && (
-                <div className="p-5 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {[
-                      { label: "Design Brief", desc: "Tone, palette, typography", status: "done" },
-                      { label: "Lovable Prompt", desc: "Generated · 1,840 chars", status: "done" },
-                      { label: "v0 Prompt", desc: "Generating component variants", status: "active" },
-                      { label: "Figma Spec", desc: "Pending UI agent", status: "queued" },
-                    ].map((a) => (
-                      <ArtifactCard key={a.label} {...a} />
-                    ))}
-                  </div>
-
-                  <div className="rounded-lg border border-border bg-muted/20 p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                        <span className="text-xs font-medium">Lovable Prompt — preview</span>
-                      </div>
-                      <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1">
-                        <ExternalLink className="h-3 w-3" /> Send to Lovable
-                      </Button>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Stage {stages.findIndex(s => s.id === active) + 1}</span>
+                      <span className="text-muted-foreground">·</span>
+                      <h3 className="text-sm font-semibold">{current.name}</h3>
                     </div>
-                    <pre className="font-mono text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap">
-{`Build a mobile-first GPA calculator for Nigerian universities.
-
-Stack: React + Tailwind, dark mode default.
-Routes: /, /semesters/:id, /export
-Core flow:
-  1. Select grading scale (4.0 / 5.0 / WAEC)
-  2. Add courses (code, units, grade)
-  3. Live CGPA card + per-semester breakdown
-  4. Export to PDF, share link
-
-Design: clean, Apple-inspired. Use rounded-2xl cards,
-generous spacing, subtle glassmorphism on the totals card.`}
-                    </pre>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{current.owner} · {current.task}</p>
                   </div>
                 </div>
-              )}
-
-              {active === "development" && (
-                <StageContent
-                  artifacts={[
-                    { label: "Frontend Tasks", desc: "Generated — 18 tasks ready to dispatch", status: "queued" },
-                    { label: "Backend Tasks", desc: "Generated — 9 tasks ready to dispatch", status: "queued" },
-                    { label: "AI Tasks", desc: "2 agent workflows to wire up", status: "queued" },
-                  ]}
-                />
-              )}
-
-              {active === "deployment" && (
-                <StageContent
-                  artifacts={[
-                    { label: "GitHub repo", desc: "Will be created on first ship", status: "queued" },
-                    { label: "Vercel project", desc: "Connected · awaiting build", status: "queued" },
-                    { label: "Monitoring", desc: "Builds, errors, deploys", status: "queued" },
-                  ]}
-                />
-              )}
-            </div>
-
-            {/* Composer */}
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="flex items-center gap-2 mb-2.5">
-                <Bot className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-medium">Dispatch a task</span>
-                <span className="text-[10px] text-muted-foreground ml-auto">Arvo will route to the best model</span>
-              </div>
-              <Textarea
-                placeholder="e.g. Generate a Figma-ready component spec for the semester selector…"
-                className="resize-none text-sm min-h-[72px] bg-background"
-              />
-              <div className="mt-2.5 flex items-center justify-between">
-                <div className="flex flex-wrap items-center gap-1">
-                  {models.slice(0, 4).map((m) => (
-                    <Badge key={m.name} variant="outline" className="text-[10px] font-mono cursor-pointer hover:bg-accent">
-                      {m.name}
-                    </Badge>
-                  ))}
-                  <Badge variant="secondary" className="text-[10px]">+2 more</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="text-[10px]">{current.progress}%</Badge>
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                    <MoreHorizontal className="h-3.5 w-3.5" />
+                  </Button>
                 </div>
-                <Button size="sm" className="h-8 gap-1.5 text-xs">
-                  <Send className="h-3 w-3" /> Dispatch
+              </div>
+
+              <div className="p-4">
+                {artifacts[active].length ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {artifacts[active].map((a) => <ArtifactRow key={a.name} {...a} />)}
+                  </div>
+                ) : (
+                  <div className="py-14 text-center">
+                    <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-muted/60 text-muted-foreground">
+                      <current.icon className="h-4 w-4" />
+                    </div>
+                    <p className="mt-3 text-sm font-medium">Waiting to start</p>
+                    <p className="mt-1 text-xs text-muted-foreground">This stage will unlock once {stages[stages.findIndex(s => s.id === active) - 1]?.name ?? "the previous stage"} completes.</p>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* ══ 6. AI ROUTER ══ */}
+            <section className="rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Wand2 className="h-3.5 w-3.5 text-primary" />
+                  <h3 className="text-xs font-medium uppercase tracking-widest">AI Router</h3>
+                </div>
+                <span className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
+                  <Command className="h-2.5 w-2.5" /> + <CornerDownLeft className="h-2.5 w-2.5" /> to run
+                </span>
+              </div>
+              <div className="p-4">
+                <Textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Describe what you need. Example: Generate a responsive onboarding flow for first-time users using our design system."
+                  className="resize-none text-sm min-h-[84px] bg-background border-border/60 focus-visible:ring-primary/20"
+                />
+                <div className="mt-3 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {models.map((m) => {
+                      const sel = m.name === selectedModel;
+                      return (
+                        <Tooltip key={m.name}>
+                          <TooltipTrigger asChild>
+                            <button
+                              onClick={() => setSelectedModel(m.name)}
+                              className={cn(
+                                "h-7 rounded-md px-2.5 text-[11px] font-mono border transition-all",
+                                sel ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-background hover:border-foreground/20 text-muted-foreground",
+                                m.name === "Auto" && sel && "bg-gradient-to-r from-primary/15 to-primary/5",
+                              )}
+                            >
+                              {m.name === "Auto" && <Sparkles className="inline h-2.5 w-2.5 mr-1 -mt-0.5" />}
+                              {m.name}
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="text-[10px]">{m.hint}</TooltipContent>
+                        </Tooltip>
+                      );
+                    })}
+                  </div>
+                  <Button size="sm" className="h-8 gap-1.5 text-xs">
+                    <Send className="h-3 w-3" /> Route task
+                  </Button>
+                </div>
+              </div>
+            </section>
+
+            {/* ══ 5. AI ORCHESTRA ══ */}
+            <section className="rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
+                  <h3 className="text-xs font-medium uppercase tracking-widest">AI Orchestra</h3>
+                  <Badge variant="secondary" className="text-[10px]">{agents.length} agents</Badge>
+                </div>
+                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                  <Bot className="h-3 w-3" /> Add agent
                 </Button>
               </div>
-            </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border/60">
+                {agents.map((a) => <AgentCell key={a.name} agent={a} />)}
+              </div>
+            </section>
+
+            {/* ══ 8. ACTIVITY FEED ══ */}
+            <section className="rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <TerminalSquare className="h-3.5 w-3.5 text-muted-foreground" />
+                  <h3 className="text-xs font-medium uppercase tracking-widest">Activity</h3>
+                </div>
+                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                  Full log <ArrowRight className="h-3 w-3" />
+                </Button>
+              </div>
+              <div className="divide-y divide-border">
+                {activity.map((e, i) => (
+                  <div key={i} className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors">
+                    <span className="font-mono text-[10px] text-muted-foreground w-10">{e.time}</span>
+                    <div className={cn("h-1.5 w-1.5 rounded-full", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
+                    <Badge variant="outline" className="text-[10px] h-5 font-mono">{e.agent}</Badge>
+                    <p className="flex-1 text-xs truncate text-foreground/90">{e.text}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* ══ 11. BUILD HEALTH ══ */}
+            <section className="rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" />
+                  <h3 className="text-xs font-medium uppercase tracking-widest">Build health</h3>
+                </div>
+                <Badge variant="secondary" className="text-[10px] gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  Overall {overallHealth}%
+                </Badge>
+              </div>
+              <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+                {health.map((h) => (
+                  <div key={h.label} className="flex items-center gap-3">
+                    <span className="text-xs w-32 shrink-0 text-foreground/80">{h.label}</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                      <div
+                        className={cn(
+                          "h-full rounded-full",
+                          h.value >= 80 ? "bg-emerald-400" : h.value >= 60 ? "bg-amber-400" : "bg-red-400",
+                        )}
+                        style={{ width: `${h.value}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground w-9 text-right">{h.value}%</span>
+                  </div>
+                ))}
+              </div>
+              <div className="px-5 pb-4">
+                <div className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] p-3 flex items-start gap-2.5">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-400 mt-0.5 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium">Testing coverage below threshold</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">QA agent recommends generating unit tests for the grade calculator before merging.</p>
+                  </div>
+                  <Button size="sm" variant="ghost" className="h-6 text-[10px] shrink-0">Fix</Button>
+                </div>
+              </div>
+            </section>
           </div>
 
-          {/* Right rail */}
-          <div className="space-y-4">
-            {/* Agent system */}
-            <div className="rounded-xl border border-border bg-card">
-              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-                <h3 className="text-xs font-medium uppercase tracking-wider">Agent system</h3>
-                <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
+          {/* ══ 12. RIGHT SIDEBAR ══ */}
+          <aside className="space-y-4">
+            <SidePanel title="AI Recommendations" icon={Sparkles}>
+              <Reco>Approve <b className="text-foreground">Design Brief</b> to unlock frontend agents.</Reco>
+              <Reco>Consider adding <b className="text-foreground">offline mode</b> — 62% of users have unstable connectivity.</Reco>
+              <Reco>Generate <b className="text-foreground">test plan</b> before Stage 4.</Reco>
+            </SidePanel>
+
+            <SidePanel title="Build Memory" icon={Brain}>
+              <div className="grid grid-cols-2 gap-1.5">
+                {memory.map((m) => (
+                  <button key={m.label} className="text-left rounded-lg border border-border bg-background/60 p-2.5 hover:border-foreground/20 transition-colors">
+                    <m.icon className="h-3 w-3 text-muted-foreground" />
+                    <p className="mt-1.5 text-[11px] font-medium leading-tight">{m.label}</p>
+                    <p className="text-[10px] font-mono text-muted-foreground">{m.count}</p>
+                  </button>
+                ))}
               </div>
-              <div className="p-2 space-y-1">
-                {agents.map((a) => (
-                  <div key={a.name} className="flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-accent/30 transition-colors">
-                    <div className={`grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br ${a.color}`}>
-                      <a.icon className="h-3.5 w-3.5" />
-                    </div>
+            </SidePanel>
+
+            <SidePanel title="Connected Tools" icon={Boxes}>
+              <div className="space-y-1">
+                {tools.map((t) => (
+                  <div key={t.name} className="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent/30">
+                    <t.icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium">{a.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{a.tasks} tasks</p>
+                      <p className="text-[11px] font-medium leading-tight">{t.name}</p>
+                      <p className="text-[10px] text-muted-foreground truncate">{t.meta}</p>
                     </div>
-                    <Badge
-                      variant="outline"
-                      className={`text-[9px] h-4 px-1.5 ${a.status === "Working" ? "border-success/40 text-success" : ""}`}
-                    >
-                      {a.status}
-                    </Badge>
+                    <span className={cn(
+                      "h-1.5 w-1.5 rounded-full shrink-0",
+                      t.status === "connected" ? "bg-emerald-400" : "bg-muted-foreground/40"
+                    )} />
                   </div>
                 ))}
               </div>
-            </div>
+            </SidePanel>
 
-            {/* Models */}
-            <div className="rounded-xl border border-border bg-card">
-              <div className="px-4 py-3 border-b border-border">
-                <h3 className="text-xs font-medium uppercase tracking-wider">Connected models</h3>
-              </div>
-              <div className="p-3 space-y-2">
-                {models.map((m) => (
-                  <div key={m.name} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium">{m.name}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{m.role}</p>
-                    </div>
-                    <Badge variant="secondary" className="text-[9px] font-mono">{m.tag}</Badge>
-                  </div>
+            <SidePanel title="Quick Actions" icon={Zap}>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { l: "Regenerate", i: RefreshCw },
+                  { l: "Snapshot", i: GitBranch },
+                  { l: "Share", i: ArrowRight },
+                  { l: "Deploy", i: Rocket },
+                ].map((q) => (
+                  <button key={q.l} className="flex items-center gap-1.5 rounded-md border border-border bg-background/60 px-2 py-1.5 text-[11px] hover:border-foreground/20">
+                    <q.i className="h-3 w-3 text-muted-foreground" /> {q.l}
+                  </button>
                 ))}
               </div>
-            </div>
-
-            {/* Integrations */}
-            <div className="rounded-xl border border-border bg-card">
-              <div className="px-4 py-3 border-b border-border">
-                <h3 className="text-xs font-medium uppercase tracking-wider">Deployment</h3>
-              </div>
-              <div className="p-3 grid grid-cols-2 gap-2">
-                {integrations.map((i) => (
-                  <div
-                    key={i.name}
-                    className={`rounded-lg border p-2.5 ${
-                      i.connected ? "border-border bg-background" : "border-dashed border-border/60 bg-muted/20"
-                    }`}
-                  >
-                    <i.icon className="h-3.5 w-3.5 text-muted-foreground" />
-                    <p className="mt-1.5 text-xs font-medium">{i.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {i.connected ? "Connected" : "Connect"}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Activity */}
-        <div className="rounded-xl border border-border bg-card">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-            <h3 className="text-sm font-medium">Activity</h3>
-            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">View all <ArrowRight className="h-3 w-3" /></Button>
-          </div>
-          <div className="divide-y divide-border">
-            {recentRuns.map((r, i) => (
-              <div key={i} className="flex items-center gap-3 px-5 py-3 hover:bg-accent/20 transition-colors">
-                {r.status === "running" ? (
-                  <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
-                ) : (
-                  <CircleDot className="h-3.5 w-3.5 text-success" />
-                )}
-                <Badge variant="outline" className="text-[10px] h-5">{r.stage}</Badge>
-                <p className="flex-1 text-sm truncate">{r.task}</p>
-                <Avatar className="h-5 w-5">
-                  <AvatarFallback className="text-[9px] bg-muted">{r.model[0]}</AvatarFallback>
-                </Avatar>
-                <span className="text-[10px] text-muted-foreground font-mono w-12 text-right">{r.time}</span>
-              </div>
-            ))}
-          </div>
+            </SidePanel>
+          </aside>
         </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }
 
-function StageContent({ artifacts }: { artifacts: { label: string; desc: string; status: string }[] }) {
+/* ────────────────────────────  SUBCOMPONENTS  ─────────────────────────── */
+
+function Kpi({ label, value, sub, accent, tone }: { label: string; value: string; sub?: string; accent?: boolean; tone?: "success" }) {
   return (
-    <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
-      {artifacts.map((a) => <ArtifactCard key={a.label} {...a} />)}
+    <div className={cn("bg-card p-3.5 min-w-[110px]", accent && "bg-gradient-to-br from-primary/10 to-transparent")}>
+      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className={cn(
+        "mt-1 text-xl font-semibold tracking-tight tabular-nums",
+        accent && "text-primary",
+        tone === "success" && "text-emerald-400",
+      )}>{value}</p>
+      {sub && <p className="text-[10px] text-muted-foreground mt-0.5">{sub}</p>}
     </div>
   );
 }
 
-function ArtifactCard({ label, desc, status }: { label: string; desc: string; status: string }) {
-  const tone =
-    status === "done" ? "border-success/30 bg-success/5" :
-    status === "active" ? "border-primary/40 bg-primary/5" :
+function Intel({
+  icon: Icon, label, value, sub, tone, cta,
+}: {
+  icon: typeof Lightbulb; label: string; value: string; sub: string;
+  tone?: "primary" | "warning" | "success"; cta?: boolean;
+}) {
+  const toneClass =
+    tone === "primary" ? "border-primary/40 bg-primary/[0.05]" :
+    tone === "warning" ? "border-amber-400/30 bg-amber-400/[0.04]" :
+    tone === "success" ? "border-emerald-400/30 bg-emerald-400/[0.04]" :
     "border-border bg-background/40";
   return (
-    <div className={`rounded-lg border p-3.5 ${tone}`}>
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">{label}</p>
-        {status === "done" && <Check className="h-3.5 w-3.5 text-success" />}
-        {status === "active" && <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />}
-        {status === "queued" && <CircleDot className="h-3.5 w-3.5 text-muted-foreground" />}
+    <div className={cn("rounded-xl border p-3.5", toneClass)}>
+      <div className="flex items-center gap-1.5">
+        <Icon className={cn(
+          "h-3 w-3",
+          tone === "primary" ? "text-primary" :
+          tone === "warning" ? "text-amber-400" :
+          tone === "success" ? "text-emerald-400" : "text-muted-foreground",
+        )} />
+        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</p>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
+      <p className="mt-2 text-sm font-semibold leading-tight">{value}</p>
+      <div className="mt-1 flex items-center justify-between">
+        <p className="text-[11px] text-muted-foreground">{sub}</p>
+        {cta && <ArrowRight className="h-3 w-3 text-primary" />}
+      </div>
+    </div>
+  );
+}
+
+function ArtifactRow({
+  name, kind, updated, version, status,
+}: {
+  name: string; kind: string; updated: string; version: string; status: "ready" | "draft" | "generating";
+}) {
+  return (
+    <div className="group rounded-lg border border-border bg-background/40 p-3 hover:border-foreground/20 hover:bg-background transition-all">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm font-medium truncate">{name}</p>
+            {status === "generating" && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+            {status === "draft" && <CircleDot className="h-3 w-3 text-muted-foreground" />}
+            {status === "ready" && <Check className="h-3 w-3 text-emerald-400" />}
+          </div>
+          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
+            {kind} · {version} · {updated}
+          </p>
+        </div>
+        <Badge variant="outline" className="text-[9px] h-4 px-1.5 shrink-0">{status}</Badge>
+      </div>
+      <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        <ArtifactBtn icon={Eye} label="Preview" />
+        <ArtifactBtn icon={Copy} label="Copy" />
+        <ArtifactBtn icon={RefreshCw} label="Regenerate" />
+        <ArtifactBtn icon={Send} label="Send to AI" />
+        <ArtifactBtn icon={Download} label="Export" />
+        <ArtifactBtn icon={GitBranch} label="History" />
+      </div>
+    </div>
+  );
+}
+
+function ArtifactBtn({ icon: Icon, label }: { icon: typeof Eye; label: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+          <Icon className="h-3 w-3" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="text-[10px]">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function AgentCell({ agent }: { agent: typeof agents[number] }) {
+  const isLive = agent.status === "working" || agent.status === "thinking";
+  return (
+    <div className="bg-card p-3.5 hover:bg-accent/10 transition-colors">
+      <div className="flex items-start gap-2.5">
+        <div className={cn(
+          "grid h-8 w-8 place-items-center rounded-lg shrink-0",
+          isLive ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
+        )}>
+          <agent.icon className="h-3.5 w-3.5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="text-[13px] font-medium truncate">{agent.name}</p>
+            <span className="font-mono text-[9px] text-muted-foreground">{agent.role}</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground truncate mt-0.5">{agent.objective}</p>
+        </div>
+        <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 capitalize shrink-0", agentTone[agent.status])}>
+          {agent.status === "working" && <Loader2 className="h-2 w-2 animate-spin mr-0.5" />}
+          {agent.status}
+        </Badge>
+      </div>
+      <div className="mt-2.5 pl-10">
+        <p className="text-[11px] text-foreground/70 truncate">{agent.task}</p>
+        {agent.progress > 0 && agent.progress < 100 && (
+          <Progress value={agent.progress} className="h-0.5 mt-1.5" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SidePanel({ title, icon: Icon, children }: { title: string; icon: typeof Sparkles; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-card">
+      <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-border">
+        <Icon className="h-3 w-3 text-muted-foreground" />
+        <h3 className="text-[10px] font-medium uppercase tracking-widest">{title}</h3>
+      </div>
+      <div className="p-3">{children}</div>
+    </div>
+  );
+}
+
+function Reco({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-md px-2.5 py-2 hover:bg-accent/40 transition-colors cursor-pointer group flex items-start gap-2">
+      <ChevronRight className="h-3 w-3 text-primary mt-0.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+      <p className="text-[11px] leading-relaxed text-muted-foreground">{children}</p>
     </div>
   );
 }
