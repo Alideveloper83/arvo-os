@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { mockProjects } from "@/lib/mock-data";
+import { initialProjects } from "@/lib/mock-data";
 
 export default defineTool({
   name: "list_projects",
@@ -15,7 +15,7 @@ export default defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: ({ status }) => {
     const filter = status ?? "all";
-    const rows = mockProjects
+    const rows = initialProjects
       .filter((p) => (filter === "all" ? true : p.status === filter))
       .map((p) => ({
         id: p.id,

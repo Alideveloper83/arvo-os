@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { mockProjects } from "@/lib/mock-data";
+import { initialProjects } from "@/lib/mock-data";
 
 export default defineTool({
   name: "get_project",
@@ -11,7 +11,7 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: ({ id }) => {
-    const project = mockProjects.find((p) => p.id === id);
+    const project = initialProjects.find((p) => p.id === id);
     if (!project) {
       return {
         content: [{ type: "text", text: `No project found with id "${id}".` }],
