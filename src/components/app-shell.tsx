@@ -188,7 +188,7 @@ function ProfileMenu({ collapsed }: { collapsed: boolean }) {
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuLabel className="text-xs">{name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
+        <DropdownMenuItem onClick={() => navigate({ to: "/profile" })}>
           <User className="mr-2 h-4 w-4" /> Profile
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>

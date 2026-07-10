@@ -41,6 +41,11 @@ export const auth = {
   },
   clear() {
     if (!safe()) return;
+    // Preserve onboarding completion state across logouts (per TASK 003.1)
+    localStorage.removeItem(KEY);
+  },
+  hardReset() {
+    if (!safe()) return;
     localStorage.removeItem(KEY);
     localStorage.removeItem(ONB);
   },

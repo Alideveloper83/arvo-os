@@ -1,12 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { usePersistedState } from "@/hooks/use-persisted-state";
 import {
   Lightbulb, ListChecks, Palette, Code2, Rocket, Sparkles, ArrowRight, Check,
   Github, Cloud, Database, FileText, Send, Hammer, Loader2, Brain, Cpu,
@@ -14,7 +20,7 @@ import {
   ShieldCheck, Layers, GitBranch, Boxes, Wand2, ChevronRight, Copy, Eye,
   RefreshCw, MoreHorizontal, TerminalSquare, BookOpen, Bug, ServerCog,
   FlaskConical, Command, CornerDownLeft, Radio, Bot, Figma,
-  CircleDot, ClipboardList, Waves,
+  CircleDot, ClipboardList, Waves, X, Bookmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -156,32 +162,123 @@ const health = [
 
 /* ────────────────────────────────  PAGE  ──────────────────────────────── */
 
-function BuilderPage() {
+const initialRecos = [
+  { id: "r1", text: "Approve **Design Brief** to unlock frontend agents.", saved: false },
+  { id: "r2", text: "Consider adding **offline mode** — 62% of users have unstable connectivity.", saved: false },
+  { id: "r3", text: "Generate **test plan** before Stage 4.", saved: false },
+];
+
+function routeExplanation(prompt: string, chosen: string): { model: string; why: string } {
+  const p = prompt.toLowerCase();
+  const auto = chosen === "Auto";
+  if (auto && (p.includes("ui") || p.includes("design") || p.includes("screen"))) return { model: "Lovable", why: "UI task detected — Lovable is best for full-stack React interfaces." };
+  if (auto && (p.includes("code") || p.includes("bug") || p.includes("refactor"))) return { model: "Cursor", why: "Repo-aware coding task — Cursor has full-context tooling." };
+  if (auto && (p.includes("research") || p.includes("competitor"))) return { model: "Gemini", why: "Broad research — Gemini's multimodal + long context is optimal." };
+  if (auto && (p.includes("plan") || p.includes("roadmap") || p.includes("prd"))) return { model: "Claude", why: "Planning task — Claude excels at long-form reasoning." };
+  if (auto) return { model: "GPT-5", why: "General purpose — GPT-5 chosen as default." };
+  return { model: chosen, why: `You selected ${chosen} directly.` };
+}
+
+export function BuilderPage() {
   const [active, setActive] = useState<StageId>("design");
   const [selectedModel, setSelectedModel] = useState("Auto");
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = usePersistedState("arvo:builder:paused", false);
   const [prompt, setPrompt] = useState("");
 
-  const current = stages.find((s) => s.id === active)!;
-  const overall = Math.round(stages.reduce((a, s) => a + s.progress, 0) / stages.length);
-  const overallHealth = Math.round(health.reduce((a, h) => a + h.value, 0) / health.length);
-  const running = agents.filter((a) => a.status === "working" || a.status === "thinking").length;
+  // Live state (in-memory)
+  const [stagesState, setStagesState] = useState(stages);
+  const [agentsState, setAgentsState] = useState(agents);
+  const [activityState, setActivityState] = useState(activity);
+  const [toolsState, setToolsState] = usePersistedState("arvo:builder:tools", tools);
+  const [recos, setRecos] = useState(initialRecos);
+  const [savedRecos, setSavedRecos] = useState<typeof initialRecos>([]);
 
-  // Keyboard: arrow keys navigate stages, Esc closes, ⌘Enter runs
+  // Dialog states
+  const [exportOpen, setExportOpen] = useState(false);
+  const [newBuildOpen, setNewBuildOpen] = useState(false);
+  const [orchestrating, setOrchestrating] = useState(false);
+  const [routing, setRouting] = useState<{ model: string; why: string } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [artifactPreview, setArtifactPreview] = useState<{ name: string; kind: string; body: string } | null>(null);
+  const [memoryOpen, setMemoryOpen] = useState<string | null>(null);
+
+  const current = stagesState.find((s) => s.id === active)!;
+  const overall = Math.round(stagesState.reduce((a, s) => a + s.progress, 0) / stagesState.length);
+  const overallHealth = Math.round(health.reduce((a, h) => a + h.value, 0) / health.length);
+  const running = agentsState.filter((a) => a.status === "working" || a.status === "thinking").length;
+
+  // Live agent simulation — ticks while not paused
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => {
+      setAgentsState((prev) => prev.map((a) => {
+        if (a.status === "working" || a.status === "thinking") {
+          const bump = Math.random() * 3;
+          const next = Math.min(100, a.progress + bump);
+          if (next >= 100) return { ...a, progress: 100, status: "completed" as AgentStatus };
+          return { ...a, progress: next };
+        }
+        return a;
+      }));
+    }, 1400);
+    return () => clearInterval(t);
+  }, [paused]);
+
+  // Orchestrate: kick idle/waiting agents into activity
+  const orchestrate = () => {
+    setOrchestrating(true);
+    setPaused(false);
+    setAgentsState((prev) => prev.map((a) => a.status === "idle" || a.status === "waiting"
+      ? { ...a, status: "thinking" as AgentStatus, task: "Warming up…", progress: Math.max(5, a.progress) }
+      : a));
+    setActivityState((prev) => [{ time: new Date().toTimeString().slice(0, 5), agent: "Orchestrator", text: "Kicked off orchestration across 9 agents", tone: "working" as AgentStatus }, ...prev]);
+    toast.success("Orchestration started — 9 agents activated");
+    setTimeout(() => setOrchestrating(false), 1600);
+  };
+
+  // Keyboard: arrow keys navigate stages
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       const inField = tag === "INPUT" || tag === "TEXTAREA";
       if (!inField && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
         e.preventDefault();
-        const i = stages.findIndex((s) => s.id === active);
-        const next = e.key === "ArrowRight" ? Math.min(i + 1, stages.length - 1) : Math.max(i - 1, 0);
-        setActive(stages[next].id);
+        const i = stagesState.findIndex((s) => s.id === active);
+        const next = e.key === "ArrowRight" ? Math.min(i + 1, stagesState.length - 1) : Math.max(i - 1, 0);
+        setActive(stagesState[next].id);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active]);
+  }, [active, stagesState]);
+
+  const runQuickAction = (label: string) => {
+    setBusy(label);
+    setTimeout(() => {
+      setBusy(null);
+      const now = new Date().toTimeString().slice(0, 5);
+      if (label === "Deploy") {
+        setActivityState((p) => [{ time: now, agent: "DevOps", text: "Deployed preview build to Vercel", tone: "completed" as AgentStatus }, ...p]);
+        toast.success("Deployment queued — preview URL will be ready in ~90s");
+      } else if (label === "Snapshot") {
+        toast.success("Snapshot saved to Build Memory");
+      } else if (label === "Regenerate") {
+        toast.success("Regenerating current stage artifacts…");
+      } else if (label === "Share") {
+        toast.success("Share link copied to clipboard");
+      }
+    }, 700);
+  };
+
+  const routeTask = () => {
+    if (!prompt.trim()) { toast.error("Enter a task first"); return; }
+    const r = routeExplanation(prompt, selectedModel);
+    setRouting(r);
+    const now = new Date().toTimeString().slice(0, 5);
+    setActivityState((p) => [{ time: now, agent: r.model, text: `Routed: "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
+    toast.success(`Routed to ${r.model}`);
+    setPrompt("");
+  };
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -192,24 +289,28 @@ function BuilderPage() {
           <div className="flex items-center gap-1.5">
             <Badge variant="outline" className="h-7 gap-1.5 pl-2 pr-2.5 text-[10px] font-mono">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {!paused && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}
+                <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", paused ? "bg-amber-400" : "bg-emerald-400")} />
               </span>
-              {running} agents running
+              {paused ? "Paused" : `${running} agents running`}
             </Badge>
             <Separator orientation="vertical" className="h-5 mx-1" />
-            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => setPaused((p) => !p)}>
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => {
+              setPaused(!paused);
+              toast(paused ? "Resumed all agents" : "Paused all agents");
+            }}>
               {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               {paused ? "Resume" : "Pause"}
             </Button>
-            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs">
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => setExportOpen(true)}>
               <Download className="h-3.5 w-3.5" /> Export
             </Button>
-            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs">
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => setNewBuildOpen(true)}>
               <Plus className="h-3.5 w-3.5" /> New Build
             </Button>
-            <Button size="sm" className="h-8 gap-1.5 text-xs bg-gradient-to-br from-primary to-primary/70">
-              <Sparkles className="h-3.5 w-3.5" /> Orchestrate
+            <Button size="sm" className="h-8 gap-1.5 text-xs bg-gradient-to-br from-primary to-primary/70" onClick={orchestrate} disabled={orchestrating}>
+              {orchestrating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              Orchestrate
             </Button>
           </div>
         }
@@ -239,9 +340,9 @@ function BuilderPage() {
             {/* KPI Grid */}
             <div className="grid grid-cols-4 gap-px rounded-xl overflow-hidden bg-border/60 min-w-[440px]">
               <Kpi label="Completion" value={`${overall}%`} accent />
-              <Kpi label="Stage" value={current.name} sub={`${stages.findIndex(s => s.id === active) + 1}/${stages.length}`} />
+              <Kpi label="Stage" value={current.name} sub={`${stagesState.findIndex(s => s.id === active) + 1}/${stagesState.length}`} />
               <Kpi label="Health" value={`${overallHealth}%`} tone="success" />
-              <Kpi label="ETA" value="18m" sub="on track" />
+              <Kpi label="ETA" value={paused ? "—" : "18m"} sub={paused ? "paused" : "on track"} />
             </div>
           </div>
 
@@ -269,9 +370,15 @@ function BuilderPage() {
             </Badge>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <Intel icon={Layers} label="Current stage" value="Design" sub="Owned by UX Agent" />
-            <Intel icon={AlertTriangle} label="Bottleneck" value="Waiting for UI approval" sub="Design brief · 12m idle" tone="warning" />
-            <Intel icon={Zap} label="Suggested next action" value="Approve Design Brief" sub="Unblocks 3 agents" tone="primary" cta />
+            <Intel icon={Layers} label="Current stage" value={current.name} sub={`Owned by ${current.owner}`} onClick={() => setActive(current.id)} />
+            <Intel icon={AlertTriangle} label="Bottleneck" value="Waiting for UI approval" sub="Design brief · 12m idle" tone="warning" onClick={() => setActive("design")} />
+            <Intel icon={Zap} label="Suggested next action" value="Approve Design Brief" sub="Unblocks 3 agents" tone="primary" cta
+              onClick={() => {
+                setActive("design");
+                setStagesState(prev => prev.map(s => s.id === "design" ? { ...s, progress: 100, status: "done" } : s));
+                setAgentsState(prev => prev.map(a => a.status === "waiting" ? { ...a, status: "working", task: "Design brief unlocked" } : a));
+                toast.success("Design Brief approved — 3 agents unblocked");
+              }} />
             <Intel icon={ShieldCheck} label="Confidence" value="94%" sub="High · scope stable" tone="success" />
           </div>
         </section>
@@ -284,14 +391,14 @@ function BuilderPage() {
               <h2 className="text-xs font-medium uppercase tracking-widest">Product pipeline</h2>
               <span className="text-[10px] text-muted-foreground font-mono ml-1">← → to navigate</span>
             </div>
-            <Badge variant="secondary" className="text-[10px]">{stages.filter(s => s.status === "done").length} of {stages.length} complete</Badge>
+            <Badge variant="secondary" className="text-[10px]">{stagesState.filter(s => s.status === "done").length} of {stagesState.length} complete</Badge>
           </div>
 
           <div className="relative p-5">
             {/* Flow line */}
             <div className="absolute top-1/2 left-8 right-8 h-px bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 pointer-events-none" />
             <div className="relative grid grid-cols-7 gap-2">
-              {stages.map((s, i) => {
+              {stagesState.map((s, i) => {
                 const isActive = s.id === active;
                 const isDone = s.status === "done";
                 return (
@@ -322,12 +429,12 @@ function BuilderPage() {
                       <div className="mt-2 space-y-1.5">
                         <Progress value={s.progress} className="h-1" />
                         <p className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
-                          <Loader2 className="h-2.5 w-2.5 animate-spin text-primary shrink-0" />
+                          {!paused && <Loader2 className="h-2.5 w-2.5 animate-spin text-primary shrink-0" />}
                           {s.task}
                         </p>
                       </div>
                     )}
-                    {i < stages.length - 1 && (
+                    {i < stagesState.length - 1 && (
                       <ChevronRight className="absolute top-1/2 -right-2.5 h-3 w-3 -translate-y-1/2 text-border" />
                     )}
                   </button>
@@ -349,7 +456,7 @@ function BuilderPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Stage {stages.findIndex(s => s.id === active) + 1}</span>
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Stage {stagesState.findIndex(s => s.id === active) + 1}</span>
                       <span className="text-muted-foreground">·</span>
                       <h3 className="text-sm font-semibold">{current.name}</h3>
                     </div>
@@ -358,7 +465,7 @@ function BuilderPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="text-[10px]">{current.progress}%</Badge>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => toast("Stage options — coming soon")}>
                     <MoreHorizontal className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -367,7 +474,18 @@ function BuilderPage() {
               <div className="p-4">
                 {artifacts[active].length ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {artifacts[active].map((a) => <ArtifactRow key={a.name} {...a} />)}
+                    {artifacts[active].map((a) => (
+                      <ArtifactRow key={a.name} {...a}
+                        onAction={(action) => {
+                          if (action === "Preview") setArtifactPreview({ name: a.name, kind: a.kind, body: `# ${a.name}\n\nType: ${a.kind}\nVersion: ${a.version}\n\n_Mock preview — this would render the real artifact._` });
+                          else if (action === "Copy") { navigator.clipboard?.writeText(a.name); toast.success(`Copied ${a.name}`); }
+                          else if (action === "Regenerate") toast.success(`Regenerating ${a.name}…`);
+                          else if (action === "Send to AI") toast.success(`Sent ${a.name} to AI Router`);
+                          else if (action === "Export") toast.success(`Exporting ${a.name}`);
+                          else if (action === "History") toast(`Version history for ${a.name}`);
+                        }}
+                      />
+                    ))}
                   </div>
                 ) : (
                   <div className="py-14 text-center">
@@ -375,7 +493,7 @@ function BuilderPage() {
                       <current.icon className="h-4 w-4" />
                     </div>
                     <p className="mt-3 text-sm font-medium">Waiting to start</p>
-                    <p className="mt-1 text-xs text-muted-foreground">This stage will unlock once {stages[stages.findIndex(s => s.id === active) - 1]?.name ?? "the previous stage"} completes.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">This stage will unlock once {stagesState[stagesState.findIndex(s => s.id === active) - 1]?.name ?? "the previous stage"} completes.</p>
                   </div>
                 )}
               </div>
@@ -396,6 +514,7 @@ function BuilderPage() {
                 <Textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); routeTask(); } }}
                   placeholder="Describe what you need. Example: Generate a responsive onboarding flow for first-time users using our design system."
                   className="resize-none text-sm min-h-[84px] bg-background border-border/60 focus-visible:ring-primary/20"
                 />
@@ -423,10 +542,22 @@ function BuilderPage() {
                       );
                     })}
                   </div>
-                  <Button size="sm" className="h-8 gap-1.5 text-xs">
+                  <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={routeTask}>
                     <Send className="h-3 w-3" /> Route task
                   </Button>
                 </div>
+                {routing && (
+                  <div className="mt-3 rounded-lg border border-primary/30 bg-primary/[0.04] p-3 flex items-start gap-2.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-medium">Routed to <span className="text-primary">{routing.model}</span></p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{routing.why}</p>
+                    </div>
+                    <button onClick={() => setRouting(null)} className="text-muted-foreground hover:text-foreground">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -436,14 +567,14 @@ function BuilderPage() {
                 <div className="flex items-center gap-2">
                   <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
                   <h3 className="text-xs font-medium uppercase tracking-widest">AI Orchestra</h3>
-                  <Badge variant="secondary" className="text-[10px]">{agents.length} agents</Badge>
+                  <Badge variant="secondary" className="text-[10px]">{agentsState.length} agents</Badge>
                 </div>
-                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => toast("Agent library — coming soon")}>
                   <Bot className="h-3 w-3" /> Add agent
                 </Button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border/60">
-                {agents.map((a) => <AgentCell key={a.name} agent={a} />)}
+                {agentsState.map((a) => <AgentCell key={a.name} agent={a} />)}
               </div>
             </section>
 
@@ -453,13 +584,14 @@ function BuilderPage() {
                 <div className="flex items-center gap-2">
                   <TerminalSquare className="h-3.5 w-3.5 text-muted-foreground" />
                   <h3 className="text-xs font-medium uppercase tracking-widest">Activity</h3>
+                  <Badge variant="secondary" className="text-[10px]">{activityState.length}</Badge>
                 </div>
-                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => toast("Full activity log — coming soon")}>
                   Full log <ArrowRight className="h-3 w-3" />
                 </Button>
               </div>
-              <div className="divide-y divide-border">
-                {activity.map((e, i) => (
+              <div className="divide-y divide-border max-h-80 overflow-y-auto">
+                {activityState.map((e, i) => (
                   <div key={i} className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors">
                     <span className="font-mono text-[10px] text-muted-foreground w-10">{e.time}</span>
                     <div className={cn("h-1.5 w-1.5 rounded-full", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
@@ -489,7 +621,7 @@ function BuilderPage() {
                     <div className="flex-1 h-1.5 rounded-full bg-muted/60 overflow-hidden">
                       <div
                         className={cn(
-                          "h-full rounded-full",
+                          "h-full rounded-full transition-all",
                           h.value >= 80 ? "bg-emerald-400" : h.value >= 60 ? "bg-amber-400" : "bg-red-400",
                         )}
                         style={{ width: `${h.value}%` }}
@@ -506,7 +638,10 @@ function BuilderPage() {
                     <p className="text-xs font-medium">Testing coverage below threshold</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">QA agent recommends generating unit tests for the grade calculator before merging.</p>
                   </div>
-                  <Button size="sm" variant="ghost" className="h-6 text-[10px] shrink-0">Fix</Button>
+                  <Button size="sm" variant="ghost" className="h-6 text-[10px] shrink-0" onClick={() => {
+                    setAgentsState(prev => prev.map(a => a.role === "QA" ? { ...a, status: "working", task: "Generating unit tests", progress: 20 } : a));
+                    toast.success("QA Agent generating tests");
+                  }}>Fix</Button>
                 </div>
               </div>
             </section>
@@ -515,15 +650,44 @@ function BuilderPage() {
           {/* ══ 12. RIGHT SIDEBAR ══ */}
           <aside className="space-y-4">
             <SidePanel title="AI Recommendations" icon={Sparkles}>
-              <Reco>Approve <b className="text-foreground">Design Brief</b> to unlock frontend agents.</Reco>
-              <Reco>Consider adding <b className="text-foreground">offline mode</b> — 62% of users have unstable connectivity.</Reco>
-              <Reco>Generate <b className="text-foreground">test plan</b> before Stage 4.</Reco>
+              <div className="space-y-0.5">
+                {recos.map(r => (
+                  <div key={r.id} className="group rounded-md px-2.5 py-2 hover:bg-accent/40 transition-colors">
+                    <div className="flex items-start gap-2">
+                      <ChevronRight className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                      <p className="flex-1 text-[11px] leading-relaxed text-muted-foreground"
+                        dangerouslySetInnerHTML={{ __html: r.text.replace(/\*\*(.+?)\*\*/g, '<b class="text-foreground">$1</b>') }} />
+                    </div>
+                    <div className="mt-1.5 pl-5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button className="text-[10px] text-primary hover:underline" onClick={() => {
+                        setRecos(recos.filter(x => x.id !== r.id));
+                        setActivityState(prev => [{ time: new Date().toTimeString().slice(0,5), agent: "Orchestrator", text: `Accepted: ${r.text.replace(/\*\*/g,"")}`, tone: "completed" as AgentStatus }, ...prev]);
+                        toast.success("Recommendation accepted");
+                      }}>Accept</button>
+                      <button className="text-[10px] text-muted-foreground hover:text-foreground" onClick={() => {
+                        setSavedRecos([...savedRecos, r]);
+                        setRecos(recos.filter(x => x.id !== r.id));
+                        toast("Saved for later");
+                      }}>Save</button>
+                      <button className="text-[10px] text-muted-foreground hover:text-destructive" onClick={() => {
+                        setRecos(recos.filter(x => x.id !== r.id));
+                        toast("Dismissed");
+                      }}>Dismiss</button>
+                    </div>
+                  </div>
+                ))}
+                {recos.length === 0 && (
+                  <p className="px-2.5 py-3 text-[11px] text-muted-foreground">
+                    {savedRecos.length > 0 ? `${savedRecos.length} saved for later.` : "All caught up."}
+                  </p>
+                )}
+              </div>
             </SidePanel>
 
             <SidePanel title="Build Memory" icon={Brain}>
               <div className="grid grid-cols-2 gap-1.5">
                 {memory.map((m) => (
-                  <button key={m.label} className="text-left rounded-lg border border-border bg-background/60 p-2.5 hover:border-foreground/20 transition-colors">
+                  <button key={m.label} onClick={() => setMemoryOpen(m.label)} className="text-left rounded-lg border border-border bg-background/60 p-2.5 hover:border-foreground/20 transition-colors">
                     <m.icon className="h-3 w-3 text-muted-foreground" />
                     <p className="mt-1.5 text-[11px] font-medium leading-tight">{m.label}</p>
                     <p className="text-[10px] font-mono text-muted-foreground">{m.count}</p>
@@ -534,19 +698,33 @@ function BuilderPage() {
 
             <SidePanel title="Connected Tools" icon={Boxes}>
               <div className="space-y-1">
-                {tools.map((t) => (
-                  <div key={t.name} className="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent/30">
-                    <t.icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[11px] font-medium leading-tight">{t.name}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{t.meta}</p>
+                {toolsState.map((t) => {
+                  const Icon = t.icon;
+                  const connected = t.status === "connected";
+                  return (
+                    <div key={t.name} className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent/30">
+                      <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] font-medium leading-tight">{t.name}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">{connected ? t.meta : "Not connected"}</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setToolsState(toolsState.map(x => x.name === t.name
+                            ? { ...x, status: connected ? "disconnected" : "connected", meta: connected ? "Connect" : `Connected · just now` }
+                            : x));
+                          toast(connected ? `Disconnected ${t.name}` : `Connected ${t.name}`);
+                        }}
+                        className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground transition-opacity">
+                        {connected ? "Disconnect" : "Connect"}
+                      </button>
+                      <span className={cn(
+                        "h-1.5 w-1.5 rounded-full shrink-0",
+                        connected ? "bg-emerald-400" : "bg-muted-foreground/40"
+                      )} />
                     </div>
-                    <span className={cn(
-                      "h-1.5 w-1.5 rounded-full shrink-0",
-                      t.status === "connected" ? "bg-emerald-400" : "bg-muted-foreground/40"
-                    )} />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </SidePanel>
 
@@ -558,8 +736,9 @@ function BuilderPage() {
                   { l: "Share", i: ArrowRight },
                   { l: "Deploy", i: Rocket },
                 ].map((q) => (
-                  <button key={q.l} className="flex items-center gap-1.5 rounded-md border border-border bg-background/60 px-2 py-1.5 text-[11px] hover:border-foreground/20">
-                    <q.i className="h-3 w-3 text-muted-foreground" /> {q.l}
+                  <button key={q.l} onClick={() => runQuickAction(q.l)} disabled={busy === q.l}
+                    className="flex items-center gap-1.5 rounded-md border border-border bg-background/60 px-2 py-1.5 text-[11px] hover:border-foreground/20 disabled:opacity-60">
+                    {busy === q.l ? <Loader2 className="h-3 w-3 animate-spin text-primary" /> : <q.i className="h-3 w-3 text-muted-foreground" />} {q.l}
                   </button>
                 ))}
               </div>
@@ -567,7 +746,144 @@ function BuilderPage() {
           </aside>
         </div>
       </div>
+
+      {/* ═══════════════════ DIALOGS ═══════════════════ */}
+      <ExportDialog open={exportOpen} onOpenChange={setExportOpen} />
+      <NewBuildDialog open={newBuildOpen} onOpenChange={setNewBuildOpen}
+        onCreate={(name) => {
+          toast.success(`Build "${name}" created`);
+          setStagesState(stages.map((s, i) => ({ ...s, status: i === 0 ? "active" : "queued", progress: i === 0 ? 5 : 0 })));
+          setAgentsState(agents.map(a => ({ ...a, status: "idle" as AgentStatus, progress: 0 })));
+          setActive("idea");
+        }} />
+      <ArtifactPreviewDialog artifact={artifactPreview} onOpenChange={() => setArtifactPreview(null)} />
+      <MemoryDialog category={memoryOpen} onOpenChange={() => setMemoryOpen(null)} />
     </TooltipProvider>
+  );
+}
+
+/* ─────────────────────────  BUILDER DIALOGS  ────────────────────────── */
+
+function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const [format, setFormat] = useState("md");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Export build</DialogTitle>
+          <DialogDescription>Download the full build state — artifacts, decisions, and activity.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 py-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs">Format</Label>
+            <Select value={format} onValueChange={setFormat}>
+              <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="md">Markdown bundle (.zip)</SelectItem>
+                <SelectItem value="pdf">PDF report</SelectItem>
+                <SelectItem value="json">JSON snapshot</SelectItem>
+                <SelectItem value="notion">Send to Notion</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="sm" onClick={() => { onOpenChange(false); toast.success(`Export queued as ${format.toUpperCase()}`); }}>
+            <Download className="h-3 w-3 mr-1.5" /> Export
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function NewBuildDialog({ open, onOpenChange, onCreate }: { open: boolean; onOpenChange: (v: boolean) => void; onCreate: (name: string) => void }) {
+  const [name, setName] = useState("");
+  const [goal, setGoal] = useState("");
+  return (
+    <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) { setName(""); setGoal(""); } }}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Start a new build</DialogTitle>
+          <DialogDescription>Give Arvo a scope and it'll set up the pipeline.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 py-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="bn" className="text-xs">Build name</Label>
+            <Input id="bn" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Habit Tracker MVP" className="h-9 text-xs" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="bg" className="text-xs">Primary goal</Label>
+            <Textarea id="bg" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Ship a working MVP in 2 weeks with auth and streaks." className="min-h-[80px] text-xs" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="sm" disabled={!name.trim()} onClick={() => { onCreate(name.trim() || "Untitled build"); onOpenChange(false); setName(""); setGoal(""); }}>
+            <Sparkles className="h-3 w-3 mr-1.5" /> Start build
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ArtifactPreviewDialog({ artifact, onOpenChange }: { artifact: { name: string; kind: string; body: string } | null; onOpenChange: () => void }) {
+  return (
+    <Dialog open={!!artifact} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{artifact?.name}</DialogTitle>
+          <DialogDescription>{artifact?.kind}</DialogDescription>
+        </DialogHeader>
+        <pre className="max-h-[60vh] overflow-y-auto rounded-lg border border-border bg-muted/30 p-4 text-xs whitespace-pre-wrap font-mono">
+          {artifact?.body}
+        </pre>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={onOpenChange}>Close</Button>
+          <Button size="sm" onClick={() => { navigator.clipboard?.writeText(artifact?.body || ""); toast.success("Copied to clipboard"); }}>
+            <Copy className="h-3 w-3 mr-1.5" /> Copy
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const memoryDetails: Record<string, string[]> = {
+  "Requirements": ["User can compute CGPA across 3 grading scales", "Semester history exportable to PDF", "Mobile-first responsive layout", "Offline first — cached local state"],
+  "Architecture Decisions": ["React + Vite frontend", "Supabase Postgres backend", "PWA with service worker", "Zustand for state", "Deploy target: Vercel edge"],
+  "User Decisions": ["Prefer semester-based aggregation over year", "Allow custom grading scale entry", "Skip auth for v0 — anonymous local mode"],
+  "Prompts": ["Design brief prompt · v2.1", "Onboarding copy prompt · v1.0", "Empty state prompt · v0.3"],
+  "Generated Assets": ["12 wireframes", "8 component variants", "Empty state illustrations", "Icon set (32 icons)"],
+  "Risks": ["Testing coverage under threshold", "Offline sync conflicts unhandled", "PDF export size on large datasets"],
+};
+
+function MemoryDialog({ category, onOpenChange }: { category: string | null; onOpenChange: () => void }) {
+  const [q, setQ] = useState("");
+  const items = category ? (memoryDetails[category] ?? []) : [];
+  const filtered = items.filter(i => i.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <Dialog open={!!category} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{category}</DialogTitle>
+          <DialogDescription>Build memory · searchable log</DialogDescription>
+        </DialogHeader>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="h-8 text-xs" />
+        <div className="space-y-1 max-h-[50vh] overflow-y-auto">
+          {filtered.length === 0 ? (
+            <p className="py-6 text-center text-xs text-muted-foreground">No matches</p>
+          ) : filtered.map((it, i) => (
+            <div key={i} className="rounded-md border border-border/60 bg-background/40 px-3 py-2 text-xs">{it}</div>
+          ))}
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={onOpenChange}>Close</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -588,10 +904,10 @@ function Kpi({ label, value, sub, accent, tone }: { label: string; value: string
 }
 
 function Intel({
-  icon: Icon, label, value, sub, tone, cta,
+  icon: Icon, label, value, sub, tone, cta, onClick,
 }: {
   icon: typeof Lightbulb; label: string; value: string; sub: string;
-  tone?: "primary" | "warning" | "success"; cta?: boolean;
+  tone?: "primary" | "warning" | "success"; cta?: boolean; onClick?: () => void;
 }) {
   const toneClass =
     tone === "primary" ? "border-primary/40 bg-primary/[0.05]" :
@@ -599,7 +915,12 @@ function Intel({
     tone === "success" ? "border-emerald-400/30 bg-emerald-400/[0.04]" :
     "border-border bg-background/40";
   return (
-    <div className={cn("rounded-xl border p-3.5", toneClass)}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      className={cn("text-left w-full rounded-xl border p-3.5 transition-colors", toneClass, onClick && "hover:brightness-110 cursor-pointer")}
+    >
       <div className="flex items-center gap-1.5">
         <Icon className={cn(
           "h-3 w-3",
@@ -614,14 +935,17 @@ function Intel({
         <p className="text-[11px] text-muted-foreground">{sub}</p>
         {cta && <ArrowRight className="h-3 w-3 text-primary" />}
       </div>
-    </div>
+    </button>
   );
 }
 
+type ArtifactAction = "Preview" | "Copy" | "Regenerate" | "Send to AI" | "Export" | "History";
+
 function ArtifactRow({
-  name, kind, updated, version, status,
+  name, kind, updated, version, status, onAction,
 }: {
   name: string; kind: string; updated: string; version: string; status: "ready" | "draft" | "generating";
+  onAction?: (action: ArtifactAction) => void;
 }) {
   return (
     <div className="group rounded-lg border border-border bg-background/40 p-3 hover:border-foreground/20 hover:bg-background transition-all">
@@ -640,22 +964,22 @@ function ArtifactRow({
         <Badge variant="outline" className="text-[9px] h-4 px-1.5 shrink-0">{status}</Badge>
       </div>
       <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <ArtifactBtn icon={Eye} label="Preview" />
-        <ArtifactBtn icon={Copy} label="Copy" />
-        <ArtifactBtn icon={RefreshCw} label="Regenerate" />
-        <ArtifactBtn icon={Send} label="Send to AI" />
-        <ArtifactBtn icon={Download} label="Export" />
-        <ArtifactBtn icon={GitBranch} label="History" />
+        <ArtifactBtn icon={Eye} label="Preview" onClick={() => onAction?.("Preview")} />
+        <ArtifactBtn icon={Copy} label="Copy" onClick={() => onAction?.("Copy")} />
+        <ArtifactBtn icon={RefreshCw} label="Regenerate" onClick={() => onAction?.("Regenerate")} />
+        <ArtifactBtn icon={Send} label="Send to AI" onClick={() => onAction?.("Send to AI")} />
+        <ArtifactBtn icon={Download} label="Export" onClick={() => onAction?.("Export")} />
+        <ArtifactBtn icon={GitBranch} label="History" onClick={() => onAction?.("History")} />
       </div>
     </div>
   );
 }
 
-function ArtifactBtn({ icon: Icon, label }: { icon: typeof Eye; label: string }) {
+function ArtifactBtn({ icon: Icon, label, onClick }: { icon: typeof Eye; label: string; onClick?: () => void }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+        <button onClick={onClick} className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
           <Icon className="h-3 w-3" />
         </button>
       </TooltipTrigger>
