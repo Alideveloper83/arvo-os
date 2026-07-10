@@ -340,9 +340,9 @@ export function BuilderPage() {
             {/* KPI Grid */}
             <div className="grid grid-cols-4 gap-px rounded-xl overflow-hidden bg-border/60 min-w-[440px]">
               <Kpi label="Completion" value={`${overall}%`} accent />
-              <Kpi label="Stage" value={current.name} sub={`${stages.findIndex(s => s.id === active) + 1}/${stages.length}`} />
+              <Kpi label="Stage" value={current.name} sub={`${stagesState.findIndex(s => s.id === active) + 1}/${stagesState.length}`} />
               <Kpi label="Health" value={`${overallHealth}%`} tone="success" />
-              <Kpi label="ETA" value="18m" sub="on track" />
+              <Kpi label="ETA" value={paused ? "—" : "18m"} sub={paused ? "paused" : "on track"} />
             </div>
           </div>
 
