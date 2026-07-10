@@ -1,12 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { usePersistedState } from "@/hooks/use-persisted-state";
 import {
   Lightbulb, ListChecks, Palette, Code2, Rocket, Sparkles, ArrowRight, Check,
   Github, Cloud, Database, FileText, Send, Hammer, Loader2, Brain, Cpu,
@@ -14,7 +20,7 @@ import {
   ShieldCheck, Layers, GitBranch, Boxes, Wand2, ChevronRight, Copy, Eye,
   RefreshCw, MoreHorizontal, TerminalSquare, BookOpen, Bug, ServerCog,
   FlaskConical, Command, CornerDownLeft, Radio, Bot, Figma,
-  CircleDot, ClipboardList, Waves,
+  CircleDot, ClipboardList, Waves, X, Bookmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
