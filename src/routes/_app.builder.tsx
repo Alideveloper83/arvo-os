@@ -156,7 +156,7 @@ const health = [
 
 /* ────────────────────────────────  PAGE  ──────────────────────────────── */
 
-function BuilderPage() {
+export function BuilderPage() {
   const [active, setActive] = useState<StageId>("design");
   const [selectedModel, setSelectedModel] = useState("Auto");
   const [paused, setPaused] = useState(false);
