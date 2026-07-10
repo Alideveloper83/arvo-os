@@ -695,10 +695,10 @@ function Kpi({ label, value, sub, accent, tone }: { label: string; value: string
 }
 
 function Intel({
-  icon: Icon, label, value, sub, tone, cta,
+  icon: Icon, label, value, sub, tone, cta, onClick,
 }: {
   icon: typeof Lightbulb; label: string; value: string; sub: string;
-  tone?: "primary" | "warning" | "success"; cta?: boolean;
+  tone?: "primary" | "warning" | "success"; cta?: boolean; onClick?: () => void;
 }) {
   const toneClass =
     tone === "primary" ? "border-primary/40 bg-primary/[0.05]" :
@@ -706,7 +706,12 @@ function Intel({
     tone === "success" ? "border-emerald-400/30 bg-emerald-400/[0.04]" :
     "border-border bg-background/40";
   return (
-    <div className={cn("rounded-xl border p-3.5", toneClass)}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      className={cn("text-left w-full rounded-xl border p-3.5 transition-colors", toneClass, onClick && "hover:brightness-110 cursor-pointer")}
+    >
       <div className="flex items-center gap-1.5">
         <Icon className={cn(
           "h-3 w-3",
@@ -721,7 +726,7 @@ function Intel({
         <p className="text-[11px] text-muted-foreground">{sub}</p>
         {cta && <ArrowRight className="h-3 w-3 text-primary" />}
       </div>
-    </div>
+    </button>
   );
 }
 
