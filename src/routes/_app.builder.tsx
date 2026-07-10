@@ -370,9 +370,15 @@ export function BuilderPage() {
             </Badge>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <Intel icon={Layers} label="Current stage" value="Design" sub="Owned by UX Agent" />
-            <Intel icon={AlertTriangle} label="Bottleneck" value="Waiting for UI approval" sub="Design brief · 12m idle" tone="warning" />
-            <Intel icon={Zap} label="Suggested next action" value="Approve Design Brief" sub="Unblocks 3 agents" tone="primary" cta />
+            <Intel icon={Layers} label="Current stage" value={current.name} sub={`Owned by ${current.owner}`} onClick={() => setActive(current.id)} />
+            <Intel icon={AlertTriangle} label="Bottleneck" value="Waiting for UI approval" sub="Design brief · 12m idle" tone="warning" onClick={() => setActive("design")} />
+            <Intel icon={Zap} label="Suggested next action" value="Approve Design Brief" sub="Unblocks 3 agents" tone="primary" cta
+              onClick={() => {
+                setActive("design");
+                setStagesState(prev => prev.map(s => s.id === "design" ? { ...s, progress: 100, status: "done" } : s));
+                setAgentsState(prev => prev.map(a => a.status === "waiting" ? { ...a, status: "working", task: "Design brief unlocked" } : a));
+                toast.success("Design Brief approved — 3 agents unblocked");
+              }} />
             <Intel icon={ShieldCheck} label="Confidence" value="94%" sub="High · scope stable" tone="success" />
           </div>
         </section>
