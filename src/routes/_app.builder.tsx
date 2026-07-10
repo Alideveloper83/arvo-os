@@ -939,10 +939,13 @@ function Intel({
   );
 }
 
+type ArtifactAction = "Preview" | "Copy" | "Regenerate" | "Send to AI" | "Export" | "History";
+
 function ArtifactRow({
-  name, kind, updated, version, status,
+  name, kind, updated, version, status, onAction,
 }: {
   name: string; kind: string; updated: string; version: string; status: "ready" | "draft" | "generating";
+  onAction?: (action: ArtifactAction) => void;
 }) {
   return (
     <div className="group rounded-lg border border-border bg-background/40 p-3 hover:border-foreground/20 hover:bg-background transition-all">
@@ -961,22 +964,22 @@ function ArtifactRow({
         <Badge variant="outline" className="text-[9px] h-4 px-1.5 shrink-0">{status}</Badge>
       </div>
       <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <ArtifactBtn icon={Eye} label="Preview" />
-        <ArtifactBtn icon={Copy} label="Copy" />
-        <ArtifactBtn icon={RefreshCw} label="Regenerate" />
-        <ArtifactBtn icon={Send} label="Send to AI" />
-        <ArtifactBtn icon={Download} label="Export" />
-        <ArtifactBtn icon={GitBranch} label="History" />
+        <ArtifactBtn icon={Eye} label="Preview" onClick={() => onAction?.("Preview")} />
+        <ArtifactBtn icon={Copy} label="Copy" onClick={() => onAction?.("Copy")} />
+        <ArtifactBtn icon={RefreshCw} label="Regenerate" onClick={() => onAction?.("Regenerate")} />
+        <ArtifactBtn icon={Send} label="Send to AI" onClick={() => onAction?.("Send to AI")} />
+        <ArtifactBtn icon={Download} label="Export" onClick={() => onAction?.("Export")} />
+        <ArtifactBtn icon={GitBranch} label="History" onClick={() => onAction?.("History")} />
       </div>
     </div>
   );
 }
 
-function ArtifactBtn({ icon: Icon, label }: { icon: typeof Eye; label: string }) {
+function ArtifactBtn({ icon: Icon, label, onClick }: { icon: typeof Eye; label: string; onClick?: () => void }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+        <button onClick={onClick} className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
           <Icon className="h-3 w-3" />
         </button>
       </TooltipTrigger>
