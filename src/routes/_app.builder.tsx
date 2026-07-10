@@ -514,6 +514,7 @@ export function BuilderPage() {
                 <Textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); routeTask(); } }}
                   placeholder="Describe what you need. Example: Generate a responsive onboarding flow for first-time users using our design system."
                   className="resize-none text-sm min-h-[84px] bg-background border-border/60 focus-visible:ring-primary/20"
                 />
@@ -541,10 +542,22 @@ export function BuilderPage() {
                       );
                     })}
                   </div>
-                  <Button size="sm" className="h-8 gap-1.5 text-xs">
+                  <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={routeTask}>
                     <Send className="h-3 w-3" /> Route task
                   </Button>
                 </div>
+                {routing && (
+                  <div className="mt-3 rounded-lg border border-primary/30 bg-primary/[0.04] p-3 flex items-start gap-2.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-medium">Routed to <span className="text-primary">{routing.model}</span></p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{routing.why}</p>
+                    </div>
+                    <button onClick={() => setRouting(null)} className="text-muted-foreground hover:text-foreground">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -554,14 +567,14 @@ export function BuilderPage() {
                 <div className="flex items-center gap-2">
                   <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
                   <h3 className="text-xs font-medium uppercase tracking-widest">AI Orchestra</h3>
-                  <Badge variant="secondary" className="text-[10px]">{agents.length} agents</Badge>
+                  <Badge variant="secondary" className="text-[10px]">{agentsState.length} agents</Badge>
                 </div>
-                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => toast("Agent library — coming soon")}>
                   <Bot className="h-3 w-3" /> Add agent
                 </Button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border/60">
-                {agents.map((a) => <AgentCell key={a.name} agent={a} />)}
+                {agentsState.map((a) => <AgentCell key={a.name} agent={a} />)}
               </div>
             </section>
 
@@ -571,13 +584,14 @@ export function BuilderPage() {
                 <div className="flex items-center gap-2">
                   <TerminalSquare className="h-3.5 w-3.5 text-muted-foreground" />
                   <h3 className="text-xs font-medium uppercase tracking-widest">Activity</h3>
+                  <Badge variant="secondary" className="text-[10px]">{activityState.length}</Badge>
                 </div>
-                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => toast("Full activity log — coming soon")}>
                   Full log <ArrowRight className="h-3 w-3" />
                 </Button>
               </div>
-              <div className="divide-y divide-border">
-                {activity.map((e, i) => (
+              <div className="divide-y divide-border max-h-80 overflow-y-auto">
+                {activityState.map((e, i) => (
                   <div key={i} className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors">
                     <span className="font-mono text-[10px] text-muted-foreground w-10">{e.time}</span>
                     <div className={cn("h-1.5 w-1.5 rounded-full", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
@@ -607,7 +621,7 @@ export function BuilderPage() {
                     <div className="flex-1 h-1.5 rounded-full bg-muted/60 overflow-hidden">
                       <div
                         className={cn(
-                          "h-full rounded-full",
+                          "h-full rounded-full transition-all",
                           h.value >= 80 ? "bg-emerald-400" : h.value >= 60 ? "bg-amber-400" : "bg-red-400",
                         )}
                         style={{ width: `${h.value}%` }}
@@ -624,7 +638,10 @@ export function BuilderPage() {
                     <p className="text-xs font-medium">Testing coverage below threshold</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">QA agent recommends generating unit tests for the grade calculator before merging.</p>
                   </div>
-                  <Button size="sm" variant="ghost" className="h-6 text-[10px] shrink-0">Fix</Button>
+                  <Button size="sm" variant="ghost" className="h-6 text-[10px] shrink-0" onClick={() => {
+                    setAgentsState(prev => prev.map(a => a.role === "QA" ? { ...a, status: "working", task: "Generating unit tests", progress: 20 } : a));
+                    toast.success("QA Agent generating tests");
+                  }}>Fix</Button>
                 </div>
               </div>
             </section>
@@ -633,15 +650,44 @@ export function BuilderPage() {
           {/* ══ 12. RIGHT SIDEBAR ══ */}
           <aside className="space-y-4">
             <SidePanel title="AI Recommendations" icon={Sparkles}>
-              <Reco>Approve <b className="text-foreground">Design Brief</b> to unlock frontend agents.</Reco>
-              <Reco>Consider adding <b className="text-foreground">offline mode</b> — 62% of users have unstable connectivity.</Reco>
-              <Reco>Generate <b className="text-foreground">test plan</b> before Stage 4.</Reco>
+              <div className="space-y-0.5">
+                {recos.map(r => (
+                  <div key={r.id} className="group rounded-md px-2.5 py-2 hover:bg-accent/40 transition-colors">
+                    <div className="flex items-start gap-2">
+                      <ChevronRight className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                      <p className="flex-1 text-[11px] leading-relaxed text-muted-foreground"
+                        dangerouslySetInnerHTML={{ __html: r.text.replace(/\*\*(.+?)\*\*/g, '<b class="text-foreground">$1</b>') }} />
+                    </div>
+                    <div className="mt-1.5 pl-5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button className="text-[10px] text-primary hover:underline" onClick={() => {
+                        setRecos(recos.filter(x => x.id !== r.id));
+                        setActivityState(prev => [{ time: new Date().toTimeString().slice(0,5), agent: "Orchestrator", text: `Accepted: ${r.text.replace(/\*\*/g,"")}`, tone: "completed" as AgentStatus }, ...prev]);
+                        toast.success("Recommendation accepted");
+                      }}>Accept</button>
+                      <button className="text-[10px] text-muted-foreground hover:text-foreground" onClick={() => {
+                        setSavedRecos([...savedRecos, r]);
+                        setRecos(recos.filter(x => x.id !== r.id));
+                        toast("Saved for later");
+                      }}>Save</button>
+                      <button className="text-[10px] text-muted-foreground hover:text-destructive" onClick={() => {
+                        setRecos(recos.filter(x => x.id !== r.id));
+                        toast("Dismissed");
+                      }}>Dismiss</button>
+                    </div>
+                  </div>
+                ))}
+                {recos.length === 0 && (
+                  <p className="px-2.5 py-3 text-[11px] text-muted-foreground">
+                    {savedRecos.length > 0 ? `${savedRecos.length} saved for later.` : "All caught up."}
+                  </p>
+                )}
+              </div>
             </SidePanel>
 
             <SidePanel title="Build Memory" icon={Brain}>
               <div className="grid grid-cols-2 gap-1.5">
                 {memory.map((m) => (
-                  <button key={m.label} className="text-left rounded-lg border border-border bg-background/60 p-2.5 hover:border-foreground/20 transition-colors">
+                  <button key={m.label} onClick={() => setMemoryOpen(m.label)} className="text-left rounded-lg border border-border bg-background/60 p-2.5 hover:border-foreground/20 transition-colors">
                     <m.icon className="h-3 w-3 text-muted-foreground" />
                     <p className="mt-1.5 text-[11px] font-medium leading-tight">{m.label}</p>
                     <p className="text-[10px] font-mono text-muted-foreground">{m.count}</p>
@@ -652,19 +698,33 @@ export function BuilderPage() {
 
             <SidePanel title="Connected Tools" icon={Boxes}>
               <div className="space-y-1">
-                {tools.map((t) => (
-                  <div key={t.name} className="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent/30">
-                    <t.icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[11px] font-medium leading-tight">{t.name}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{t.meta}</p>
+                {toolsState.map((t) => {
+                  const Icon = t.icon;
+                  const connected = t.status === "connected";
+                  return (
+                    <div key={t.name} className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent/30">
+                      <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] font-medium leading-tight">{t.name}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">{connected ? t.meta : "Not connected"}</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setToolsState(toolsState.map(x => x.name === t.name
+                            ? { ...x, status: connected ? "disconnected" : "connected", meta: connected ? "Connect" : `Connected · just now` }
+                            : x));
+                          toast(connected ? `Disconnected ${t.name}` : `Connected ${t.name}`);
+                        }}
+                        className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground transition-opacity">
+                        {connected ? "Disconnect" : "Connect"}
+                      </button>
+                      <span className={cn(
+                        "h-1.5 w-1.5 rounded-full shrink-0",
+                        connected ? "bg-emerald-400" : "bg-muted-foreground/40"
+                      )} />
                     </div>
-                    <span className={cn(
-                      "h-1.5 w-1.5 rounded-full shrink-0",
-                      t.status === "connected" ? "bg-emerald-400" : "bg-muted-foreground/40"
-                    )} />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </SidePanel>
 
@@ -676,8 +736,9 @@ export function BuilderPage() {
                   { l: "Share", i: ArrowRight },
                   { l: "Deploy", i: Rocket },
                 ].map((q) => (
-                  <button key={q.l} className="flex items-center gap-1.5 rounded-md border border-border bg-background/60 px-2 py-1.5 text-[11px] hover:border-foreground/20">
-                    <q.i className="h-3 w-3 text-muted-foreground" /> {q.l}
+                  <button key={q.l} onClick={() => runQuickAction(q.l)} disabled={busy === q.l}
+                    className="flex items-center gap-1.5 rounded-md border border-border bg-background/60 px-2 py-1.5 text-[11px] hover:border-foreground/20 disabled:opacity-60">
+                    {busy === q.l ? <Loader2 className="h-3 w-3 animate-spin text-primary" /> : <q.i className="h-3 w-3 text-muted-foreground" />} {q.l}
                   </button>
                 ))}
               </div>
@@ -685,7 +746,144 @@ export function BuilderPage() {
           </aside>
         </div>
       </div>
+
+      {/* ═══════════════════ DIALOGS ═══════════════════ */}
+      <ExportDialog open={exportOpen} onOpenChange={setExportOpen} />
+      <NewBuildDialog open={newBuildOpen} onOpenChange={setNewBuildOpen}
+        onCreate={(name) => {
+          toast.success(`Build "${name}" created`);
+          setStagesState(stages.map((s, i) => ({ ...s, status: i === 0 ? "active" : "queued", progress: i === 0 ? 5 : 0 })));
+          setAgentsState(agents.map(a => ({ ...a, status: "idle" as AgentStatus, progress: 0 })));
+          setActive("idea");
+        }} />
+      <ArtifactPreviewDialog artifact={artifactPreview} onOpenChange={() => setArtifactPreview(null)} />
+      <MemoryDialog category={memoryOpen} onOpenChange={() => setMemoryOpen(null)} />
     </TooltipProvider>
+  );
+}
+
+/* ─────────────────────────  BUILDER DIALOGS  ────────────────────────── */
+
+function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const [format, setFormat] = useState("md");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Export build</DialogTitle>
+          <DialogDescription>Download the full build state — artifacts, decisions, and activity.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 py-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs">Format</Label>
+            <Select value={format} onValueChange={setFormat}>
+              <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="md">Markdown bundle (.zip)</SelectItem>
+                <SelectItem value="pdf">PDF report</SelectItem>
+                <SelectItem value="json">JSON snapshot</SelectItem>
+                <SelectItem value="notion">Send to Notion</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="sm" onClick={() => { onOpenChange(false); toast.success(`Export queued as ${format.toUpperCase()}`); }}>
+            <Download className="h-3 w-3 mr-1.5" /> Export
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function NewBuildDialog({ open, onOpenChange, onCreate }: { open: boolean; onOpenChange: (v: boolean) => void; onCreate: (name: string) => void }) {
+  const [name, setName] = useState("");
+  const [goal, setGoal] = useState("");
+  return (
+    <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) { setName(""); setGoal(""); } }}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Start a new build</DialogTitle>
+          <DialogDescription>Give Arvo a scope and it'll set up the pipeline.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 py-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="bn" className="text-xs">Build name</Label>
+            <Input id="bn" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Habit Tracker MVP" className="h-9 text-xs" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="bg" className="text-xs">Primary goal</Label>
+            <Textarea id="bg" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Ship a working MVP in 2 weeks with auth and streaks." className="min-h-[80px] text-xs" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="sm" disabled={!name.trim()} onClick={() => { onCreate(name.trim() || "Untitled build"); onOpenChange(false); setName(""); setGoal(""); }}>
+            <Sparkles className="h-3 w-3 mr-1.5" /> Start build
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ArtifactPreviewDialog({ artifact, onOpenChange }: { artifact: { name: string; kind: string; body: string } | null; onOpenChange: () => void }) {
+  return (
+    <Dialog open={!!artifact} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{artifact?.name}</DialogTitle>
+          <DialogDescription>{artifact?.kind}</DialogDescription>
+        </DialogHeader>
+        <pre className="max-h-[60vh] overflow-y-auto rounded-lg border border-border bg-muted/30 p-4 text-xs whitespace-pre-wrap font-mono">
+          {artifact?.body}
+        </pre>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={onOpenChange}>Close</Button>
+          <Button size="sm" onClick={() => { navigator.clipboard?.writeText(artifact?.body || ""); toast.success("Copied to clipboard"); }}>
+            <Copy className="h-3 w-3 mr-1.5" /> Copy
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const memoryDetails: Record<string, string[]> = {
+  "Requirements": ["User can compute CGPA across 3 grading scales", "Semester history exportable to PDF", "Mobile-first responsive layout", "Offline first — cached local state"],
+  "Architecture Decisions": ["React + Vite frontend", "Supabase Postgres backend", "PWA with service worker", "Zustand for state", "Deploy target: Vercel edge"],
+  "User Decisions": ["Prefer semester-based aggregation over year", "Allow custom grading scale entry", "Skip auth for v0 — anonymous local mode"],
+  "Prompts": ["Design brief prompt · v2.1", "Onboarding copy prompt · v1.0", "Empty state prompt · v0.3"],
+  "Generated Assets": ["12 wireframes", "8 component variants", "Empty state illustrations", "Icon set (32 icons)"],
+  "Risks": ["Testing coverage under threshold", "Offline sync conflicts unhandled", "PDF export size on large datasets"],
+};
+
+function MemoryDialog({ category, onOpenChange }: { category: string | null; onOpenChange: () => void }) {
+  const [q, setQ] = useState("");
+  const items = category ? (memoryDetails[category] ?? []) : [];
+  const filtered = items.filter(i => i.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <Dialog open={!!category} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{category}</DialogTitle>
+          <DialogDescription>Build memory · searchable log</DialogDescription>
+        </DialogHeader>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="h-8 text-xs" />
+        <div className="space-y-1 max-h-[50vh] overflow-y-auto">
+          {filtered.length === 0 ? (
+            <p className="py-6 text-center text-xs text-muted-foreground">No matches</p>
+          ) : filtered.map((it, i) => (
+            <div key={i} className="rounded-md border border-border/60 bg-background/40 px-3 py-2 text-xs">{it}</div>
+          ))}
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={onOpenChange}>Close</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
