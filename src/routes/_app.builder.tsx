@@ -391,14 +391,14 @@ export function BuilderPage() {
               <h2 className="text-xs font-medium uppercase tracking-widest">Product pipeline</h2>
               <span className="text-[10px] text-muted-foreground font-mono ml-1">← → to navigate</span>
             </div>
-            <Badge variant="secondary" className="text-[10px]">{stages.filter(s => s.status === "done").length} of {stages.length} complete</Badge>
+            <Badge variant="secondary" className="text-[10px]">{stagesState.filter(s => s.status === "done").length} of {stagesState.length} complete</Badge>
           </div>
 
           <div className="relative p-5">
             {/* Flow line */}
             <div className="absolute top-1/2 left-8 right-8 h-px bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 pointer-events-none" />
             <div className="relative grid grid-cols-7 gap-2">
-              {stages.map((s, i) => {
+              {stagesState.map((s, i) => {
                 const isActive = s.id === active;
                 const isDone = s.status === "done";
                 return (
@@ -429,12 +429,12 @@ export function BuilderPage() {
                       <div className="mt-2 space-y-1.5">
                         <Progress value={s.progress} className="h-1" />
                         <p className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
-                          <Loader2 className="h-2.5 w-2.5 animate-spin text-primary shrink-0" />
+                          {!paused && <Loader2 className="h-2.5 w-2.5 animate-spin text-primary shrink-0" />}
                           {s.task}
                         </p>
                       </div>
                     )}
-                    {i < stages.length - 1 && (
+                    {i < stagesState.length - 1 && (
                       <ChevronRight className="absolute top-1/2 -right-2.5 h-3 w-3 -translate-y-1/2 text-border" />
                     )}
                   </button>
