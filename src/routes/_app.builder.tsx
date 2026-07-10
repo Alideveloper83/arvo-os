@@ -162,32 +162,123 @@ const health = [
 
 /* ────────────────────────────────  PAGE  ──────────────────────────────── */
 
+const initialRecos = [
+  { id: "r1", text: "Approve **Design Brief** to unlock frontend agents.", saved: false },
+  { id: "r2", text: "Consider adding **offline mode** — 62% of users have unstable connectivity.", saved: false },
+  { id: "r3", text: "Generate **test plan** before Stage 4.", saved: false },
+];
+
+function routeExplanation(prompt: string, chosen: string): { model: string; why: string } {
+  const p = prompt.toLowerCase();
+  const auto = chosen === "Auto";
+  if (auto && (p.includes("ui") || p.includes("design") || p.includes("screen"))) return { model: "Lovable", why: "UI task detected — Lovable is best for full-stack React interfaces." };
+  if (auto && (p.includes("code") || p.includes("bug") || p.includes("refactor"))) return { model: "Cursor", why: "Repo-aware coding task — Cursor has full-context tooling." };
+  if (auto && (p.includes("research") || p.includes("competitor"))) return { model: "Gemini", why: "Broad research — Gemini's multimodal + long context is optimal." };
+  if (auto && (p.includes("plan") || p.includes("roadmap") || p.includes("prd"))) return { model: "Claude", why: "Planning task — Claude excels at long-form reasoning." };
+  if (auto) return { model: "GPT-5", why: "General purpose — GPT-5 chosen as default." };
+  return { model: chosen, why: `You selected ${chosen} directly.` };
+}
+
 export function BuilderPage() {
   const [active, setActive] = useState<StageId>("design");
   const [selectedModel, setSelectedModel] = useState("Auto");
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = usePersistedState("arvo:builder:paused", false);
   const [prompt, setPrompt] = useState("");
 
-  const current = stages.find((s) => s.id === active)!;
-  const overall = Math.round(stages.reduce((a, s) => a + s.progress, 0) / stages.length);
-  const overallHealth = Math.round(health.reduce((a, h) => a + h.value, 0) / health.length);
-  const running = agents.filter((a) => a.status === "working" || a.status === "thinking").length;
+  // Live state (in-memory)
+  const [stagesState, setStagesState] = useState(stages);
+  const [agentsState, setAgentsState] = useState(agents);
+  const [activityState, setActivityState] = useState(activity);
+  const [toolsState, setToolsState] = usePersistedState("arvo:builder:tools", tools);
+  const [recos, setRecos] = useState(initialRecos);
+  const [savedRecos, setSavedRecos] = useState<typeof initialRecos>([]);
 
-  // Keyboard: arrow keys navigate stages, Esc closes, ⌘Enter runs
+  // Dialog states
+  const [exportOpen, setExportOpen] = useState(false);
+  const [newBuildOpen, setNewBuildOpen] = useState(false);
+  const [orchestrating, setOrchestrating] = useState(false);
+  const [routing, setRouting] = useState<{ model: string; why: string } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [artifactPreview, setArtifactPreview] = useState<{ name: string; kind: string; body: string } | null>(null);
+  const [memoryOpen, setMemoryOpen] = useState<string | null>(null);
+
+  const current = stagesState.find((s) => s.id === active)!;
+  const overall = Math.round(stagesState.reduce((a, s) => a + s.progress, 0) / stagesState.length);
+  const overallHealth = Math.round(health.reduce((a, h) => a + h.value, 0) / health.length);
+  const running = agentsState.filter((a) => a.status === "working" || a.status === "thinking").length;
+
+  // Live agent simulation — ticks while not paused
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => {
+      setAgentsState((prev) => prev.map((a) => {
+        if (a.status === "working" || a.status === "thinking") {
+          const bump = Math.random() * 3;
+          const next = Math.min(100, a.progress + bump);
+          if (next >= 100) return { ...a, progress: 100, status: "completed" as AgentStatus };
+          return { ...a, progress: next };
+        }
+        return a;
+      }));
+    }, 1400);
+    return () => clearInterval(t);
+  }, [paused]);
+
+  // Orchestrate: kick idle/waiting agents into activity
+  const orchestrate = () => {
+    setOrchestrating(true);
+    setPaused(false);
+    setAgentsState((prev) => prev.map((a) => a.status === "idle" || a.status === "waiting"
+      ? { ...a, status: "thinking" as AgentStatus, task: "Warming up…", progress: Math.max(5, a.progress) }
+      : a));
+    setActivityState((prev) => [{ time: new Date().toTimeString().slice(0, 5), agent: "Orchestrator", text: "Kicked off orchestration across 9 agents", tone: "working" as AgentStatus }, ...prev]);
+    toast.success("Orchestration started — 9 agents activated");
+    setTimeout(() => setOrchestrating(false), 1600);
+  };
+
+  // Keyboard: arrow keys navigate stages
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       const inField = tag === "INPUT" || tag === "TEXTAREA";
       if (!inField && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
         e.preventDefault();
-        const i = stages.findIndex((s) => s.id === active);
-        const next = e.key === "ArrowRight" ? Math.min(i + 1, stages.length - 1) : Math.max(i - 1, 0);
-        setActive(stages[next].id);
+        const i = stagesState.findIndex((s) => s.id === active);
+        const next = e.key === "ArrowRight" ? Math.min(i + 1, stagesState.length - 1) : Math.max(i - 1, 0);
+        setActive(stagesState[next].id);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active]);
+  }, [active, stagesState]);
+
+  const runQuickAction = (label: string) => {
+    setBusy(label);
+    setTimeout(() => {
+      setBusy(null);
+      const now = new Date().toTimeString().slice(0, 5);
+      if (label === "Deploy") {
+        setActivityState((p) => [{ time: now, agent: "DevOps", text: "Deployed preview build to Vercel", tone: "completed" as AgentStatus }, ...p]);
+        toast.success("Deployment queued — preview URL will be ready in ~90s");
+      } else if (label === "Snapshot") {
+        toast.success("Snapshot saved to Build Memory");
+      } else if (label === "Regenerate") {
+        toast.success("Regenerating current stage artifacts…");
+      } else if (label === "Share") {
+        toast.success("Share link copied to clipboard");
+      }
+    }, 700);
+  };
+
+  const routeTask = () => {
+    if (!prompt.trim()) { toast.error("Enter a task first"); return; }
+    const r = routeExplanation(prompt, selectedModel);
+    setRouting(r);
+    const now = new Date().toTimeString().slice(0, 5);
+    setActivityState((p) => [{ time: now, agent: r.model, text: `Routed: "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
+    toast.success(`Routed to ${r.model}`);
+    setPrompt("");
+  };
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -198,24 +289,28 @@ export function BuilderPage() {
           <div className="flex items-center gap-1.5">
             <Badge variant="outline" className="h-7 gap-1.5 pl-2 pr-2.5 text-[10px] font-mono">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {!paused && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}
+                <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", paused ? "bg-amber-400" : "bg-emerald-400")} />
               </span>
-              {running} agents running
+              {paused ? "Paused" : `${running} agents running`}
             </Badge>
             <Separator orientation="vertical" className="h-5 mx-1" />
-            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => setPaused((p) => !p)}>
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => {
+              setPaused(!paused);
+              toast(paused ? "Resumed all agents" : "Paused all agents");
+            }}>
               {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               {paused ? "Resume" : "Pause"}
             </Button>
-            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs">
+            <Button size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => setExportOpen(true)}>
               <Download className="h-3.5 w-3.5" /> Export
             </Button>
-            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs">
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => setNewBuildOpen(true)}>
               <Plus className="h-3.5 w-3.5" /> New Build
             </Button>
-            <Button size="sm" className="h-8 gap-1.5 text-xs bg-gradient-to-br from-primary to-primary/70">
-              <Sparkles className="h-3.5 w-3.5" /> Orchestrate
+            <Button size="sm" className="h-8 gap-1.5 text-xs bg-gradient-to-br from-primary to-primary/70" onClick={orchestrate} disabled={orchestrating}>
+              {orchestrating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              Orchestrate
             </Button>
           </div>
         }
