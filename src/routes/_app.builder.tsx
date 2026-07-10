@@ -456,7 +456,7 @@ export function BuilderPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Stage {stages.findIndex(s => s.id === active) + 1}</span>
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Stage {stagesState.findIndex(s => s.id === active) + 1}</span>
                       <span className="text-muted-foreground">·</span>
                       <h3 className="text-sm font-semibold">{current.name}</h3>
                     </div>
@@ -465,7 +465,7 @@ export function BuilderPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="text-[10px]">{current.progress}%</Badge>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => toast("Stage options — coming soon")}>
                     <MoreHorizontal className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -474,7 +474,18 @@ export function BuilderPage() {
               <div className="p-4">
                 {artifacts[active].length ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {artifacts[active].map((a) => <ArtifactRow key={a.name} {...a} />)}
+                    {artifacts[active].map((a) => (
+                      <ArtifactRow key={a.name} {...a}
+                        onAction={(action) => {
+                          if (action === "Preview") setArtifactPreview({ name: a.name, kind: a.kind, body: `# ${a.name}\n\nType: ${a.kind}\nVersion: ${a.version}\n\n_Mock preview — this would render the real artifact._` });
+                          else if (action === "Copy") { navigator.clipboard?.writeText(a.name); toast.success(`Copied ${a.name}`); }
+                          else if (action === "Regenerate") toast.success(`Regenerating ${a.name}…`);
+                          else if (action === "Send to AI") toast.success(`Sent ${a.name} to AI Router`);
+                          else if (action === "Export") toast.success(`Exporting ${a.name}`);
+                          else if (action === "History") toast(`Version history for ${a.name}`);
+                        }}
+                      />
+                    ))}
                   </div>
                 ) : (
                   <div className="py-14 text-center">
@@ -482,7 +493,7 @@ export function BuilderPage() {
                       <current.icon className="h-4 w-4" />
                     </div>
                     <p className="mt-3 text-sm font-medium">Waiting to start</p>
-                    <p className="mt-1 text-xs text-muted-foreground">This stage will unlock once {stages[stages.findIndex(s => s.id === active) - 1]?.name ?? "the previous stage"} completes.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">This stage will unlock once {stagesState[stagesState.findIndex(s => s.id === active) - 1]?.name ?? "the previous stage"} completes.</p>
                   </div>
                 )}
               </div>
