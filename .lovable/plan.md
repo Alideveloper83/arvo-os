@@ -1,63 +1,78 @@
-## TASK 003.1 — Builder Functionalization Sprint
+# TASK 003.2 — Polish Sprint Plan
 
-This is a very large scope. I'll execute it in phased batches, keeping the current visual language and only changing behavior/wiring. All state is mock + localStorage. No backend.
+Scope: polish existing UX (Home, Workspace, Projects, Builder, Notifications, Profile, Settings, Command Palette). No new modules, no redesigns. All state via mock + `usePersistedState`.
 
-### Phase 1 — Foundation (mock data + persistence)
-- Expand `src/lib/mock-data.ts` into a centralized store with `users, projects, chats, documents, builds, agents, notifications, activities, deployments, recommendations`.
-- Add `src/lib/mock-store.ts`: typed `useStore` hook backed by localStorage (namespaced `arvo:*`), with reducers for CRUD (rename, duplicate, archive, delete, pin, toggle goal, mark read, connect/disconnect tool, etc.).
-- Add `src/lib/settings-store.ts` for Settings persistence (general, appearance, AI, builder, notifications, keyboard, connections).
-- Add `src/hooks/use-keyboard-shortcuts.ts` (global G+H/W/P, ⌘K, ⌘,, ⌘N, ⌘⇧P, Esc).
+## Phase 1 — Command Palette V2 (highest priority)
+Rewrite `src/components/command-palette.tsx` as a two-pane Raycast/Linear-style launcher.
 
-### Phase 2 — Global Shell polish
-- `app-shell.tsx`: persist sidebar collapsed state (`arvo:sidebar`), mobile drawer, active-route highlight audit, route transitions (150–250ms fade), top bar wired (notifications drawer, profile menu, theme toggle, ⌘K).
-- Profile menu: wire View profile → `/profile`, Preferences → `/settings`, Shortcuts modal, Theme submenu, Help toast, Logout (clears mock auth, keeps onboarding flag, redirects to `/login`).
-- Notifications: convert to activity center with categories/filters, mark read / mark all read, empty state, deep-link.
+- **Left pane** (sections, scrollable): Quick Actions, Navigation, Recent Projects, Recent Chats, Settings, plus fuzzy-matched results when typing.
+- **Right pane** (preview): shows details for the highlighted item — icon, title, description, keyboard shortcut hint, contextual metadata (project stage, chat time, action target).
+- Keyboard: `⌘/Ctrl+K` open, `Esc` close, `↑/↓` navigate cross-section, `→/←` optional focus swap, `Enter` execute, `⌘/Ctrl+Backspace` clear query.
+- Fuzzy match (small in-house scorer, no dep). Persist recent items to `arvo:cmd-recents` (already exists) + `arvo:cmd-history` for last-used commands.
+- Actions wired to mock behaviors + toasts: New Chat, New Project, Open Builder/Workspace/Settings, Toggle Theme, Deploy Build, Export PRD, Sign Out.
+- Smooth mount/exit transition (existing `CommandDialog` handles this; add subtle framer-less CSS fade on inner panes).
+- Empty state: illustration block, hint text, suggested actions.
 
-### Phase 3 — Command Palette v2
-- Rebuild `command-palette.tsx` as two-pane (list left, live detail right).
-- Sections: Recent Projects, Recent Chats, Commands, Navigation, Settings.
-- Full keyboard nav, fuzzy filter, recent history, action set: New Chat, New Project, Open Builder, Open Workspace, Open Settings, Toggle Theme, Deploy Build, Export PRD (all mock actions + toasts).
+## Phase 2 — AI Workspace polish (`src/routes/_app.workspace.tsx`)
+- **Left sidebar**: sticky search, uniform section spacing (`space-y-1.5`), improved active/hover states, better truncation via `min-w-0 + truncate`. Right-click context menu ONLY on conversation rows: Continue, Rename, Duplicate, Pin/Unpin, Move to Project (submenu of mock projects), Archive, Delete. Wire to local state + toasts.
+- **Center chat**: tighten message spacing, better code block (`bg-muted rounded-md border`), auto-grow textarea (already there — verify), Shift+Enter newline, drag-drop upload zone (visual only + toast), per-message Copy/Regenerate/Continue buttons on hover, refined loading state.
+- **Right panel**: remove any Skills residue, keep Project Overview, Build Readiness, Resources, Timeline, Memory, Active Agents, Suggested Next Action. Fix header spacing, add `scrollbar-gutter: stable`, collapse to sheet under `lg`.
 
-### Phase 4 — AI Workspace fixes/wiring
-- Fix header/right-panel spacing, scroll containers, truncation.
-- Left sidebar: search, pinned group, Today/Yesterday/Earlier, hover + context menu (rename, duplicate, delete, pin).
-- Chat area: send, regenerate, copy, like/dislike, share, download, scroll-to-bottom FAB, auto-grow textarea, Shift+Enter newline.
-- Right panel: reduce to Runtime, Goals, Documents, Activity, Memory (remove Skills). Every action functional (edit goals, doc preview modal, memory form).
+## Phase 3 — Projects (`src/routes/_app.projects.tsx` + `project-card.tsx`)
+- Fix badge overlap (absolute → flex row), tighten card spacing, refine hover.
+- Right-click context menu on project cards: Open, Open Builder, Open Workspace, Rename (inline dialog), Change Icon (emoji picker mock), Duplicate, Pin/Unpin, Archive, Delete. Persist changes with `usePersistedState('arvo:projects', …)`.
+- Polished empty state with primary "New project" CTA.
 
-### Phase 5 — Builder Workspace (main feature)
-- Header actions: Pause / Resume (freeze agent tickers), Export modal, New Build modal, Orchestrate (kicks simulated orchestration).
-- Build Overview KPIs bound to store; progress bar animates from stage completion.
-- AI Build Intelligence cards driven by state; Suggested Next Action navigates to the relevant stage.
-- Product Pipeline: click stage → opens stage workspace; completed/active/locked states; ←/→ nav; animated progress.
-- Stage Workspace artifacts: each card wired to a modal (preview/edit/version history/copy/send/duplicate/regenerate/download).
-- AI Recommendations: Accept / Dismiss / Save for later modify state.
-- Build Memory: cards open detail drawers with searchable mock data.
-- Connected Tools: connect/disconnect toggles, last-sync timestamps, health chip.
-- Quick Actions: Regenerate / Snapshot / Share / Deploy with loading + success toasts.
-- AI Router: prompt + model chips, "Route Task" runs simulated routing with explanation output.
-- AI Orchestra: agent states cycle idle→thinking→working→completed on orchestrate.
-- Activity Feed: filter, search, expand, auto-scroll.
-- Build Health: animated metric bars, warnings expand to suggestions.
+## Phase 4 — Builder responsive + context menus (`src/routes/_app.builder.tsx`)
+- Fix responsive: pipeline stages horizontal scroll on mobile, agent grid → `grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`, KPI row → `grid-cols-2 lg:grid-cols-4`, timeline `max-h-80 overflow-y-auto` (already), modals become full-screen sheets on `<sm`.
+- Context menu on artifact rows: Open, Edit, Copy, Duplicate, Export, Send to Lovable/v0/Cursor, Version History, Delete.
+- Context menu on activity items: View Details, Open Related Artifact, Copy Log, Retry Task.
+- No context menus on KPI cards or metric widgets.
 
-### Phase 6 — Projects, Home
-- Projects: open (already), rename, duplicate, archive, delete, pin, search, status filter; fix badge/menu overlap and hover/empty states.
-- Home: add Resume last build, Pending approvals, Recent deployments, Suggested next action — all navigating correctly.
+## Phase 5 — Notifications (`src/routes/_app.notifications.tsx`)
+- Tighten header/close spacing, responsive filter row (horizontal scroll on mobile with soft edges), refined empty state with "Go to Home" CTA, better deep-link mapping (already partial).
 
-### Phase 7 — Settings + Profile route
-- Create `/settings` tabbed page (General, Appearance, AI, Builder, Notifications, Keyboard, Connections, About). Persist to localStorage.
-- Create `/profile` route.
-- Create `/notifications` full page (mirrors drawer).
+## Phase 6 — Profile (`src/routes/_app.profile.tsx`)
+- Avatar upload preview (FileReader → data URL, stored in `usePersistedState`), stats grid `grid-cols-2 sm:grid-cols-4`, pinned projects `grid-cols-1 sm:grid-cols-2`, mobile stacking.
+- Logout preserves onboarding (already handled by `auth.clear`).
 
-### Phase 8 — Routing audit + interaction polish
-- Ensure `/home /workspace /projects /projects/:id /builder /builder/:id /settings /notifications /profile /login` all resolve.
-- Add `/builder/:id` route (mirrors builder with build param).
-- Add global skeleton, focus rings, confirmation dialogs (delete/archive), toasts, transitions.
+## Phase 7 — Settings (`src/routes/_app.settings.tsx`)
+- Tabs: General, Appearance, AI, Builder, Notifications, Keyboard, Connections, About.
+- Every field wired to `usePersistedState('arvo:settings:*', …)`.
+- Appearance uses existing `theme-provider`.
+- Connections list (GitHub / Vercel / Supabase / Figma) with mock connect/disconnect toggles.
+- About: version string, changelog modal, licenses modal.
 
-### Technical Notes
-- No backend — everything runs off `mock-store` with localStorage rehydration.
-- Keep current dark theme, Geist/Geist Mono, existing shadcn primitives.
-- Prefer small targeted edits over full rewrites where possible; where the current file is already a large re-write (workspace, builder), edit in place with focused patches.
-- Verification: run `tsgo` typecheck + Playwright smoke of `/home /workspace /builder /projects /settings /notifications` after each phase's major batch.
+## Phase 8 — Mobile & tablet responsiveness (cross-cutting)
+- App shell: sidebar becomes drawer under `md` (already partial — verify), 44px touch targets, no horizontal scroll except code.
+- Workspace: mobile stack → chat list drawer, chat screen, context sheet triggered by top-right button.
+- Builder: vertical stack under `lg`, tables `overflow-x-auto`.
+- Modals convert to bottom sheets under `sm` via a `ResponsiveDialog` helper wrapping shadcn Dialog + Sheet.
 
-### Deliverable
-A fully clickable Arvo demo where every button, menu, modal, shortcut, and route works from mock data — ready for alpha testing before backend integration.
+## Phase 9 — Accessibility & audit
+- Focus rings on all interactives (`focus-visible:ring-2 ring-ring/60`).
+- ARIA labels on all icon-only buttons.
+- Verify all routes resolve, remove any dead links, ensure `/builder/:id` alias works, notification/profile/settings links work.
+- Polished empty states for: No projects, No chats, No notifications, No documents, No activity, No search results.
+
+## Phase 10 — Design system pass
+- Sweep for hardcoded colors, standardize border radius (`rounded-lg` cards / `rounded-md` controls), unify shadow tokens, unify skeleton loader style, unify toast usage via `sonner`.
+
+## Technical notes
+- No new deps except possibly `cmdk`-native fuzzy (already inside shadcn `Command`). Fuzzy scoring inline (~20 LOC).
+- All persistence via existing `usePersistedState`. Keys namespaced `arvo:*`.
+- Keep dark theme + Geist typography untouched.
+- Prefer targeted `line_replace` over full rewrites.
+
+## Deliverables checklist
+- [ ] Command palette V2 with two-pane layout
+- [ ] Workspace polish + conversation context menu
+- [ ] Projects context menu + card fixes
+- [ ] Builder responsive + artifact/activity context menus
+- [ ] Notifications + Profile + Settings polish
+- [ ] Full responsive pass (desktop / tablet / mobile)
+- [ ] a11y + routing audit
+- [ ] Empty states everywhere
+- [ ] Design system consistency sweep
+
+Given the size (~10 files, ~1500 LOC of edits), I'll ship in the order above so each phase is independently reviewable.
