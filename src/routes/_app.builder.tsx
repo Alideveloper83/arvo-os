@@ -11,6 +11,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { toast } from "sonner";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import {
@@ -20,7 +23,7 @@ import {
   ShieldCheck, Layers, GitBranch, Boxes, Wand2, ChevronRight, Copy, Eye,
   RefreshCw, MoreHorizontal, TerminalSquare, BookOpen, Bug, ServerCog,
   FlaskConical, Command, CornerDownLeft, Radio, Bot, Figma,
-  CircleDot, ClipboardList, Waves, X, Bookmark,
+  CircleDot, ClipboardList, Waves, X, Bookmark, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -592,12 +595,23 @@ export function BuilderPage() {
               </div>
               <div className="divide-y divide-border max-h-80 overflow-y-auto">
                 {activityState.map((e, i) => (
-                  <div key={i} className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors">
-                    <span className="font-mono text-[10px] text-muted-foreground w-10">{e.time}</span>
-                    <div className={cn("h-1.5 w-1.5 rounded-full", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
-                    <Badge variant="outline" className="text-[10px] h-5 font-mono">{e.agent}</Badge>
-                    <p className="flex-1 text-xs truncate text-foreground/90">{e.text}</p>
-                  </div>
+                  <ContextMenu key={i}>
+                    <ContextMenuTrigger asChild>
+                      <div className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors min-w-0">
+                        <span className="font-mono text-[10px] text-muted-foreground w-10 shrink-0">{e.time}</span>
+                        <div className={cn("h-1.5 w-1.5 rounded-full shrink-0", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
+                        <Badge variant="outline" className="text-[10px] h-5 font-mono shrink-0">{e.agent}</Badge>
+                        <p className="flex-1 text-xs truncate text-foreground/90">{e.text}</p>
+                      </div>
+                    </ContextMenuTrigger>
+                    <ContextMenuContent className="w-48">
+                      <ContextMenuItem onClick={() => toast(`Details for ${e.agent}`)}><Eye className="mr-2 h-3.5 w-3.5" /><span className="text-xs">View details</span></ContextMenuItem>
+                      <ContextMenuItem onClick={() => toast(`Opening artifact for ${e.agent}`)}><FileText className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open related artifact</span></ContextMenuItem>
+                      <ContextMenuItem onClick={() => { navigator.clipboard?.writeText(`${e.time} ${e.agent}: ${e.text}`); toast.success("Log copied"); }}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Copy log</span></ContextMenuItem>
+                      <ContextMenuSeparator />
+                      <ContextMenuItem onClick={() => toast.success(`Retrying ${e.agent}`)}><RefreshCw className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Retry task</span></ContextMenuItem>
+                    </ContextMenuContent>
+                  </ContextMenu>
                 ))}
               </div>
             </section>
@@ -939,7 +953,7 @@ function Intel({
   );
 }
 
-type ArtifactAction = "Preview" | "Copy" | "Regenerate" | "Send to AI" | "Export" | "History";
+type ArtifactAction = "Preview" | "Copy" | "Regenerate" | "Send to AI" | "Export" | "History" | "Edit" | "Duplicate" | "Send to Lovable" | "Send to v0" | "Send to Cursor" | "Delete";
 
 function ArtifactRow({
   name, kind, updated, version, status, onAction,
@@ -948,30 +962,50 @@ function ArtifactRow({
   onAction?: (action: ArtifactAction) => void;
 }) {
   return (
-    <div className="group rounded-lg border border-border bg-background/40 p-3 hover:border-foreground/20 hover:bg-background transition-all">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <p className="text-sm font-medium truncate">{name}</p>
-            {status === "generating" && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
-            {status === "draft" && <CircleDot className="h-3 w-3 text-muted-foreground" />}
-            {status === "ready" && <Check className="h-3 w-3 text-emerald-400" />}
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div className="group rounded-lg border border-border bg-background/40 p-3 hover:border-foreground/20 hover:bg-background transition-all focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none">
+          <div className="flex items-start justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm font-medium truncate">{name}</p>
+                {status === "generating" && <Loader2 className="h-3 w-3 animate-spin text-primary shrink-0" />}
+                {status === "draft" && <CircleDot className="h-3 w-3 text-muted-foreground shrink-0" />}
+                {status === "ready" && <Check className="h-3 w-3 text-emerald-400 shrink-0" />}
+              </div>
+              <p className="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">
+                {kind} · {version} · {updated}
+              </p>
+            </div>
+            <Badge variant="outline" className="text-[9px] h-4 px-1.5 shrink-0">{status}</Badge>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
-            {kind} · {version} · {updated}
-          </p>
+          <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <ArtifactBtn icon={Eye} label="Preview" onClick={() => onAction?.("Preview")} />
+            <ArtifactBtn icon={Copy} label="Copy" onClick={() => onAction?.("Copy")} />
+            <ArtifactBtn icon={RefreshCw} label="Regenerate" onClick={() => onAction?.("Regenerate")} />
+            <ArtifactBtn icon={Send} label="Send to AI" onClick={() => onAction?.("Send to AI")} />
+            <ArtifactBtn icon={Download} label="Export" onClick={() => onAction?.("Export")} />
+            <ArtifactBtn icon={GitBranch} label="History" onClick={() => onAction?.("History")} />
+          </div>
         </div>
-        <Badge variant="outline" className="text-[9px] h-4 px-1.5 shrink-0">{status}</Badge>
-      </div>
-      <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <ArtifactBtn icon={Eye} label="Preview" onClick={() => onAction?.("Preview")} />
-        <ArtifactBtn icon={Copy} label="Copy" onClick={() => onAction?.("Copy")} />
-        <ArtifactBtn icon={RefreshCw} label="Regenerate" onClick={() => onAction?.("Regenerate")} />
-        <ArtifactBtn icon={Send} label="Send to AI" onClick={() => onAction?.("Send to AI")} />
-        <ArtifactBtn icon={Download} label="Export" onClick={() => onAction?.("Export")} />
-        <ArtifactBtn icon={GitBranch} label="History" onClick={() => onAction?.("History")} />
-      </div>
-    </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-52">
+        <ContextMenuItem onClick={() => onAction?.("Preview")}><Eye className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open</span></ContextMenuItem>
+        <ContextMenuItem onClick={() => onAction?.("Edit")}><FileText className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Edit</span></ContextMenuItem>
+        <ContextMenuItem onClick={() => onAction?.("Copy")}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Copy</span></ContextMenuItem>
+        <ContextMenuItem onClick={() => onAction?.("Duplicate")}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Duplicate</span></ContextMenuItem>
+        <ContextMenuItem onClick={() => onAction?.("Export")}><Download className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Export</span></ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => onAction?.("Send to Lovable")}><Send className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Send to Lovable</span></ContextMenuItem>
+        <ContextMenuItem onClick={() => onAction?.("Send to v0")}><Send className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Send to v0</span></ContextMenuItem>
+        <ContextMenuItem onClick={() => onAction?.("Send to Cursor")}><Send className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Send to Cursor</span></ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => onAction?.("History")}><GitBranch className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Version history</span></ContextMenuItem>
+        <ContextMenuItem className="text-destructive focus:text-destructive" onClick={() => onAction?.("Delete")}>
+          <Trash2 className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Delete</span>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

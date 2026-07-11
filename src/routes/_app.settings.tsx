@@ -5,12 +5,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { useTheme } from "@/components/theme-provider";
-import { User, Bell, Palette, KeyRound, CreditCard, Plug, Cpu, Shield, Eye, EyeOff, Check, Copy, Trash2 } from "lucide-react";
+import {
+  User, Bell, Palette, KeyRound, Plug, Cpu, Info, Wrench, Sun, Moon, Monitor, Check,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { usePersistedState } from "@/hooks/use-persisted-state";
+import { auth } from "@/lib/mock-auth";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({ meta: [{ title: "Settings — Arvo" }] }),
@@ -18,47 +26,51 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 const sections = [
-  { id: "profile", label: "Profile", icon: User },
+  { id: "general", label: "General", icon: User },
   { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "ai", label: "AI", icon: Cpu },
+  { id: "builder", label: "Builder", icon: Wrench },
   { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "ai", label: "AI Providers", icon: Cpu },
-  { id: "api", label: "API Keys", icon: KeyRound },
-  { id: "connected", label: "Connected Apps", icon: Plug },
-  { id: "security", label: "Security", icon: Shield },
-  { id: "billing", label: "Billing", icon: CreditCard },
-];
+  { id: "keyboard", label: "Keyboard", icon: KeyRound },
+  { id: "connections", label: "Connections", icon: Plug },
+  { id: "about", label: "About", icon: Info },
+] as const;
+
+type SectionId = typeof sections[number]["id"];
 
 function SettingsPage() {
-  const [active, setActive] = useState("profile");
-  const { theme, toggle } = useTheme();
+  const [active, setActive] = usePersistedState<SectionId>("arvo:settings:tab", "general");
 
   return (
     <div>
-      <PageHeader title="Settings" description="Manage your workspace and preferences." />
+      <PageHeader title="Settings" description="Tune Arvo to your workflow." />
       <div className="grid grid-cols-12">
-        <aside className="col-span-12 md:col-span-3 lg:col-span-2 border-r border-border p-4 md:sticky md:top-12 md:self-start">
-          <div className="space-y-0.5">
+        <aside className="col-span-12 md:col-span-3 lg:col-span-2 border-b md:border-b-0 md:border-r border-border p-3 md:sticky md:top-12 md:self-start">
+          <div className="grid grid-cols-4 md:grid-cols-1 gap-0.5">
             {sections.map((s) => (
               <button
                 key={s.id}
                 onClick={() => setActive(s.id)}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${active === s.id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"}`}
+                className={`w-full flex items-center gap-2 px-2 py-2 rounded-md text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none ${
+                  active === s.id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                }`}
               >
-                <s.icon className="h-3.5 w-3.5" />{s.label}
+                <s.icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{s.label}</span>
               </button>
             ))}
           </div>
         </aside>
 
         <section className="col-span-12 md:col-span-9 lg:col-span-10 p-4 sm:p-6 max-w-3xl">
-          {active === "profile" && <ProfileSection />}
-          {active === "appearance" && <AppearanceSection theme={theme} toggle={toggle} />}
+          {active === "general" && <GeneralSection />}
+          {active === "appearance" && <AppearanceSection />}
+          {active === "ai" && <AISection />}
+          {active === "builder" && <BuilderSection />}
           {active === "notifications" && <NotificationsSection />}
-          {active === "ai" && <AIProvidersSection />}
-          {active === "api" && <APIKeysSection />}
-          {active === "connected" && <ConnectedAppsSection />}
-          {active === "security" && <SecuritySection />}
-          {active === "billing" && <BillingSection />}
+          {active === "keyboard" && <KeyboardSection />}
+          {active === "connections" && <ConnectionsSection />}
+          {active === "about" && <AboutSection />}
         </section>
       </div>
     </div>
@@ -74,18 +86,9 @@ function SectionHeader({ title, description }: { title: string; description: str
   );
 }
 
-function Field({ label, defaultValue, className = "" }: { label: string; defaultValue?: string; className?: string }) {
-  return (
-    <div className={`space-y-1.5 ${className}`}>
-      <Label className="text-xs">{label}</Label>
-      <Input defaultValue={defaultValue} className="h-9" />
-    </div>
-  );
-}
-
 function Row({ label, description, children }: { label: string; description: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
+    <div className="flex items-center justify-between gap-4 py-2.5 border-b border-border/60 last:border-0">
       <div className="min-w-0">
         <p className="text-sm font-medium">{label}</p>
         <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>
@@ -95,192 +98,278 @@ function Row({ label, description, children }: { label: string; description: str
   );
 }
 
-function ProfileSection() {
-  return (
-    <div className="space-y-6">
-      <SectionHeader title="Profile" description="Update your personal information." />
-      <div className="flex items-center gap-4">
-        <Avatar className="h-16 w-16"><AvatarFallback className="bg-primary/20 text-primary">AK</AvatarFallback></Avatar>
-        <div>
-          <Button variant="outline" size="sm" className="h-8">Upload avatar</Button>
-          <p className="text-[11px] text-muted-foreground mt-1.5">JPG, PNG or GIF. Max 2MB.</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="First name" defaultValue="Alex" />
-        <Field label="Last name" defaultValue="Karpov" />
-        <Field label="Email" defaultValue="alex@arvo.dev" className="sm:col-span-2" />
-        <Field label="Username" defaultValue="@alex" className="sm:col-span-2" />
-      </div>
-      <Separator />
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" size="sm">Cancel</Button>
-        <Button size="sm" onClick={() => toast.success("Profile saved")}>Save changes</Button>
-      </div>
-    </div>
-  );
-}
+/* ---------------- General ---------------- */
+function GeneralSection() {
+  const user = auth.get();
+  const [name, setName] = usePersistedState("arvo:settings:name", user?.name ?? "Alex Karpov");
+  const [avatar, setAvatar] = usePersistedState<string | null>("arvo:settings:avatar", null);
+  const [timezone, setTimezone] = usePersistedState("arvo:settings:tz", "America/New_York");
+  const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
 
-function AppearanceSection({ theme, toggle }: { theme: string; toggle: () => void }) {
-  return (
-    <div className="space-y-2">
-      <SectionHeader title="Appearance" description="Customize how Arvo looks for you." />
-      <Row label="Theme" description="Switch between light and dark.">
-        <Button variant="outline" size="sm" className="h-8 capitalize" onClick={toggle}>{theme}</Button>
-      </Row>
-      <Row label="Accent color" description="Used across buttons and highlights.">
-        <div className="flex gap-2">
-          {["#7c5cff", "#10b981", "#f59e0b", "#ec4899", "#06b6d4"].map((c) => (
-            <button key={c} onClick={() => toast(`Accent set to ${c}`)} className="h-6 w-6 rounded-full ring-2 ring-offset-2 ring-offset-background ring-border hover:ring-foreground transition" style={{ background: c }} />
-          ))}
-        </div>
-      </Row>
-      <Row label="Reduce motion" description="Minimize animations across the app."><Switch /></Row>
-      <Row label="Compact mode" description="Tighter spacing and smaller fonts."><Switch /></Row>
-    </div>
-  );
-}
-
-function NotificationsSection() {
-  return (
-    <div className="space-y-2">
-      <SectionHeader title="Notifications" description="Decide what you want to be notified about." />
-      {[
-        { l: "System updates", d: "Product news, security alerts, downtime." },
-        { l: "Project activity", d: "Comments, mentions, and changes." },
-        { l: "Task reminders", d: "Due dates and overdue tasks." },
-        { l: "Deployments", d: "Build, preview, and production deploys." },
-        { l: "Agent completions", d: "When an AI workflow finishes." },
-        { l: "Weekly digest", d: "Summary every Monday morning." },
-      ].map((n) => (
-        <Row key={n.l} label={n.l} description={n.d}><Switch defaultChecked /></Row>
-      ))}
-    </div>
-  );
-}
-
-const providers = [
-  { id: "openai", name: "OpenAI", models: "GPT-4o, GPT-4.1, o1", connected: true },
-  { id: "anthropic", name: "Anthropic", models: "Claude Sonnet 4, Opus 4", connected: true },
-  { id: "google", name: "Google", models: "Gemini 2.5 Pro, Flash", connected: false },
-  { id: "openrouter", name: "OpenRouter", models: "Unified access to 200+ models", connected: false },
-  { id: "custom", name: "Custom Endpoint", models: "Bring your own OpenAI-compatible API", connected: false },
-];
-
-function AIProvidersSection() {
-  const [items, setItems] = useState(providers);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [keyDraft, setKeyDraft] = useState("");
-
-  const save = (id: string) => {
-    setItems(items.map((p) => p.id === id ? { ...p, connected: true } : p));
-    setEditing(null);
-    setKeyDraft("");
-    toast.success("API key saved");
+  const onAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { setAvatar(String(reader.result)); toast.success("Avatar updated"); };
+    reader.readAsDataURL(file);
   };
 
   return (
-    <div className="space-y-3">
-      <SectionHeader title="AI Providers" description="Bring your own keys. Arvo never trains on your data." />
-      {items.map((p) => (
-        <div key={p.id} className="rounded-xl border border-border bg-card p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-medium">{p.name}</p>
-                {p.connected && <Badge variant="secondary" className="text-[10px] gap-1"><Check className="h-2.5 w-2.5 text-success" /> Connected</Badge>}
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{p.models}</p>
-            </div>
-            <Button
-              variant={p.connected ? "outline" : "default"}
-              size="sm"
-              className="h-7 text-[11px] shrink-0"
-              onClick={() => setEditing(editing === p.id ? null : p.id)}
-            >
-              {p.connected ? "Manage" : "Add key"}
+    <div className="space-y-5">
+      <SectionHeader title="General" description="Your identity across Arvo." />
+      <div className="flex items-center gap-4 flex-wrap">
+        <Avatar className="h-16 w-16">
+          {avatar && <AvatarImage src={avatar} alt={name} />}
+          <AvatarFallback className="bg-primary/20 text-primary">{initials}</AvatarFallback>
+        </Avatar>
+        <div>
+          <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-border text-xs cursor-pointer hover:bg-accent transition-colors">
+            <input type="file" accept="image/*" className="hidden" onChange={onAvatar} />
+            Upload avatar
+          </label>
+          {avatar && (
+            <Button variant="ghost" size="sm" className="ml-2 h-8 text-xs text-muted-foreground" onClick={() => { setAvatar(null); toast("Avatar removed"); }}>
+              Remove
             </Button>
-          </div>
-          {editing === p.id && (
-            <div className="mt-3 pt-3 border-t border-border space-y-2">
-              <Label className="text-[11px]">{p.id === "custom" ? "Endpoint URL" : "API Key"}</Label>
-              <div className="flex gap-2">
-                <Input
-                  type={p.id === "custom" ? "url" : "password"}
-                  placeholder={p.id === "custom" ? "https://api.example.com/v1" : "sk-…"}
-                  value={keyDraft}
-                  onChange={(e) => setKeyDraft(e.target.value)}
-                  className="h-8 text-xs font-mono"
-                />
-                <Button size="sm" className="h-8 text-xs" disabled={!keyDraft} onClick={() => save(p.id)}>Save</Button>
-                {p.connected && (
-                  <Button size="sm" variant="ghost" className="h-8 text-xs text-destructive" onClick={() => { setItems(items.map((x) => x.id === p.id ? { ...x, connected: false } : x)); setEditing(null); toast("Disconnected"); }}>
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                )}
-              </div>
-              <p className="text-[10px] text-muted-foreground">Stored locally for this demo. In production, keys are encrypted at rest.</p>
-            </div>
           )}
+          <p className="text-[11px] text-muted-foreground mt-1.5">JPG, PNG or GIF. Max 2MB.</p>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Full name</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="h-9" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Timezone</Label>
+          <Select value={timezone} onValueChange={setTimezone}>
+            <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {["America/New_York","America/Los_Angeles","Europe/London","Europe/Berlin","Asia/Tokyo","Australia/Sydney"].map(tz => (
+                <SelectItem key={tz} value={tz}>{tz}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <Separator />
+      <div className="flex justify-end">
+        <Button size="sm" onClick={() => toast.success("Preferences saved")}>Save changes</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Appearance ---------------- */
+function AppearanceSection() {
+  const { theme, toggle } = useTheme();
+  const [mode, setMode] = usePersistedState<"dark" | "light" | "system">("arvo:settings:themeMode", "dark");
+  const [reduceMotion, setReduceMotion] = usePersistedState("arvo:settings:reduceMotion", false);
+  const [compact, setCompact] = usePersistedState("arvo:settings:compact", false);
+
+  const applyMode = (m: "dark" | "light" | "system") => {
+    setMode(m);
+    const target = m === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m;
+    if (target !== theme) toggle();
+    toast(`Theme: ${m}`);
+  };
+
+  const options: { id: "dark" | "light" | "system"; label: string; Icon: typeof Sun }[] = [
+    { id: "dark", label: "Dark", Icon: Moon },
+    { id: "light", label: "Light", Icon: Sun },
+    { id: "system", label: "System", Icon: Monitor },
+  ];
+
+  return (
+    <div className="space-y-1">
+      <SectionHeader title="Appearance" description="Customize how Arvo looks and feels." />
+      <div className="space-y-1.5 py-2.5 border-b border-border/60">
+        <p className="text-sm font-medium">Theme</p>
+        <p className="text-[11px] text-muted-foreground">Follow your OS, or pick a specific mode.</p>
+        <div className="grid grid-cols-3 gap-2 mt-2 max-w-md">
+          {options.map((o) => {
+            const sel = mode === o.id;
+            return (
+              <button key={o.id} onClick={() => applyMode(o.id)}
+                className={`flex flex-col items-center gap-1.5 rounded-lg border p-3 text-xs transition-colors ${sel ? "border-primary/60 bg-primary/5 text-foreground" : "border-border hover:bg-accent/50"}`}>
+                <o.Icon className="h-4 w-4" />
+                {o.label}
+                {sel && <Check className="h-3 w-3 text-primary" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <Row label="Reduce motion" description="Minimize animations across the app.">
+        <Switch checked={reduceMotion} onCheckedChange={setReduceMotion} />
+      </Row>
+      <Row label="Compact mode" description="Tighter spacing and smaller fonts.">
+        <Switch checked={compact} onCheckedChange={setCompact} />
+      </Row>
+    </div>
+  );
+}
+
+/* ---------------- AI ---------------- */
+function AISection() {
+  const [model, setModel] = usePersistedState("arvo:settings:defaultModel", "Claude Sonnet 4");
+  const [mode, setMode] = usePersistedState("arvo:settings:defaultMode", "build");
+  const [autoRoute, setAutoRoute] = usePersistedState("arvo:settings:autoRoute", true);
+  const [memory, setMemory] = usePersistedState("arvo:settings:memory", true);
+
+  return (
+    <div className="space-y-1">
+      <SectionHeader title="AI" description="Default agent behavior." />
+      <Row label="Default model" description="Used for new chats unless overridden.">
+        <Select value={model} onValueChange={setModel}>
+          <SelectTrigger className="h-8 w-52 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {["Claude Sonnet 4","GPT-4o","Gemini 1.5 Pro","Llama 3.1 405B"].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </Row>
+      <Row label="Default AI mode" description="Which mode new conversations open in.">
+        <Select value={mode} onValueChange={setMode}>
+          <SelectTrigger className="h-8 w-40 text-xs capitalize"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {["build","research","plan","design","debug","review","deploy","brainstorm"].map(m => (
+              <SelectItem key={m} value={m} className="capitalize">{m}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Row>
+      <Row label="Auto-route tasks" description="Let Arvo pick the best model per task.">
+        <Switch checked={autoRoute} onCheckedChange={setAutoRoute} />
+      </Row>
+      <Row label="Long-term memory" description="Remember decisions across sessions.">
+        <Switch checked={memory} onCheckedChange={setMemory} />
+      </Row>
+    </div>
+  );
+}
+
+/* ---------------- Builder ---------------- */
+function BuilderSection() {
+  const [autoSave, setAutoSave] = usePersistedState("arvo:settings:builder:autoSave", true);
+  const [concurrency, setConcurrency] = usePersistedState<number[]>("arvo:settings:builder:concurrency", [3]);
+  const [pauseOnError, setPauseOnError] = usePersistedState("arvo:settings:builder:pauseOnError", true);
+
+  return (
+    <div className="space-y-1">
+      <SectionHeader title="Builder" description="How agents work behind the scenes." />
+      <Row label="Auto-save artifacts" description="Persist every generation.">
+        <Switch checked={autoSave} onCheckedChange={setAutoSave} />
+      </Row>
+      <div className="py-3 border-b border-border/60">
+        <div className="flex items-center justify-between mb-2">
+          <div>
+            <p className="text-sm font-medium">Agent concurrency</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Max agents running in parallel.</p>
+          </div>
+          <span className="text-sm font-mono text-primary tabular-nums">{concurrency[0]}</span>
+        </div>
+        <Slider min={1} max={8} step={1} value={concurrency} onValueChange={setConcurrency} className="max-w-md" />
+      </div>
+      <Row label="Pause on error" description="Halt orchestration if an agent fails.">
+        <Switch checked={pauseOnError} onCheckedChange={setPauseOnError} />
+      </Row>
+    </div>
+  );
+}
+
+/* ---------------- Notifications ---------------- */
+function NotificationsSection() {
+  const defaults = { system: true, project: true, tasks: true, deploys: true, ai: true, digest: false };
+  const [prefs, setPrefs] = usePersistedState("arvo:settings:notifications", defaults);
+
+  const items: { key: keyof typeof defaults; label: string; desc: string }[] = [
+    { key: "system", label: "System updates", desc: "Product news and downtime alerts." },
+    { key: "project", label: "Project activity", desc: "Changes to your projects." },
+    { key: "tasks", label: "Task reminders", desc: "Due dates and overdue tasks." },
+    { key: "deploys", label: "Deployments", desc: "Build, preview, and production deploys." },
+    { key: "ai", label: "Agent completions", desc: "When an AI workflow finishes." },
+    { key: "digest", label: "Weekly digest", desc: "Summary every Monday morning." },
+  ];
+
+  return (
+    <div className="space-y-1">
+      <SectionHeader title="Notifications" description="Decide what interrupts your flow." />
+      {items.map(i => (
+        <Row key={i.key} label={i.label} description={i.desc}>
+          <Switch checked={prefs[i.key]} onCheckedChange={(v) => setPrefs({ ...prefs, [i.key]: v })} />
+        </Row>
       ))}
     </div>
   );
 }
 
-function APIKeysSection() {
-  const [visible, setVisible] = useState(false);
-  const key = "arvo_live_4f87••••••••••••••••••••4a7c";
+/* ---------------- Keyboard ---------------- */
+const SHORTCUTS: { keys: string; label: string }[] = [
+  { keys: "⌘K", label: "Open command palette" },
+  { keys: "⌘N", label: "New chat" },
+  { keys: "⌘⇧P", label: "New project" },
+  { keys: "G H", label: "Go to Home" },
+  { keys: "G W", label: "Go to Workspace" },
+  { keys: "G P", label: "Go to Projects" },
+  { keys: "G B", label: "Go to Builder" },
+  { keys: "⌘,", label: "Open Settings" },
+  { keys: "Esc", label: "Close dialogs" },
+];
+
+function KeyboardSection() {
+  const [enabled, setEnabled] = usePersistedState("arvo:settings:keyboard:enabled", true);
   return (
-    <div className="space-y-5">
-      <SectionHeader title="API Keys" description="Use these to authenticate with the Arvo API." />
-      <div className="rounded-xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Production</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Created Jun 12, 2026 · Last used 2h ago</p>
+    <div className="space-y-3">
+      <SectionHeader title="Keyboard" description="Move through Arvo without touching your mouse." />
+      <Row label="Enable shortcuts" description="Global keybindings across the app.">
+        <Switch checked={enabled} onCheckedChange={setEnabled} />
+      </Row>
+      <div className="rounded-xl border border-border bg-card divide-y divide-border">
+        {SHORTCUTS.map(s => (
+          <div key={s.keys} className="flex items-center justify-between px-4 py-2.5">
+            <span className="text-xs">{s.label}</span>
+            <kbd className="text-[10.5px] font-mono border border-border rounded px-2 py-0.5 bg-background">{s.keys}</kbd>
           </div>
-          <Badge variant="secondary" className="text-[10px]">Active</Badge>
-        </div>
-        <div className="mt-3 flex gap-2">
-          <Input readOnly value={visible ? "arvo_live_4f87a2d3a91b5c0f8e3b2a1d4a7c" : key} className="h-8 text-xs font-mono" />
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setVisible(!visible)}>
-            {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { navigator.clipboard.writeText(key); toast("Copied"); }}>
-            <Copy className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+        ))}
       </div>
-      <Button size="sm" onClick={() => toast.success("New key generated")}>Generate new key</Button>
     </div>
   );
 }
 
-function ConnectedAppsSection() {
-  const apps = [
-    { n: "GitHub", s: "Connected as alex-arvo", c: true },
-    { n: "Vercel", s: "Connected · 3 projects", c: true },
-    { n: "Linear", s: "Connected", c: true },
-    { n: "Slack", s: "Not connected", c: false },
-    { n: "Figma", s: "Not connected", c: false },
-    { n: "Notion", s: "Not connected", c: false },
+/* ---------------- Connections ---------------- */
+const CONN_DEFAULTS = { github: false, vercel: false, supabase: false, figma: false };
+
+function ConnectionsSection() {
+  const [conn, setConn] = usePersistedState("arvo:settings:connections", CONN_DEFAULTS);
+  const items: { key: keyof typeof CONN_DEFAULTS; name: string; desc: string }[] = [
+    { key: "github", name: "GitHub", desc: "Sync code and pull requests." },
+    { key: "vercel", name: "Vercel", desc: "One-click deploys." },
+    { key: "supabase", name: "Supabase", desc: "Managed Postgres and auth." },
+    { key: "figma", name: "Figma", desc: "Import designs into the Builder." },
   ];
+  const toggle = (k: keyof typeof CONN_DEFAULTS) => {
+    setConn({ ...conn, [k]: !conn[k] });
+    toast(conn[k] ? `Disconnected ${k}` : `Connected ${k}`);
+  };
   return (
     <div className="space-y-3">
-      <SectionHeader title="Connected Apps" description="Plug Arvo into the rest of your stack." />
+      <SectionHeader title="Connections" description="Wire Arvo into the rest of your stack." />
       <div className="space-y-2">
-        {apps.map((i) => (
-          <div key={i.n} className="flex items-center justify-between rounded-xl border border-border bg-card p-3">
+        {items.map(i => (
+          <div key={i.key} className="flex items-center justify-between rounded-xl border border-border bg-card p-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="h-8 w-8 shrink-0 rounded-md bg-muted grid place-items-center text-xs font-mono">{i.n[0]}</div>
+              <div className="h-8 w-8 shrink-0 rounded-md bg-muted grid place-items-center text-xs font-mono">{i.name[0]}</div>
               <div className="min-w-0">
-                <p className="text-sm font-medium">{i.n}</p>
-                <p className="text-[11px] text-muted-foreground truncate">{i.s}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-medium">{i.name}</p>
+                  {conn[i.key] && <Badge variant="secondary" className="text-[10px]"><Check className="h-2.5 w-2.5 mr-0.5 text-success" />Connected</Badge>}
+                </div>
+                <p className="text-[11px] text-muted-foreground truncate">{i.desc}</p>
               </div>
             </div>
-            <Button variant={i.c ? "outline" : "default"} size="sm" className="h-7 text-xs shrink-0" onClick={() => toast(i.c ? `Managing ${i.n}` : `Connecting ${i.n}…`)}>
-              {i.c ? "Manage" : "Connect"}
+            <Button variant={conn[i.key] ? "outline" : "default"} size="sm" className="h-7 text-xs shrink-0" onClick={() => toggle(i.key)}>
+              {conn[i.key] ? "Disconnect" : "Connect"}
             </Button>
           </div>
         ))}
@@ -289,48 +378,45 @@ function ConnectedAppsSection() {
   );
 }
 
-function SecuritySection() {
+/* ---------------- About ---------------- */
+function AboutSection() {
+  const [openChangelog, setOpenChangelog] = useState(false);
+  const [openLicenses, setOpenLicenses] = useState(false);
   return (
-    <div className="space-y-2">
-      <SectionHeader title="Security" description="Keep your account safe." />
-      <Row label="Two-factor authentication" description="Require a code from your authenticator app.">
-        <Switch />
-      </Row>
-      <Row label="Login alerts" description="Email me on new sign-ins.">
-        <Switch defaultChecked />
-      </Row>
-      <Row label="Session timeout" description="Sign out after inactivity.">
-        <Button variant="outline" size="sm" className="h-8 text-xs">30 min</Button>
-      </Row>
-      <Separator className="my-4" />
-      <div className="rounded-xl border border-border bg-card p-4">
-        <p className="text-sm font-medium">Active sessions</p>
-        <ul className="mt-3 space-y-2 text-[12px]">
-          <li className="flex justify-between"><span>MacBook Pro · Safari</span><span className="text-[10px] text-muted-foreground font-mono">Now · this device</span></li>
-          <li className="flex justify-between"><span>iPhone · iOS app</span><span className="text-[10px] text-muted-foreground font-mono">2h ago</span></li>
-        </ul>
-        <Button variant="outline" size="sm" className="mt-3 h-7 text-xs" onClick={() => toast("Signed out all other sessions")}>Sign out other sessions</Button>
-      </div>
-    </div>
-  );
-}
-
-function BillingSection() {
-  return (
-    <div className="space-y-5">
-      <SectionHeader title="Billing" description="Manage your plan and payment method." />
-      <div className="rounded-xl border border-border p-5 bg-gradient-to-br from-primary/10 to-card">
-        <div className="flex items-start justify-between gap-3">
+    <div className="space-y-3">
+      <SectionHeader title="About" description="Arvo — Personal AI Operating System." />
+      <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+        <div className="flex items-center justify-between">
           <div>
-            <Badge className="text-[10px]">Pro</Badge>
-            <h3 className="mt-2 text-lg font-semibold">$20<span className="text-sm text-muted-foreground">/month</span></h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Renews on July 16, 2026</p>
+            <p className="text-sm font-medium">Arvo</p>
+            <p className="text-[11px] text-muted-foreground">Version 1.0.0 · Build {new Date().getFullYear()}.07</p>
           </div>
-          <Button variant="outline" size="sm" className="h-8">Manage plan</Button>
+          <Badge variant="secondary" className="text-[10px]">Alpha</Badge>
         </div>
-      </div>
-      <div className="rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">
-        Invoices and payment history will appear here.
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setOpenChangelog(v => !v)}>
+            {openChangelog ? "Hide changelog" : "View changelog"}
+          </Button>
+          <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setOpenLicenses(v => !v)}>
+            {openLicenses ? "Hide licenses" : "View licenses"}
+          </Button>
+        </div>
+        {openChangelog && (
+          <div className="mt-2 rounded-md bg-muted/40 border border-border p-3 text-[11.5px] leading-relaxed">
+            <p className="font-medium">v1.0.0 — Alpha</p>
+            <ul className="mt-1 list-disc pl-4 text-muted-foreground space-y-0.5">
+              <li>Command Palette v2</li>
+              <li>Builder workspace</li>
+              <li>Right-click context menus</li>
+              <li>Full settings persistence</li>
+            </ul>
+          </div>
+        )}
+        {openLicenses && (
+          <div className="mt-2 rounded-md bg-muted/40 border border-border p-3 text-[11px] font-mono text-muted-foreground leading-relaxed">
+            React · TanStack Router · Tailwind · shadcn/ui · lucide · sonner · cmdk — MIT
+          </div>
+        )}
       </div>
     </div>
   );
