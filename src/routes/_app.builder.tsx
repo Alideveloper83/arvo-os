@@ -595,12 +595,23 @@ export function BuilderPage() {
               </div>
               <div className="divide-y divide-border max-h-80 overflow-y-auto">
                 {activityState.map((e, i) => (
-                  <div key={i} className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors">
-                    <span className="font-mono text-[10px] text-muted-foreground w-10">{e.time}</span>
-                    <div className={cn("h-1.5 w-1.5 rounded-full", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
-                    <Badge variant="outline" className="text-[10px] h-5 font-mono">{e.agent}</Badge>
-                    <p className="flex-1 text-xs truncate text-foreground/90">{e.text}</p>
-                  </div>
+                  <ContextMenu key={i}>
+                    <ContextMenuTrigger asChild>
+                      <div className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/20 transition-colors min-w-0">
+                        <span className="font-mono text-[10px] text-muted-foreground w-10 shrink-0">{e.time}</span>
+                        <div className={cn("h-1.5 w-1.5 rounded-full shrink-0", agentTone[e.tone].split(" ").find(c => c.startsWith("bg-")))} />
+                        <Badge variant="outline" className="text-[10px] h-5 font-mono shrink-0">{e.agent}</Badge>
+                        <p className="flex-1 text-xs truncate text-foreground/90">{e.text}</p>
+                      </div>
+                    </ContextMenuTrigger>
+                    <ContextMenuContent className="w-48">
+                      <ContextMenuItem onClick={() => toast(`Details for ${e.agent}`)}><Eye className="mr-2 h-3.5 w-3.5" /><span className="text-xs">View details</span></ContextMenuItem>
+                      <ContextMenuItem onClick={() => toast(`Opening artifact for ${e.agent}`)}><FileText className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open related artifact</span></ContextMenuItem>
+                      <ContextMenuItem onClick={() => { navigator.clipboard?.writeText(`${e.time} ${e.agent}: ${e.text}`); toast.success("Log copied"); }}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Copy log</span></ContextMenuItem>
+                      <ContextMenuSeparator />
+                      <ContextMenuItem onClick={() => toast.success(`Retrying ${e.agent}`)}><RefreshCw className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Retry task</span></ContextMenuItem>
+                    </ContextMenuContent>
+                  </ContextMenu>
                 ))}
               </div>
             </section>
