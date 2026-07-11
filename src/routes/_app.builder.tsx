@@ -23,7 +23,7 @@ import {
   ShieldCheck, Layers, GitBranch, Boxes, Wand2, ChevronRight, Copy, Eye,
   RefreshCw, MoreHorizontal, TerminalSquare, BookOpen, Bug, ServerCog,
   FlaskConical, Command, CornerDownLeft, Radio, Bot, Figma,
-  CircleDot, ClipboardList, Waves, X, Bookmark,
+  CircleDot, ClipboardList, Waves, X, Bookmark, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
