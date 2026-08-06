@@ -2,7 +2,7 @@ import { useNavigate, Link } from "@tanstack/react-router";
 import {
   MoreHorizontal, CheckCircle2, AlertTriangle, AlertCircle, Sparkles,
   FolderKanban, Edit3, Copy, Archive, Trash2, Pin, ArrowRight, Zap, Play,
-  Hammer, MessageSquare, Smile, PinOff,
+  Hammer, MessageSquare, Smile, PinOff, Clock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
