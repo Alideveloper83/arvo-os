@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Progress } from "@/components/ui/progress";
 import {
   initialProjects, initialActivity, initialCommandCenter, initialFocus,
   workspaceInsights, actionableStatus, greeting,
