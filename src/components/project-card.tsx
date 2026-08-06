@@ -281,17 +281,49 @@ export function ProjectSnapshotCard({ project: p }: { project: Project }) {
         </div>
 
         <div className="mt-1.5 flex items-center gap-2 border-t border-border/60 bg-muted/20 px-3.5 py-2 min-w-0">
-          <span className="text-[10px] text-muted-foreground font-mono truncate flex-1">{p.resumeAction}</span>
+          <span className="text-[10px] text-muted-foreground font-mono truncate min-w-0 flex-1">{p.resumeAction}</span>
+          {p.eta && p.eta !== "—" && (
+            <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/60 px-1.5 py-0.5 text-[9.5px] font-mono text-muted-foreground tabular-nums">
+              <Clock className="h-2.5 w-2.5" /> ETA {p.eta}
+            </span>
+          )}
           <Button
             size="sm"
             variant="ghost"
-            className="ml-auto h-6 gap-1 px-2 text-[10.5px] text-primary hover:text-primary hover:bg-primary/10 shrink-0"
+            className="h-6 gap-1 px-2 text-[10.5px] text-primary hover:text-primary hover:bg-primary/10 shrink-0"
             onClick={(e) => { e.stopPropagation(); actions.onOpen(); }}
           >
             <Play className="h-2.5 w-2.5 fill-current" /> Resume
           </Button>
         </div>
       </div>
+    </ProjectContextMenu>
+  );
+}
+
+/** Compact card used in the horizontally scrolling "Recently opened" rail. */
+export function ProjectMiniCard({ project: p }: { project: Project }) {
+  const h = healthMap[p.health];
+  const actions = useProjectActions(p);
+
+  return (
+    <ProjectContextMenu actions={actions} pinned={!!p.pinned}>
+      <button
+        onClick={actions.onOpen}
+        className="group w-[210px] shrink-0 snap-start rounded-lg border border-border bg-card p-3 text-left transition-all hover:border-primary/50 hover:shadow-elevated hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-border/60 bg-muted/40 text-[13px] leading-none">{p.icon}</span>
+          <span className="truncate text-[12.5px] font-medium flex-1 min-w-0">{p.name}</span>
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${h.dot}`} />
+        </div>
+        <p className="mt-2 truncate text-[10.5px] text-muted-foreground">{p.currentTask}</p>
+        <Progress value={p.progress} className="mt-2 h-1 transition-all duration-500" />
+        <div className="mt-1.5 flex items-center justify-between text-[9.5px] font-mono text-muted-foreground tabular-nums">
+          <span>{p.progress}%</span>
+          <span className="truncate">Opened {p.lastOpened}</span>
+        </div>
+      </button>
     </ProjectContextMenu>
   );
 }
