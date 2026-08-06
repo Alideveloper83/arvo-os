@@ -23,6 +23,7 @@ export type Project = {
   stage: ProjectStage;
   currentTask: string;
   resumeAction: string;
+  eta?: string;
 };
 
 export type ConvBucket = "today" | "yesterday" | "week" | "older";
@@ -98,10 +99,10 @@ export type TaskItem = {
 };
 
 export const initialProjects: Project[] = [
-  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastOpened: "2h ago", lastAiActivity: "PRD waiting review", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true, velocity: 8, category: "Product", stage: "Building", currentTask: "Builder Workspace scaffolding", resumeAction: "Review generated UI" },
-  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastOpened: "Yesterday", lastAiActivity: "Authentication completed", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true, velocity: 5, category: "Product", stage: "Building", currentTask: "Wire Plaid sandbox", resumeAction: "Continue Dashboard" },
-  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastOpened: "3d ago", lastAiActivity: "Research completed", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚", velocity: 3, category: "Product", stage: "Reviewing", currentTask: "Final launch polish", resumeAction: "Deploy Project" },
-  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastOpened: "1w ago", lastAiActivity: "Paused — awaiting spec", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true, velocity: 0, category: "Product", stage: "Paused", currentTask: "Awaiting spec", resumeAction: "Resume project" },
+  { id: "p1", name: "Arvo Platform", description: "Core OS — agents, workspace, builder", progress: 68, status: "active", health: "attention", updatedAt: "2h ago", lastOpened: "2h ago", lastAiActivity: "PRD waiting review", aiActive: true, tasks: { total: 24, done: 17 }, icon: "🧠", pinned: true, velocity: 8, category: "Product", stage: "Building", currentTask: "Builder Workspace scaffolding", resumeAction: "Review generated UI", eta: "2h 14m" },
+  { id: "p2", name: "Student Budget Tracker", description: "Personal finance app for students", progress: 42, status: "active", health: "healthy", updatedAt: "Yesterday", lastOpened: "Yesterday", lastAiActivity: "Authentication completed", aiActive: false, tasks: { total: 18, done: 8 }, icon: "💸", pinned: true, velocity: 5, category: "Product", stage: "Building", currentTask: "Wire Plaid sandbox", resumeAction: "Continue Dashboard", eta: "6h 40m" },
+  { id: "p3", name: "ExamReady", description: "AI exam prep platform", progress: 88, status: "planning", health: "healthy", updatedAt: "3d ago", lastOpened: "3d ago", lastAiActivity: "Research completed", aiActive: false, tasks: { total: 12, done: 11 }, icon: "📚", velocity: 3, category: "Product", stage: "Reviewing", currentTask: "Final launch polish", resumeAction: "Deploy Project", eta: "45m" },
+  { id: "p4", name: "GradeMate", description: "Grading assistant for teachers", progress: 24, status: "paused", health: "risk", updatedAt: "1w ago", lastOpened: "1w ago", lastAiActivity: "Paused — awaiting spec", aiActive: false, tasks: { total: 16, done: 3 }, icon: "✏️", archived: true, velocity: 0, category: "Product", stage: "Paused", currentTask: "Awaiting spec", resumeAction: "Resume project", eta: "—" },
 ];
 
 export const initialTasks: TaskItem[] = [
@@ -150,15 +151,16 @@ export type CommandCenterItem = {
   detail: string;
   time: string;
   kind: "ai" | "deploy" | "doc" | "research" | "review";
+  agent: string;
   suggested?: { label: string; path?: string };
 };
 
 export const initialCommandCenter: CommandCenterItem[] = [
-  { id: "cc1", title: "Builder Agent completed Authentication", detail: "OAuth + magic link wired · Student Budget Tracker", time: "12m", kind: "ai", suggested: { label: "Continue Dashboard", path: "/workspace" } },
-  { id: "cc2", title: "Research Agent found 4 competitors", detail: "Notion AI, Raycast AI, Cursor, Linear", time: "1h", kind: "research", suggested: { label: "Review findings", path: "/workspace" } },
-  { id: "cc3", title: "Deployment succeeded", detail: "arvo-landing → production · 2m ago", time: "2m", kind: "deploy", suggested: { label: "Open production", path: "/projects" } },
-  { id: "cc4", title: "PRD ready for review", detail: "Student Budget Tracker — PRD v0.1 drafted", time: "3h", kind: "review", suggested: { label: "Review PRD", path: "/workspace" } },
-  { id: "cc5", title: "Documentation generated", detail: "arvo-core API reference · 42 endpoints", time: "5h", kind: "doc", suggested: { label: "Open docs", path: "/projects" } },
+  { id: "cc1", agent: "Frontend Agent", title: "Builder Agent completed Authentication", detail: "OAuth + magic link wired · Student Budget Tracker", time: "12m", kind: "ai", suggested: { label: "Continue Dashboard", path: "/workspace" } },
+  { id: "cc2", agent: "Research Agent", title: "Research Agent found 4 competitors", detail: "Notion AI, Raycast AI, Cursor, Linear", time: "1h", kind: "research", suggested: { label: "Review findings", path: "/workspace" } },
+  { id: "cc3", agent: "DevOps Agent", title: "Deployment succeeded", detail: "arvo-landing → production · 2m ago", time: "2m", kind: "deploy", suggested: { label: "Open production", path: "/projects" } },
+  { id: "cc4", agent: "PM Agent", title: "PRD ready for review", detail: "Student Budget Tracker — PRD v0.1 drafted", time: "3h", kind: "review", suggested: { label: "Review PRD", path: "/workspace" } },
+  { id: "cc5", agent: "Backend Agent", title: "Documentation generated", detail: "arvo-core API reference · 42 endpoints", time: "5h", kind: "doc", suggested: { label: "Open docs", path: "/projects" } },
 ];
 
 export const initialActivity: ActivityItem[] = [
