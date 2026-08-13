@@ -34,3 +34,31 @@ export type Conversation = {
 
 export type MemoryItem = { id: string; label: string; value: string };
 export type Skill = { id: string; name: string; description: string; enabled: boolean };
+
+export type AiMode =
+  | "build" | "research" | "plan" | "design" | "debug" | "review" | "deploy" | "brainstorm";
+
+export type AiModeConfig = {
+  id: AiMode;
+  label: string;
+  hint: string;
+  icon: import("lucide-react").LucideIcon;
+  tone: string;
+  placeholder: string;
+};
+
+export type AgentStatus = "working" | "thinking" | "queued" | "idle" | "done";
+export type Agent = { id: string; name: string; role: string; status: AgentStatus; task?: string };
+
+export type TimelineBucket = "today" | "yesterday" | "earlier";
+export type TimelineEvent = {
+  time: string;
+  agent: string;
+  action: string;
+  status: "done" | "working" | "queued";
+  bucket: TimelineBucket;
+};
+
+export type ResourceItem = { name: string; type: string; icon: import("lucide-react").LucideIcon };
+export type HealthMetric = { label: string; value: number; tone: "primary" | "success" };
+export type SlashCommand = { cmd: string; label: string };
