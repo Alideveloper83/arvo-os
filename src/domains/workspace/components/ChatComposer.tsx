@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Send, Paperclip, Mic, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
