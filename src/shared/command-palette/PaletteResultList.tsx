@@ -17,7 +17,7 @@ function EmptyState({ q }: { q: string }) {
 export function PaletteResultList({
   listRef, grouped, flat, highlight, q, setHighlight, run,
 }: {
-  listRef: React.RefObject<HTMLDivElement>;
+  listRef: React.RefObject<HTMLDivElement | null>;
   grouped: { section: string; items: PaletteItem[] }[];
   flat: PaletteItem[];
   highlight: number;
