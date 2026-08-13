@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AuthShell } from "@/components/auth-shell";
-import { sleep } from "@/lib/mock-auth";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { AuthShell } from "@/shared/components/auth-shell";
+import { sleep } from "@/infrastructure/auth";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 
 export const Route = createFileRoute("/forgot-password")({

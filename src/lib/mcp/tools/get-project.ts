@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { initialProjects } from "@/lib/mock-data";
+import { initialProjects } from "@/domains/projects";
 
 export default defineTool({
   name: "get_project",

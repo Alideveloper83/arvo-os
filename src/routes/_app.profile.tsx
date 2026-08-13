@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { PageHeader } from "@/components/app-shell";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { auth } from "@/lib/mock-auth";
+import { PageHeader } from "@/shared/components/page-header";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { auth } from "@/infrastructure/auth";
 import { toast } from "sonner";
 import { LogOut, Settings as SettingsIcon, Sparkles, FolderKanban, Hammer, MessageSquare, Camera } from "lucide-react";
-import { initialProjects } from "@/lib/mock-data";
-import { usePersistedState } from "@/hooks/use-persisted-state";
+import { initialProjects } from "@/domains/projects";
+import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 
 export const Route = createFileRoute("/_app/profile")({
   head: () => ({ meta: [{ title: "Profile — Arvo" }] }),

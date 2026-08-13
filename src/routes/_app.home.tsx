@@ -6,17 +6,15 @@ import {
   Paperclip, AtSign, Command, ChevronRight, Zap, Rocket, BookOpen, PenLine,
   Target, History, Check, Upload, X, CircleDot,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  initialProjects, initialActivity, initialCommandCenter, initialFocus,
-  workspaceInsights, actionableStatus, greeting,
-  type CommandCenterItem, type ActivityBucket, type ActivityItem,
-} from "@/lib/mock-data";
+import { Button } from "@/shared/ui/button";
+import { Textarea } from "@/shared/ui/textarea";
+import { initialProjects } from "@/domains/projects";
+import { initialActivity, initialCommandCenter, initialFocus, workspaceInsights, actionableStatus, greeting, type CommandCenterItem, type ActivityBucket, type ActivityItem } from "@/domains/home";
 import { toast } from "sonner";
-import { auth } from "@/lib/mock-auth";
-import { ProjectSnapshotCard, ProjectMiniCard } from "@/components/project-card";
-import { usePersistedState } from "@/hooks/use-persisted-state";
+import { auth } from "@/infrastructure/auth";
+import { ProjectSnapshotCard } from "@/domains/projects/components/ProjectSnapshotCard";
+import { ProjectMiniCard } from "@/domains/projects/components/ProjectMiniCard";
+import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 
 export const Route = createFileRoute("/_app/home")({
   head: () => ({

@@ -1,24 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/shared/components/page-header";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Switch } from "@/shared/ui/switch";
+import { Separator } from "@/shared/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
+import { Badge } from "@/shared/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { useTheme } from "@/components/theme-provider";
+} from "@/shared/ui/select";
+import { Slider } from "@/shared/ui/slider";
+import { useTheme } from "@/shared/components/theme-provider";
 import {
   User, Bell, Palette, KeyRound, Plug, Cpu, Info, Wrench, Sun, Moon, Monitor, Check,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { usePersistedState } from "@/hooks/use-persisted-state";
-import { auth } from "@/lib/mock-auth";
+import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { auth } from "@/infrastructure/auth";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({ meta: [{ title: "Settings — Arvo" }] }),

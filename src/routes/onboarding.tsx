@@ -1,13 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { XosLogo } from "@/components/xos-logo";
-import { auth, onboarding as onb, defaultOnboarding, sleep } from "@/lib/mock-auth";
-import type { OnboardingState } from "@/lib/mock-auth";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { XosLogo } from "@/shared/components/xos-logo";
+import { auth, onboarding as onb, defaultOnboarding, sleep } from "@/infrastructure/auth";
+import type { OnboardingState } from "@/infrastructure/auth";
 import { toast } from "sonner";
 import {
   ArrowLeft, ArrowRight, Check, Loader2, Sparkles,
