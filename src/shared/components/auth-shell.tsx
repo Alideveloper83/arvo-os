@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { XosLogo } from "@/components/xos-logo";
+import { XosLogo } from "@/shared/components/xos-logo";
 import type { ReactNode } from "react";
 
 export function AuthShell({
