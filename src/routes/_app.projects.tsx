@@ -18,7 +18,8 @@ import { Slider } from "@/shared/ui/slider";
 import { initialProjects, type Project } from "@/domains/projects";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ProjectCard, ProjectRow } from "@/components/project-card";
+import { ProjectCard } from "@/domains/projects/components/ProjectCard";
+import { ProjectRow } from "@/domains/projects/components/ProjectRow";
 
 export const Route = createFileRoute("/_app/projects")({
   head: () => ({ meta: [{ title: "Projects — Arvo" }] }),

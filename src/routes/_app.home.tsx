@@ -12,7 +12,8 @@ import { initialProjects } from "@/domains/projects";
 import { initialActivity, initialCommandCenter, initialFocus, workspaceInsights, actionableStatus, greeting, type CommandCenterItem, type ActivityBucket, type ActivityItem } from "@/domains/home";
 import { toast } from "sonner";
 import { auth } from "@/infrastructure/auth";
-import { ProjectSnapshotCard, ProjectMiniCard } from "@/components/project-card";
+import { ProjectSnapshotCard } from "@/domains/projects/components/ProjectSnapshotCard";
+import { ProjectMiniCard } from "@/domains/projects/components/ProjectMiniCard";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 
 export const Route = createFileRoute("/_app/home")({
