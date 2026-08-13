@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import confetti from "canvas-confetti";
-import { Button } from "@/components/ui/button";
-import { XosLogo } from "@/components/xos-logo";
+import { Button } from "@/shared/ui/button";
+import { XosLogo } from "@/shared/components/xos-logo";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/complete")({

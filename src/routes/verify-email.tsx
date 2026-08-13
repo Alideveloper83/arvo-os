@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { AuthShell } from "@/components/auth-shell";
-import { auth, sleep } from "@/lib/mock-auth";
+import { Button } from "@/shared/ui/button";
+import { AuthShell } from "@/shared/components/auth-shell";
+import { auth, sleep } from "@/infrastructure/auth";
 import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, Loader2, Mail, RefreshCw } from "lucide-react";
 

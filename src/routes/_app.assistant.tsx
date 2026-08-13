@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PageHeader } from "@/shared/components/page-header";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Bot, Sparkles, Paperclip, Send, Plus, MessageSquare, Zap, Code, Search, FileText } from "lucide-react";
 
 export const Route = createFileRoute("/_app/assistant")({

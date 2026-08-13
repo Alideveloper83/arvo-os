@@ -5,13 +5,14 @@ import {
   CheckSquare, GitBranch, Activity, Hammer, MessageSquare,
   Plus, Clock,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { initialProjects, initialActivity, initialTasks, type ProjectHealth } from "@/lib/mock-data";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Progress } from "@/shared/ui/progress";
+import { Input } from "@/shared/ui/input";
+import { Switch } from "@/shared/ui/switch";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
+import { initialProjects, initialTasks, type ProjectHealth } from "@/domains/projects";
+import { initialActivity } from "@/domains/home";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/projects/$id")({

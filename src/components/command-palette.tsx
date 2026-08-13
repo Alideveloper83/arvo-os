@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Dialog, DialogContent } from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Plus, Upload, FileSignature,
   Search, Sparkles, Bell, LogOut, Sun, Moon, Clock, FileText, FolderPlus, Hammer, Rocket,
   ArrowUpRight, CornerDownLeft, ArrowUp, ArrowDown, Command as CmdIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { initialProjects, initialConversations } from "@/lib/mock-data";
-import { auth } from "@/lib/mock-auth";
-import { useTheme } from "@/components/theme-provider";
-import { cn } from "@/lib/utils";
+import { initialProjects } from "@/domains/projects";
+import { initialConversations } from "@/domains/workspace";
+import { auth } from "@/infrastructure/auth";
+import { useTheme } from "@/shared/components/theme-provider";
+import { cn } from "@/shared/utils/cn";
 
 const RECENT_KEY = "arvo:cmd-recents";
 const HISTORY_KEY = "arvo:cmd-history";

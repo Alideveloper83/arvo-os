@@ -4,17 +4,17 @@ import {
   FolderKanban, Edit3, Copy, Archive, Trash2, Pin, ArrowRight, Zap, Play,
   Hammer, MessageSquare, Smile, PinOff, Clock,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Progress } from "@/shared/ui/progress";
+import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/shared/ui/dropdown-menu";
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+} from "@/shared/ui/context-menu";
 import { toast } from "sonner";
-import type { Project, ProjectHealth } from "@/lib/mock-data";
+import type { Project, ProjectHealth } from "@/domains/projects";
 
 const healthMap: Record<ProjectHealth, { label: string; color: string; bg: string; dot: string; Icon: typeof CheckCircle2 }> = {
   healthy:   { label: "Healthy",   color: "text-success",     bg: "bg-success/10",     dot: "bg-success",     Icon: CheckCircle2 },

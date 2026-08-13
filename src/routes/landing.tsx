@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { XosLogo } from "@/components/xos-logo";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { XosLogo } from "@/shared/components/xos-logo";
 import {
   ArrowRight, Sparkles, Brain, Workflow, ShieldCheck, Zap, Github,
   LayoutDashboard, FolderKanban, BookOpen, Bot, CheckSquare, Command,

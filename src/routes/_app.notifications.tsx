@@ -1,14 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { PageHeader } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PageHeader } from "@/shared/components/page-header";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
+import { ScrollArea } from "@/shared/ui/scroll-area";
+import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Bell, Search, CheckCheck, Trash2, AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import { initialNotifications, type Notification, type NotificationSeverity } from "@/lib/mock-data";
-import { usePersistedState } from "@/hooks/use-persisted-state";
+import { initialNotifications, type Notification, type NotificationSeverity } from "@/domains/notifications";
+import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/notifications")({

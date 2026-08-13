@@ -6,8 +6,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/shared/components/theme-provider";
+import { Toaster } from "@/shared/ui/sonner";
 
 function NotFoundComponent() {
   return (

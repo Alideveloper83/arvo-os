@@ -11,32 +11,34 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
   SidebarHeader, SidebarFooter, useSidebar,
-} from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { XosLogo } from "@/components/xos-logo";
-import { useTheme } from "@/components/theme-provider";
+} from "@/shared/ui/sidebar";
+import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
+import { XosLogo } from "@/shared/components/xos-logo";
+import { useTheme } from "@/shared/components/theme-provider";
 import { CommandPalette } from "@/components/command-palette";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+} from "@/shared/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import {
   Popover, PopoverContent, PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/shared/ui/popover";
 import {
   Collapsible, CollapsibleContent, CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@/shared/ui/collapsible";
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import { initialNotifications, initialProjects, initialConversations, type NotificationSeverity } from "@/lib/mock-data";
+} from "@/shared/ui/context-menu";
+import { initialNotifications, type NotificationSeverity } from "@/domains/notifications";
+import { initialProjects } from "@/domains/projects";
+import { initialConversations } from "@/domains/workspace";
 import { toast } from "sonner";
-import { auth } from "@/lib/mock-auth";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { auth } from "@/infrastructure/auth";
+import { ScrollArea } from "@/shared/ui/scroll-area";
 
 const nav = [
   { title: "Home", url: "/home" as const, icon: Home, disabled: false, badge: null as string | null },
@@ -583,16 +585,3 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({
-  title, description, actions,
-}: { title: string; description?: string; actions?: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-b border-border px-6 py-5 sm:flex sm:flex-wrap sm:justify-between">
-      <div className="min-w-0">
-        <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
-    </div>
-  );
-}

@@ -1,21 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import {
   Plus, Search, FolderPlus, FolderKanban, Activity, Clock, Pause, CheckCircle2,
   LayoutGrid, Rows3, Sparkles,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { Input } from "@/shared/ui/input";
+import { Textarea } from "@/shared/ui/textarea";
+import { Label } from "@/shared/ui/label";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Slider } from "@/components/ui/slider";
-import { initialProjects, type Project } from "@/lib/mock-data";
+} from "@/shared/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
+import { Slider } from "@/shared/ui/slider";
+import { initialProjects, type Project } from "@/domains/projects";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ProjectCard, ProjectRow } from "@/components/project-card";

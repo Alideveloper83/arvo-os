@@ -10,25 +10,22 @@ import {
   ClipboardList, Eye, ArrowUpRight, Activity as ActivityIcon, HeartPulse, CheckCircle2,
   Image as ImageIcon, ScrollText, Braces, Server,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Progress } from "@/components/ui/progress";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Textarea } from "@/shared/ui/textarea";
+import { ScrollArea } from "@/shared/ui/scroll-area";
+import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { Progress } from "@/shared/ui/progress";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+} from "@/shared/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+} from "@/shared/ui/context-menu";
 import { toast } from "sonner";
-import {
-  initialConversations, mockAIReply,
-  type Conversation, type Message, type Artifact, type ConvBucket,
-} from "@/lib/mock-data";
+import { initialConversations, mockAIReply, type Conversation, type Message, type Artifact, type ConvBucket } from "@/domains/workspace";
 
 export const Route = createFileRoute("/_app/workspace")({
   head: () => ({ meta: [{ title: "Workspace — Arvo" }] }),
