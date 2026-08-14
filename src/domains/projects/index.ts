@@ -1,2 +1,11 @@
 export * from "./types/project.types";
 export * from "./data/projects.mock";
+export { useProjectsState } from "./hooks/useProjectsState";
+export { useProjectActions } from "./hooks/useProjectActions";
+export { healthMap } from "./components/ProjectBadges";
+export { ProjectsScreen } from "./components/ProjectsScreen";
+export { ProjectDetailScreen } from "./components/ProjectDetailScreen";
+export { ProjectCard } from "./components/ProjectCard";
+export { ProjectRow } from "./components/ProjectRow";
+export { ProjectMiniCard } from "./components/ProjectMiniCard";
+export { ProjectSnapshotCard } from "./components/ProjectSnapshotCard";
