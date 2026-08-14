@@ -1,3 +1,13 @@
 export * from "./types/home.types";
 export * from "./data/home.mock";
+export * from "./data/home.ui";
 export { greeting } from "./utils/home.utils";
+export { useHomeState } from "./hooks/useHomeState";
+export { HomeScreen } from "./components/HomeScreen";
+export { HomeHeader } from "./components/HomeHeader";
+export { HomeComposer } from "./components/HomeComposer";
+export { ContinueWorking } from "./components/ContinueWorking";
+export { TodaysFocus } from "./components/TodaysFocus";
+export { RecentlyOpened } from "./components/RecentlyOpened";
+export { AgentActivity } from "./components/AgentActivity";
+export { HomeTimeline } from "./components/HomeTimeline";
