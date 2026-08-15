@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { stages, activity, tools, initialRecos, health } from "../data/builder.mock";
 import { agents } from "../data/agents.mock";
-import type { StageId } from "../types/builder.types";
+import type { StageId, ToolItem } from "../types/builder.types";
 import type { AgentStatus } from "../types/agent.types";
 import type { ArtifactPreview } from "../types/artifact.types";
 import { computeOverallHealth, computeOverallProgress } from "../utils/builder.utils";
