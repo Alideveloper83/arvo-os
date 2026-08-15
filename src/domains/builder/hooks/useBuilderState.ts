@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { stages, activity, tools, initialRecos, health } from "../data/builder.mock";
 import { agents } from "../data/agents.mock";
-import type { StageId } from "../types/builder.types";
+import type { StageId, ToolItem } from "../types/builder.types";
 import type { AgentStatus } from "../types/agent.types";
 import type { ArtifactPreview } from "../types/artifact.types";
 import { computeOverallHealth, computeOverallProgress } from "../utils/builder.utils";
@@ -18,7 +18,18 @@ export function useBuilderState() {
   const [stagesState, setStagesState] = useState(stages);
   const [agentsState, setAgentsState] = useState(agents);
   const [activityState, setActivityState] = useState(activity);
-  const [toolsState, setToolsState] = usePersistedState("arvo:builder:tools", tools);
+  // Icons are React components and cannot be serialized to localStorage — persist
+  // only the plain fields and re-attach icons from the static tool catalog.
+  const [persistedTools, setPersistedTools] = usePersistedState(
+    "arvo:builder:tools:v2",
+    tools.map(({ name, status, meta }) => ({ name, status, meta })),
+  );
+  const toolsState: ToolItem[] = persistedTools.map((t) => ({
+    ...t,
+    icon: tools.find((x) => x.name === t.name)?.icon ?? tools[0].icon,
+  }));
+  const setToolsState = (next: ToolItem[]) =>
+    setPersistedTools(next.map(({ name, status, meta }) => ({ name, status, meta })));
   const [recos, setRecos] = useState(initialRecos);
   const [savedRecos, setSavedRecos] = useState<typeof initialRecos>([]);
 
