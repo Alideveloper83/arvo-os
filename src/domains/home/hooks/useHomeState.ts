@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { auth } from "@/infrastructure/auth";
-import { initialProjects } from "@/domains/projects";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { useProjectSummaries } from "@/app/read-models/projects.read-model";
 import { initialActivity, initialFocus, workspaceInsights } from "../data/home.mock";
 import { bucketLabels } from "../data/home.ui";
 import type { ActivityBucket } from "../types/home.types";
@@ -43,13 +43,7 @@ export function useHomeState() {
     el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
   }, [prompt]);
 
-  const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
-  const recent = initialProjects.filter((p) => !p.archived);
-  const continueWorking = (pinned.length ? pinned : recent).slice(0, 4);
-  const recentlyOpened = useMemo(
-    () => [...recent].sort((a, b) => (a.lastOpened > b.lastOpened ? 1 : -1)).slice(0, 8),
-    [recent],
-  );
+  const { continueWorking, recentlyOpened } = useProjectSummaries();
 
   const insight = workspaceInsights[insightIdx];
   const focusCompleted = initialFocus.filter((f) => focusDone.includes(f.id)).length;
