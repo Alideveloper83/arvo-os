@@ -9,3 +9,4 @@ export { ProjectCard } from "./components/ProjectCard";
 export { ProjectRow } from "./components/ProjectRow";
 export { ProjectMiniCard } from "./components/ProjectMiniCard";
 export { ProjectSnapshotCard } from "./components/ProjectSnapshotCard";
+export { ProjectNavGroups } from "./components/ProjectNavGroups";
