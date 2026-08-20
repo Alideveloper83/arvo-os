@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readJSON, writeJSON } from "@/infrastructure/persistence";
 
 /**
  * localStorage-backed React state. Reads once on client mount (SSR-safe).
@@ -9,16 +10,14 @@ export function usePersistedState<T>(key: string, initial: T): [T, (v: T | ((pre
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw != null) setValue(JSON.parse(raw) as T);
-    } catch {}
+    setValue(readJSON<T>(key, initial));
     setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   useEffect(() => {
     if (!hydrated) return;
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    writeJSON(key, value);
   }, [key, value, hydrated]);
 
   return [value, setValue];
