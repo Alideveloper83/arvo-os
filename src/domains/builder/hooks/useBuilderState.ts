@@ -6,13 +6,21 @@ import type { StageId, ToolItem } from "../types/builder.types";
 import type { AgentStatus } from "../types/agent.types";
 import type { ArtifactPreview } from "../types/artifact.types";
 import { computeOverallHealth, computeOverallProgress } from "../utils/builder.utils";
+import { DEFAULT_BUILD_ID, buildStorageKey } from "../data/build-context";
 import { useAgentSimulation } from "./useAgentSimulation";
 
-/** Central state for the Builder screen. Mirrors the original monolithic component's state. */
-export function useBuilderState() {
+/**
+ * The single authoritative Builder state. Every Builder component reads and
+ * writes through this hook (or `useBuilderActions`, which wraps it) — there is
+ * deliberately no second Builder store.
+ *
+ * `buildId` scopes persisted state so each build keeps its own pause/tool
+ * settings; the in-memory pipeline/agent data is still the shared mock dataset.
+ */
+export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   const [active, setActive] = useState<StageId>("design");
   const [selectedModel, setSelectedModel] = useState("Auto");
-  const [paused, setPaused] = usePersistedState("arvo:builder:paused", false);
+  const [paused, setPaused] = usePersistedState(buildStorageKey(buildId, "paused"), false);
   const [prompt, setPrompt] = useState("");
 
   const [stagesState, setStagesState] = useState(stages);
@@ -21,7 +29,7 @@ export function useBuilderState() {
   // Icons are React components and cannot be serialized to localStorage — persist
   // only the plain fields and re-attach icons from the static tool catalog.
   const [persistedTools, setPersistedTools] = usePersistedState(
-    "arvo:builder:tools:v2",
+    buildStorageKey(buildId, "tools:v2"),
     tools.map(({ name, status, meta }) => ({ name, status, meta })),
   );
   const toolsState: ToolItem[] = persistedTools.map((t) => ({
@@ -65,6 +73,7 @@ export function useBuilderState() {
   }, [active, stagesState]);
 
   return {
+    buildId,
     active, setActive,
     selectedModel, setSelectedModel,
     paused, setPaused,

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { auth } from "@/infrastructure/auth";
-import { initialProjects } from "@/domains/projects";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { useProjectSummaries } from "@/app/read-models/projects.read-model";
 import { initialActivity, initialFocus, workspaceInsights } from "../data/home.mock";
 import { bucketLabels } from "../data/home.ui";
 import type { ActivityBucket } from "../types/home.types";
@@ -26,7 +26,13 @@ export function useHomeState() {
 
   // Client-only date string (avoids SSR/client locale hydration mismatch)
   useEffect(() => {
-    setToday(new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
+    setToday(
+      new Date().toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+    );
   }, []);
 
   // Rotate greeting insight
@@ -43,13 +49,7 @@ export function useHomeState() {
     el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
   }, [prompt]);
 
-  const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
-  const recent = initialProjects.filter((p) => !p.archived);
-  const continueWorking = (pinned.length ? pinned : recent).slice(0, 4);
-  const recentlyOpened = useMemo(
-    () => [...recent].sort((a, b) => (a.lastOpened > b.lastOpened ? 1 : -1)).slice(0, 8),
-    [recent],
-  );
+  const { continueWorking, recentlyOpened } = useProjectSummaries();
 
   const insight = workspaceInsights[insightIdx];
   const focusCompleted = initialFocus.filter((f) => focusDone.includes(f.id)).length;
@@ -62,7 +62,10 @@ export function useHomeState() {
 
   const refresh = () => {
     setRefreshing(true);
-    setTimeout(() => { setRefreshing(false); toast("Activity refreshed"); }, 500);
+    setTimeout(() => {
+      setRefreshing(false);
+      toast("Activity refreshed");
+    }, 500);
   };
 
   const applyQuickAction = (p: string) => {
@@ -98,16 +101,38 @@ export function useHomeState() {
   const timelineBuckets = useMemo(() => {
     const order: ActivityBucket[] = ["today", "yesterday", "week", "older"];
     return order
-      .map((b) => ({ key: b, label: bucketLabels[b], items: initialActivity.filter((a) => (a.bucket ?? "today") === b) }))
+      .map((b) => ({
+        key: b,
+        label: bucketLabels[b],
+        items: initialActivity.filter((a) => (a.bucket ?? "today") === b),
+      }))
       .filter((g) => g.items.length > 0);
   }, []);
 
   return {
-    name, today, insight, prompt, setPrompt, files, removeFile, dragging, setDragging,
-    onDrop, submit, applyQuickAction, refresh, refreshing, taRef,
-    continueWorking, recentlyOpened,
-    focusDone, focusCompleted, toggleFocus,
-    reviewed, toggleReviewed,
-    timelineBuckets, navigate,
+    name,
+    today,
+    insight,
+    prompt,
+    setPrompt,
+    files,
+    removeFile,
+    dragging,
+    setDragging,
+    onDrop,
+    submit,
+    applyQuickAction,
+    refresh,
+    refreshing,
+    taRef,
+    continueWorking,
+    recentlyOpened,
+    focusDone,
+    focusCompleted,
+    toggleFocus,
+    reviewed,
+    toggleReviewed,
+    timelineBuckets,
+    navigate,
   };
 }

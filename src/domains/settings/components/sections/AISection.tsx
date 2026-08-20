@@ -1,0 +1,42 @@
+import { Switch } from "@/shared/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { SectionHeader } from "../SectionHeader";
+import { Row } from "../Row";
+
+export function AISection() {
+  const [model, setModel] = usePersistedState("arvo:settings:defaultModel", "Claude Sonnet 4");
+  const [mode, setMode] = usePersistedState("arvo:settings:defaultMode", "build");
+  const [autoRoute, setAutoRoute] = usePersistedState("arvo:settings:autoRoute", true);
+  const [memory, setMemory] = usePersistedState("arvo:settings:memory", true);
+
+  return (
+    <div className="space-y-1">
+      <SectionHeader title="AI" description="Default agent behavior." />
+      <Row label="Default model" description="Used for new chats unless overridden.">
+        <Select value={model} onValueChange={setModel}>
+          <SelectTrigger className="h-8 w-52 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {["Claude Sonnet 4", "GPT-4o", "Gemini 1.5 Pro", "Llama 3.1 405B"].map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </Row>
+      <Row label="Default AI mode" description="Which mode new conversations open in.">
+        <Select value={mode} onValueChange={setMode}>
+          <SelectTrigger className="h-8 w-40 text-xs capitalize"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {["build", "research", "plan", "design", "debug", "review", "deploy", "brainstorm"].map((m) => (
+              <SelectItem key={m} value={m} className="capitalize">{m}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Row>
+      <Row label="Auto-route tasks" description="Let Arvo pick the best model per task.">
+        <Switch checked={autoRoute} onCheckedChange={setAutoRoute} />
+      </Row>
+      <Row label="Long-term memory" description="Remember decisions across sessions.">
+        <Switch checked={memory} onCheckedChange={setMemory} />
+      </Row>
+    </div>
+  );
+}

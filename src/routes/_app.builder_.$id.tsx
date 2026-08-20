@@ -1,17 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BuilderScreen } from "@/domains/builder";
 
-// Alias route: /builder/:id reuses the main Builder mission control. In a
-// real backend this would load a specific build; for now the UI is shared.
+// /builder/:id renders the Builder mission control for a specific build id.
+// The Builder domain owns build-scoped state; today all builds share the same
+// mock dataset (see domains/builder/data/build-context.ts).
 export const Route = createFileRoute("/_app/builder_/$id")({
-  head: () => ({
-    meta: [
-      { title: "Build #042 — Builder — Arvo" },
-      { name: "description", content: "Mission control for this build — track stages, agents, and artifacts." },
-      { property: "og:title", content: "Build #042 — Builder — Arvo" },
-      { property: "og:description", content: "Mission control for this build — track stages, agents, and artifacts." },
-    ],
-  }),
+  head: ({ params }) => {
+    const title = `Build #${params.id} — Builder — Arvo`;
+    const description = "Mission control for this build — track stages, agents, and artifacts.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+      ],
+    };
+  },
   component: BuilderDetailPage,
 });
 
