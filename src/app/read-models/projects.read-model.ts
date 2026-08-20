@@ -11,7 +11,9 @@ export function getProjectSummaries(): ProjectSummaries {
   const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
   const recent = initialProjects.filter((p) => !p.archived);
   const continueWorking = (pinned.length ? pinned : recent).slice(0, 4);
-  const recentlyOpened = [...recent].sort((a, b) => (a.lastOpened > b.lastOpened ? 1 : -1)).slice(0, 8);
+  const recentlyOpened = [...recent]
+    .sort((a, b) => (a.lastOpened > b.lastOpened ? 1 : -1))
+    .slice(0, 8);
   return { continueWorking, recentlyOpened };
 }
 

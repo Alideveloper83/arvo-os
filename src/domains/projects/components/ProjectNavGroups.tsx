@@ -1,13 +1,28 @@
 import { Link, type useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  FolderKanban, Pin, Edit3, Archive, MoreHorizontal, Trash2, ChevronDown,
+  FolderKanban,
+  Pin,
+  Edit3,
+  Archive,
+  MoreHorizontal,
+  Trash2,
+  ChevronDown,
 } from "lucide-react";
 import {
-  SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
 } from "@/shared/ui/sidebar";
 import {
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
 } from "@/shared/ui/dropdown-menu";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { initialProjects } from "../data/projects.mock";
@@ -17,13 +32,17 @@ import { initialProjects } from "../data/projects.mock";
  * sidebar, including project data and the pin/rename/archive/delete actions.
  */
 export function ProjectNavGroups({
-  pathname, navigate,
-}: { pathname: string; navigate: ReturnType<typeof useNavigate> }) {
+  pathname,
+  navigate,
+}: {
+  pathname: string;
+  navigate: ReturnType<typeof useNavigate>;
+}) {
   const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
   const recent = initialProjects.filter((p) => !p.pinned && !p.archived);
   const archived = initialProjects.filter((p) => p.archived);
 
-  const renderItem = (p: typeof initialProjects[number]) => {
+  const renderItem = (p: (typeof initialProjects)[number]) => {
     const active = pathname === `/projects/${p.id}`;
     return (
       <SidebarMenuItem key={p.id} className="group/proj relative">
@@ -44,11 +63,16 @@ export function ProjectNavGroups({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-40">
-            <DropdownMenuItem onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}>
+            <DropdownMenuItem
+              onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}
+            >
               <FolderKanban className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Open</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => toast(p.pinned ? `Unpinned ${p.name}` : `Pinned ${p.name}`)}>
-              <Pin className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">{p.pinned ? "Unpin" : "Pin"}</span>
+            <DropdownMenuItem
+              onClick={() => toast(p.pinned ? `Unpinned ${p.name}` : `Pinned ${p.name}`)}
+            >
+              <Pin className="mr-2 h-3.5 w-3.5" />{" "}
+              <span className="text-xs">{p.pinned ? "Unpin" : "Pin"}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => toast(`Rename ${p.name}`)}>
               <Edit3 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Rename</span>
@@ -57,7 +81,10 @@ export function ProjectNavGroups({
               <Archive className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Archive</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => toast.error(`Deleted ${p.name}`)}>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => toast.error(`Deleted ${p.name}`)}
+            >
               <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-xs">Delete</span>
             </DropdownMenuItem>
           </DropdownMenuContent>

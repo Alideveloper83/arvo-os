@@ -26,7 +26,13 @@ export function useHomeState() {
 
   // Client-only date string (avoids SSR/client locale hydration mismatch)
   useEffect(() => {
-    setToday(new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
+    setToday(
+      new Date().toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+    );
   }, []);
 
   // Rotate greeting insight
@@ -56,7 +62,10 @@ export function useHomeState() {
 
   const refresh = () => {
     setRefreshing(true);
-    setTimeout(() => { setRefreshing(false); toast("Activity refreshed"); }, 500);
+    setTimeout(() => {
+      setRefreshing(false);
+      toast("Activity refreshed");
+    }, 500);
   };
 
   const applyQuickAction = (p: string) => {
@@ -92,16 +101,38 @@ export function useHomeState() {
   const timelineBuckets = useMemo(() => {
     const order: ActivityBucket[] = ["today", "yesterday", "week", "older"];
     return order
-      .map((b) => ({ key: b, label: bucketLabels[b], items: initialActivity.filter((a) => (a.bucket ?? "today") === b) }))
+      .map((b) => ({
+        key: b,
+        label: bucketLabels[b],
+        items: initialActivity.filter((a) => (a.bucket ?? "today") === b),
+      }))
       .filter((g) => g.items.length > 0);
   }, []);
 
   return {
-    name, today, insight, prompt, setPrompt, files, removeFile, dragging, setDragging,
-    onDrop, submit, applyQuickAction, refresh, refreshing, taRef,
-    continueWorking, recentlyOpened,
-    focusDone, focusCompleted, toggleFocus,
-    reviewed, toggleReviewed,
-    timelineBuckets, navigate,
+    name,
+    today,
+    insight,
+    prompt,
+    setPrompt,
+    files,
+    removeFile,
+    dragging,
+    setDragging,
+    onDrop,
+    submit,
+    applyQuickAction,
+    refresh,
+    refreshing,
+    taRef,
+    continueWorking,
+    recentlyOpened,
+    focusDone,
+    focusCompleted,
+    toggleFocus,
+    reviewed,
+    toggleReviewed,
+    timelineBuckets,
+    navigate,
   };
 }
