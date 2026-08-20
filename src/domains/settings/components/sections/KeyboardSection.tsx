@@ -1,0 +1,25 @@
+import { Switch } from "@/shared/ui/switch";
+import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { SHORTCUTS } from "../../data/settings.constants";
+import { SectionHeader } from "../SectionHeader";
+import { Row } from "../Row";
+
+export function KeyboardSection() {
+  const [enabled, setEnabled] = usePersistedState("arvo:settings:keyboard:enabled", true);
+  return (
+    <div className="space-y-3">
+      <SectionHeader title="Keyboard" description="Move through Arvo without touching your mouse." />
+      <Row label="Enable shortcuts" description="Global keybindings across the app.">
+        <Switch checked={enabled} onCheckedChange={setEnabled} />
+      </Row>
+      <div className="rounded-xl border border-border bg-card divide-y divide-border">
+        {SHORTCUTS.map((s) => (
+          <div key={s.keys} className="flex items-center justify-between px-4 py-2.5">
+            <span className="text-xs">{s.label}</span>
+            <kbd className="text-[10.5px] font-mono border border-border rounded px-2 py-0.5 bg-background">{s.keys}</kbd>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
