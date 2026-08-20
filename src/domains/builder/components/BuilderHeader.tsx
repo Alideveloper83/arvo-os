@@ -135,7 +135,7 @@ export function BuilderHeader({ state, actions }: { state: BuilderState; actions
         <div className="relative flex items-start justify-between gap-6 flex-wrap">
           <div className="min-w-0 max-w-2xl">
             <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              <Hammer className="h-3 w-3" /> BUILD #042
+              <Hammer className="h-3 w-3" /> BUILD #{state.buildId}
               <span className="opacity-40">·</span>
               <span>Started Jun 14</span>
               <span className="opacity-40">·</span>

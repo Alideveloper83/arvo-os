@@ -17,11 +17,9 @@ import { ArtifactPreviewDialog } from "./ArtifactPreviewDialog";
 
 /** Builder mission-control screen. Shared by /builder and /builder/:id routes. */
 export function BuilderScreen({ buildId }: { buildId?: string } = {}) {
-  const state = useBuilderState();
+  const state = useBuilderState(buildId);
   const actions = useBuilderActions(state);
   const { artifactPreview, setArtifactPreview } = state;
-
-  void buildId; // Reserved for future per-build data loading.
 
   return (
     <TooltipProvider delayDuration={200}>
