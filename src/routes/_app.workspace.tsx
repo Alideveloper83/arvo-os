@@ -10,9 +10,5 @@ export const Route = createFileRoute("/_app/workspace")({
       { property: "og:description", content: "Chat with your AI team, review artifacts, and track project context in the Arvo workspace." },
     ],
   }),
-  component: WorkspacePage,
+  component: WorkspaceScreen,
 });
-
-function WorkspacePage() {
-  return <WorkspaceScreen />;
-}

@@ -1,13 +1,8 @@
-export * from "./types/home.types";
-export * from "./data/home.mock";
-export * from "./data/home.ui";
-export { greeting } from "./utils/home.utils";
-export { useHomeState } from "./hooks/useHomeState";
+/**
+ * Public API for the Home domain.
+ *
+ * Home is a leaf feature: nothing outside it needs its data, hooks or section
+ * components, so only the screen is exposed. The cross-project activity feed it
+ * renders is owned by `app/read-models/activity.read-model.ts`.
+ */
 export { HomeScreen } from "./components/HomeScreen";
-export { HomeHeader } from "./components/HomeHeader";
-export { HomeComposer } from "./components/HomeComposer";
-export { ContinueWorking } from "./components/ContinueWorking";
-export { TodaysFocus } from "./components/TodaysFocus";
-export { RecentlyOpened } from "./components/RecentlyOpened";
-export { AgentActivity } from "./components/AgentActivity";
-export { HomeTimeline } from "./components/HomeTimeline";

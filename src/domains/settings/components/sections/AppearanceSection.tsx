@@ -3,6 +3,7 @@ import { useTheme } from "@/shared/components/theme-provider";
 import { Sun, Moon, Monitor, Check } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { SectionHeader } from "../SectionHeader";
 import { Row } from "../Row";
 
@@ -16,9 +17,9 @@ const OPTIONS: { id: ThemeMode; label: string; Icon: typeof Sun }[] = [
 
 export function AppearanceSection() {
   const { theme, toggle } = useTheme();
-  const [mode, setMode] = usePersistedState<ThemeMode>("arvo:settings:themeMode", "dark");
-  const [reduceMotion, setReduceMotion] = usePersistedState("arvo:settings:reduceMotion", false);
-  const [compact, setCompact] = usePersistedState("arvo:settings:compact", false);
+  const [mode, setMode] = usePersistedState<ThemeMode>(storageKeys.settings.themeMode, "dark");
+  const [reduceMotion, setReduceMotion] = usePersistedState(storageKeys.settings.reduceMotion, false);
+  const [compact, setCompact] = usePersistedState(storageKeys.settings.compact, false);
 
   const applyMode = (m: ThemeMode) => {
     setMode(m);

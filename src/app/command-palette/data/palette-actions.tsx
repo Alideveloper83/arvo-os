@@ -5,8 +5,7 @@ import {
   Sparkles, Bell, LogOut, Sun, Moon, FolderPlus, Hammer, Rocket,
 } from "lucide-react";
 import type { NavigateFn } from "./types.helper";
-import { initialProjects } from "@/domains/projects";
-import { initialConversations } from "@/domains/workspace";
+import { getProjectDirectory, getRecentConversations } from "@/app/read-models";
 import { auth } from "@/infrastructure/auth";
 import type { PaletteItem, Recent } from "../types";
 
@@ -78,7 +77,7 @@ export function buildPaletteItems(opts: {
     preview: { title: n.label, description: n.desc },
   }));
 
-  initialProjects.slice(0, 8).forEach((p) => built.push({
+  getProjectDirectory(8).forEach((p) => built.push({
     id: `proj-${p.id}`, label: p.name, hint: p.description, section: "Recent Projects", kind: "Project",
     icon: FolderKanban, meta: p.stage,
     onRun: () => goto(`/projects/${p.id}`, { id: `proj-${p.id}`, label: p.name, path: `/projects/${p.id}`, kind: "Project" }),
@@ -96,7 +95,7 @@ export function buildPaletteItems(opts: {
     },
   }));
 
-  initialConversations.slice(0, 8).forEach((c) => built.push({
+  getRecentConversations(8).forEach((c) => built.push({
     id: `chat-${c.id}`, label: c.title, hint: c.preview, section: "Recent Chats", kind: "Chat",
     icon: MessageSquare, meta: c.updatedAt,
     onRun: () => goto("/workspace", { id: `chat-${c.id}`, label: c.title, path: "/workspace", kind: "Chat" }),

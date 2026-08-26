@@ -1,13 +1,69 @@
 /**
- * Single source of truth for every localStorage key used by Arvo.
- * Namespaced to avoid collisions with other apps on the same origin.
+ * Single source of truth for every browser-storage key used by Arvo.
+ *
+ * Nothing outside this file should contain a storage-key literal: features ask
+ * for `storageKeys.<area>.<name>` so the full set of persisted state is
+ * greppable in one place and collisions are impossible.
+ *
+ * Keys are namespaced with `arvo:` via `key()`. Two entries (`auth`,
+ * `onboarding`) use a dot separator and `theme` has no namespace at all —
+ * they predate the helper and are kept verbatim so existing sessions and theme
+ * preferences survive.
  */
 export const STORAGE_NAMESPACE = "arvo";
 
-export const storageKeys = {
-  auth: "arvo.auth",
-  onboarding: "arvo.onboarding",
-} as const;
-
-/** Build a namespaced key for `usePersistedState`. */
+/** Build a namespaced key, e.g. `key("settings", "name") → "arvo:settings:name"`. */
 export const key = (...parts: string[]) => [STORAGE_NAMESPACE, ...parts].join(":");
+
+export const storageKeys = {
+  /** Mock session user (legacy dot-separated key). */
+  auth: "arvo.auth",
+  /** Onboarding progress (legacy dot-separated key). */
+  onboarding: "arvo.onboarding",
+  /** Active theme, stored as a raw string (legacy un-namespaced key). */
+  theme: "xos-theme",
+
+  /** Shared identity — see `shared/hooks/use-identity.ts`. */
+  identity: {
+    name: key("settings", "name"),
+    avatar: key("settings", "avatar"),
+  },
+
+  home: {
+    reviewed: key("home", "reviewed"),
+    focusDone: key("home", "focus-done"),
+  },
+
+  notifications: key("notifications"),
+
+  commandPalette: {
+    recents: key("cmd-recents"),
+    history: key("cmd-history"),
+  },
+
+  settings: {
+    tab: key("settings", "tab"),
+    timezone: key("settings", "tz"),
+    themeMode: key("settings", "themeMode"),
+    reduceMotion: key("settings", "reduceMotion"),
+    compact: key("settings", "compact"),
+    defaultModel: key("settings", "defaultModel"),
+    defaultMode: key("settings", "defaultMode"),
+    autoRoute: key("settings", "autoRoute"),
+    memory: key("settings", "memory"),
+    connections: key("settings", "connections"),
+    notifications: key("settings", "notifications"),
+    keyboardEnabled: key("settings", "keyboard", "enabled"),
+    builder: {
+      autoSave: key("settings", "builder", "autoSave"),
+      concurrency: key("settings", "builder", "concurrency"),
+      pauseOnError: key("settings", "builder", "pauseOnError"),
+    },
+  },
+
+  /**
+   * Builder state is scoped per build id, so `/builder/1` and `/builder/2`
+   * never share persisted state. See `domains/builder/data/build-context.ts`.
+   */
+  builder: (buildId: string, part: string) => key("builder", buildId, part),
+} as const;

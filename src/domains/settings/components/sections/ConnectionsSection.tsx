@@ -3,6 +3,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { CONN_DEFAULTS } from "../../data/settings.constants";
 import { SectionHeader } from "../SectionHeader";
 
@@ -14,7 +15,7 @@ const ITEMS: { key: keyof typeof CONN_DEFAULTS; name: string; desc: string }[] =
 ];
 
 export function ConnectionsSection() {
-  const [conn, setConn] = usePersistedState("arvo:settings:connections", CONN_DEFAULTS);
+  const [conn, setConn] = usePersistedState(storageKeys.settings.connections, CONN_DEFAULTS);
   const toggle = (k: keyof typeof CONN_DEFAULTS) => {
     setConn({ ...conn, [k]: !conn[k] });
     toast(conn[k] ? `Disconnected ${k}` : `Connected ${k}`);

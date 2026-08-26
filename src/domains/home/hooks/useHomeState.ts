@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { auth } from "@/infrastructure/auth";
+import { storageKeys } from "@/infrastructure/persistence";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { useProjectSummaries } from "@/app/read-models/projects.read-model";
-import { initialActivity, initialFocus, workspaceInsights } from "../data/home.mock";
+import { getActivityByBucket, useProjectSummaries } from "@/app/read-models";
+import { initialFocus, workspaceInsights } from "../data/home.mock";
 import { bucketLabels } from "../data/home.ui";
-import type { ActivityBucket } from "../types/home.types";
 
 /** All state, derived data and handlers for the Home dashboard. */
 export function useHomeState() {
@@ -20,8 +20,8 @@ export function useHomeState() {
   const [files, setFiles] = useState<string[]>([]);
   const [today, setToday] = useState("");
   const [insightIdx, setInsightIdx] = useState(0);
-  const [reviewed, setReviewed] = usePersistedState<string[]>("arvo:home:reviewed", []);
-  const [focusDone, setFocusDone] = usePersistedState<string[]>("arvo:home:focus-done", ["f1"]);
+  const [reviewed, setReviewed] = usePersistedState<string[]>(storageKeys.home.reviewed, []);
+  const [focusDone, setFocusDone] = usePersistedState<string[]>(storageKeys.home.focusDone, ["f1"]);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
   // Client-only date string (avoids SSR/client locale hydration mismatch)
@@ -98,16 +98,15 @@ export function useHomeState() {
     if (!isReviewed) toast.success("Marked as reviewed");
   };
 
-  const timelineBuckets = useMemo(() => {
-    const order: ActivityBucket[] = ["today", "yesterday", "week", "older"];
-    return order
-      .map((b) => ({
-        key: b,
-        label: bucketLabels[b],
-        items: initialActivity.filter((a) => (a.bucket ?? "today") === b),
-      }))
-      .filter((g) => g.items.length > 0);
-  }, []);
+  const timelineBuckets = useMemo(
+    () =>
+      getActivityByBucket().map((group) => ({
+        key: group.bucket,
+        label: bucketLabels[group.bucket],
+        items: group.items,
+      })),
+    [],
+  );
 
   return {
     name,

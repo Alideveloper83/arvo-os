@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-export const RECENT_KEY = "arvo:cmd-recents";
-export const HISTORY_KEY = "arvo:cmd-history";
 export const MAX_RECENTS = 6;
 
 export type Recent = { id: string; label: string; path: string; kind: string };

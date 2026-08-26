@@ -2,7 +2,8 @@ import {
   Hammer, Search, FileSignature, GitFork, Bot, Rocket, BookOpen, PenLine,
   GitBranch, CheckSquare, FileText, FolderKanban,
 } from "lucide-react";
-import type { ActivityBucket, ActivityKind, CommandCenterItem, InsightTone } from "../types/home.types";
+import type { ActivityBucket, ActivityKind } from "@/app/read-models";
+import type { CommandCenterItem, InsightTone } from "../types/home.types";
 
 /** Quick-action prompt seeds shown inside the AI composer. */
 export const quickActions = [

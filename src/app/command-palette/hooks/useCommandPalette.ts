@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTheme } from "@/shared/components/theme-provider";
-import { RECENT_KEY, HISTORY_KEY, type PaletteItem, type Recent } from "../types";
-import { loadJSON, pushRecent, pushHistory } from "../utils/storage";
+import { type PaletteItem, type Recent } from "../types";
+import { loadHistory, loadRecents, pushRecent, pushHistory } from "../utils/storage";
 import { score } from "../utils/fuzzy";
 import { buildPaletteItems } from "../data/palette-actions";
 
@@ -28,8 +28,8 @@ export function useCommandPalette() {
 
   useEffect(() => {
     if (open) {
-      setRecents(loadJSON<Recent[]>(RECENT_KEY, []));
-      setHistory(loadJSON<string[]>(HISTORY_KEY, []));
+      setRecents(loadRecents());
+      setHistory(loadHistory());
       setQ(""); setHighlight(0);
     }
   }, [open]);
