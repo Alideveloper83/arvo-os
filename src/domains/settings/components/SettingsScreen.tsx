@@ -1,5 +1,6 @@
 import { PageHeader } from "@/shared/components/page-header";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { sections } from "../data/settings.nav";
 import type { SectionId } from "../types/settings.types";
 import { GeneralSection } from "./sections/GeneralSection";
@@ -12,7 +13,7 @@ import { ConnectionsSection } from "./sections/ConnectionsSection";
 import { AboutSection } from "./sections/AboutSection";
 
 export function SettingsScreen() {
-  const [active, setActive] = usePersistedState<SectionId>("arvo:settings:tab", "general");
+  const [active, setActive] = usePersistedState<SectionId>(storageKeys.settings.tab, "general");
 
   return (
     <div>

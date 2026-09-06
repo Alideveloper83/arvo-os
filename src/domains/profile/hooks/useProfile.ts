@@ -2,15 +2,16 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { auth } from "@/infrastructure/auth";
 import { useIdentity } from "@/shared/hooks/use-identity";
-import { initialProjects } from "@/domains/projects";
+import { useProjectStats } from "@/app/read-models";
 import { buildProfileStats } from "../data/profile.stats";
 
 export function useProfile() {
   const identity = useIdentity();
   const navigate = useNavigate();
 
-  const activePins = initialProjects.filter((p) => p.pinned && !p.archived);
-  const stats = buildProfileStats(initialProjects.length);
+  const projects = useProjectStats();
+  const activePins = projects.pinned;
+  const stats = buildProfileStats(projects.total);
 
   const logout = () => {
     auth.clear();

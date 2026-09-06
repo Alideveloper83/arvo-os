@@ -1,6 +1,5 @@
 import { History } from "lucide-react";
-import { ProjectMiniCard } from "@/domains/projects/components/ProjectMiniCard";
-import type { Project } from "@/domains/projects";
+import { ProjectMiniCard, type Project } from "@/domains/projects";
 
 export function RecentlyOpened({ projects }: { projects: Project[] }) {
   return (

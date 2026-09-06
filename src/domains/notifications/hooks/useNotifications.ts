@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { initialNotifications } from "../data/notifications.mock";
 import type { Notification } from "../types/notification.types";
 
 export type NotificationFilter = "all" | "unread" | Notification["kind"];
 
 export function useNotifications() {
-  const [items, setItems] = usePersistedState<Notification[]>("arvo:notifications", initialNotifications);
+  const [items, setItems] = usePersistedState<Notification[]>(storageKeys.notifications, initialNotifications);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<NotificationFilter>("all");
 

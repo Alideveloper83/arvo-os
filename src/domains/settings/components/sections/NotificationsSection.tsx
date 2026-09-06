@@ -1,5 +1,6 @@
 import { Switch } from "@/shared/ui/switch";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { NOTIFICATION_DEFAULTS } from "../../data/settings.constants";
 import { SectionHeader } from "../SectionHeader";
 import { Row } from "../Row";
@@ -14,7 +15,7 @@ const ITEMS: { key: keyof typeof NOTIFICATION_DEFAULTS; label: string; desc: str
 ];
 
 export function NotificationsSection() {
-  const [prefs, setPrefs] = usePersistedState("arvo:settings:notifications", NOTIFICATION_DEFAULTS);
+  const [prefs, setPrefs] = usePersistedState(storageKeys.settings.notifications, NOTIFICATION_DEFAULTS);
 
   return (
     <div className="space-y-1">

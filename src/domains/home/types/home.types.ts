@@ -1,20 +1,3 @@
-export type ActivityKind = "deploy" | "task" | "doc" | "ai" | "project";
-export type ActivityBucket = "today" | "yesterday" | "week" | "older";
-
-export type ActivityItem = {
-  id: string;
-  kind: ActivityKind;
-  text: string;
-  target: string;
-  time: string;
-  /** Human-readable timestamp, e.g. "Today • 10:42 AM" */
-  stamp?: string;
-  bucket?: ActivityBucket;
-  detail?: string;
-  agent?: string;
-  path?: string;
-};
-
 export type CommandCenterItem = {
   id: string;
   title: string;

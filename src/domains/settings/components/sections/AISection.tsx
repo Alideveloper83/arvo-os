@@ -1,14 +1,15 @@
 import { Switch } from "@/shared/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { SectionHeader } from "../SectionHeader";
 import { Row } from "../Row";
 
 export function AISection() {
-  const [model, setModel] = usePersistedState("arvo:settings:defaultModel", "Claude Sonnet 4");
-  const [mode, setMode] = usePersistedState("arvo:settings:defaultMode", "build");
-  const [autoRoute, setAutoRoute] = usePersistedState("arvo:settings:autoRoute", true);
-  const [memory, setMemory] = usePersistedState("arvo:settings:memory", true);
+  const [model, setModel] = usePersistedState(storageKeys.settings.defaultModel, "Claude Sonnet 4");
+  const [mode, setMode] = usePersistedState(storageKeys.settings.defaultMode, "build");
+  const [autoRoute, setAutoRoute] = usePersistedState(storageKeys.settings.autoRoute, true);
+  const [memory, setMemory] = usePersistedState(storageKeys.settings.memory, true);
 
   return (
     <div className="space-y-1">

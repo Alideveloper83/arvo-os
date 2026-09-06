@@ -2,15 +2,17 @@ import type { ChangeEvent } from "react";
 import { toast } from "sonner";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { auth } from "@/infrastructure/auth";
+import { storageKeys } from "@/infrastructure/persistence";
 
 /**
- * Shared identity state (name/avatar) persisted under the `arvo:settings:*` keys.
- * Used by both the Profile and Settings domains so avatar/name stay in sync.
+ * The single identity abstraction: display name, avatar, email and initials.
+ * Profile and Settings both consume this hook, so a change in one surface is
+ * immediately visible in the other. Do not add a second identity hook.
  */
 export function useIdentity() {
   const user = auth.get();
-  const [name, setName] = usePersistedState("arvo:settings:name", user?.name ?? "Alex Karpov");
-  const [avatar, setAvatar] = usePersistedState<string | null>("arvo:settings:avatar", null);
+  const [name, setName] = usePersistedState(storageKeys.identity.name, user?.name ?? "Alex Karpov");
+  const [avatar, setAvatar] = usePersistedState<string | null>(storageKeys.identity.avatar, null);
   const email = user?.email || "alex@arvo.dev";
   const initials = name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 

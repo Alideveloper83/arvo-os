@@ -1,11 +1,12 @@
 import { Switch } from "@/shared/ui/switch";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { SHORTCUTS } from "../../data/settings.constants";
 import { SectionHeader } from "../SectionHeader";
 import { Row } from "../Row";
 
 export function KeyboardSection() {
-  const [enabled, setEnabled] = usePersistedState("arvo:settings:keyboard:enabled", true);
+  const [enabled, setEnabled] = usePersistedState(storageKeys.settings.keyboardEnabled, true);
   return (
     <div className="space-y-3">
       <SectionHeader title="Keyboard" description="Move through Arvo without touching your mouse." />

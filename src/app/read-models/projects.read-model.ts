@@ -1,15 +1,33 @@
 import { useMemo } from "react";
 import { initialProjects, type Project } from "@/domains/projects";
 
+/**
+ * Application-level read model for projects.
+ *
+ * Anything outside the projects domain — the Home dashboard, the Profile
+ * screen, the app shell's search, the command palette, route metadata — reads
+ * project data from here instead of reaching into the domain's dataset. The
+ * domain owns the model and the data; this module owns the selections the rest
+ * of the application needs.
+ */
+export type { Project };
+
 export type ProjectSummaries = {
   continueWorking: Project[];
   recentlyOpened: Project[];
 };
 
-/** Application-level read model: shapes project data for consumers outside the projects domain. */
+export type ProjectStats = {
+  total: number;
+  pinned: Project[];
+};
+
+const active = () => initialProjects.filter((p) => !p.archived);
+
+/** Shapes project data for the Home dashboard's two project rails. */
 export function getProjectSummaries(): ProjectSummaries {
-  const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
-  const recent = initialProjects.filter((p) => !p.archived);
+  const recent = active();
+  const pinned = recent.filter((p) => p.pinned);
   const continueWorking = (pinned.length ? pinned : recent).slice(0, 4);
   const recentlyOpened = [...recent]
     .sort((a, b) => (a.lastOpened > b.lastOpened ? 1 : -1))
@@ -17,6 +35,28 @@ export function getProjectSummaries(): ProjectSummaries {
   return { continueWorking, recentlyOpened };
 }
 
+/** Portfolio counts and pins, used by the Profile screen. */
+export function getProjectStats(): ProjectStats {
+  return { total: initialProjects.length, pinned: active().filter((p) => p.pinned) };
+}
+
+/**
+ * Every project for search surfaces (global search, command palette). Archived
+ * projects are included on purpose — they stay findable by name.
+ */
+export function getProjectDirectory(limit?: number): Project[] {
+  return limit == null ? initialProjects : initialProjects.slice(0, limit);
+}
+
+/** Single project lookup, used by `/projects/$id` route metadata. */
+export function findProject(id: string): Project | undefined {
+  return initialProjects.find((p) => p.id === id);
+}
+
 export function useProjectSummaries(): ProjectSummaries {
   return useMemo(() => getProjectSummaries(), []);
+}
+
+export function useProjectStats(): ProjectStats {
+  return useMemo(() => getProjectStats(), []);
 }

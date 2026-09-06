@@ -4,8 +4,7 @@ import { Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Input } from "@/shared/ui/input";
 import { Badge } from "@/shared/ui/badge";
-import { initialProjects } from "@/domains/projects";
-import { initialConversations } from "@/domains/workspace";
+import { getProjectDirectory, getRecentConversations } from "@/app/read-models";
 
 export function GlobalSearch() {
   const [q, setQ] = useState("");
@@ -15,10 +14,10 @@ export function GlobalSearch() {
     if (!q.trim()) return [];
     const term = q.toLowerCase();
     const r: { kind: string; label: string; path: string }[] = [];
-    initialProjects.forEach((p) => {
+    getProjectDirectory().forEach((p) => {
       if (p.name.toLowerCase().includes(term)) r.push({ kind: "Project", label: p.name, path: "/projects" });
     });
-    initialConversations.forEach((c) => {
+    getRecentConversations().forEach((c) => {
       if (c.title.toLowerCase().includes(term)) r.push({ kind: "Chat", label: c.title, path: "/workspace" });
     });
     ["Settings", "Notifications", "Profile"].forEach((s) => {

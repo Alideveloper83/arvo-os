@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@/shared/ui/badge";
-import type { Project } from "@/domains/projects";
+import type { Project } from "@/app/read-models";
 
 interface ProfilePinnedProps {
   pins: Project[];

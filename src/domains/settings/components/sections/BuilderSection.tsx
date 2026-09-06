@@ -1,13 +1,14 @@
 import { Switch } from "@/shared/ui/switch";
 import { Slider } from "@/shared/ui/slider";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { storageKeys } from "@/infrastructure/persistence";
 import { SectionHeader } from "../SectionHeader";
 import { Row } from "../Row";
 
 export function BuilderSection() {
-  const [autoSave, setAutoSave] = usePersistedState("arvo:settings:builder:autoSave", true);
-  const [concurrency, setConcurrency] = usePersistedState<number[]>("arvo:settings:builder:concurrency", [3]);
-  const [pauseOnError, setPauseOnError] = usePersistedState("arvo:settings:builder:pauseOnError", true);
+  const [autoSave, setAutoSave] = usePersistedState(storageKeys.settings.builder.autoSave, true);
+  const [concurrency, setConcurrency] = usePersistedState<number[]>(storageKeys.settings.builder.concurrency, [3]);
+  const [pauseOnError, setPauseOnError] = usePersistedState(storageKeys.settings.builder.pauseOnError, true);
 
   return (
     <div className="space-y-1">

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { readString, storageKeys, writeString } from "@/infrastructure/persistence";
 
 type Theme = "dark" | "light";
 const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "dark", toggle: () => {} });
@@ -7,14 +8,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
-    const stored = (typeof window !== "undefined" && (localStorage.getItem("xos-theme") as Theme)) || "dark";
-    setTheme(stored);
+    setTheme(readString(storageKeys.theme, "dark") as Theme);
   }, []);
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
-    try { localStorage.setItem("xos-theme", theme); } catch {}
+    writeString(storageKeys.theme, theme);
   }, [theme]);
 
   return (

@@ -7,13 +7,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { useIdentity } from "@/shared/hooks/use-identity";
+import { storageKeys } from "@/infrastructure/persistence";
 import { SectionHeader } from "../SectionHeader";
 
 const TIMEZONES = ["America/New_York", "America/Los_Angeles", "Europe/London", "Europe/Berlin", "Asia/Tokyo", "Australia/Sydney"];
 
 export function GeneralSection() {
   const { name, setName, avatar, setAvatar, initials, uploadAvatar } = useIdentity();
-  const [timezone, setTimezone] = usePersistedState("arvo:settings:tz", "America/New_York");
+  const [timezone, setTimezone] = usePersistedState(storageKeys.settings.timezone, "America/New_York");
 
   return (
     <div className="space-y-5">

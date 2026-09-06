@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Activity, Bot } from "lucide-react";
 import { timelineIcons, timelineTones } from "../data/home.ui";
-import type { ActivityItem } from "../types/home.types";
+import type { ActivityItem } from "@/app/read-models";
 
 export type TimelineBucket = { key: string; label: string; items: ActivityItem[] };
 

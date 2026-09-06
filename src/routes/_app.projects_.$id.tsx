@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProjectDetailScreen, initialProjects } from "@/domains/projects";
+import { ProjectDetailScreen } from "@/domains/projects";
+import { findProject } from "@/app/read-models";
 
-export const Route = createFileRoute("/_app/projects/$id")({
+export const Route = createFileRoute("/_app/projects_/$id")({
   head: ({ params }) => {
-    const project = initialProjects.find((p) => p.id === params.id);
+    const project = findProject(params.id);
     const title = `${project?.name || "Project"} — Arvo`;
     const description = project?.description || "Project workspace inside Arvo: tasks, documents, activity and agent status.";
     return {

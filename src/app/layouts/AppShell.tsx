@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SidebarProvider } from "@/shared/ui/sidebar";
-import { CommandPalette } from "@/shared/command-palette";
+import { CommandPalette } from "@/app/command-palette";
 import { AppSidebar } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { ShellContextMenu } from "./components/ShellContextMenu";

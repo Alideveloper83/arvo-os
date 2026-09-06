@@ -10,9 +10,5 @@ export const Route = createFileRoute("/_app/builder")({
       { property: "og:description", content: "Mission control for building software with AI agents." },
     ],
   }),
-  component: BuilderPage,
+  component: BuilderScreen,
 });
-
-export function BuilderPage() {
-  return <BuilderScreen />;
-}

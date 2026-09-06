@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Zap, ArrowRight } from "lucide-react";
-import { ProjectSnapshotCard } from "@/domains/projects/components/ProjectSnapshotCard";
-import type { Project } from "@/domains/projects";
+import { ProjectSnapshotCard, type Project } from "@/domains/projects";
 
 export function ContinueWorking({ projects }: { projects: Project[] }) {
   return (

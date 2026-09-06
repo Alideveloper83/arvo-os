@@ -1,7 +1,7 @@
 /**
- * Low-level, SSR-safe localStorage access. The only place in the app that
- * touches `window.localStorage` directly (alongside `usePersistedState`,
- * which is the React-facing wrapper over the same store).
+ * Low-level, SSR-safe localStorage access. This is the only module in the app
+ * that touches `window.localStorage`; every other layer goes through it, either
+ * directly or via the React-facing `usePersistedState` wrapper.
  */
 export const isBrowser = () => typeof window !== "undefined";
 
@@ -19,12 +19,38 @@ export function writeJSON(key: string, value: unknown): void {
   if (!isBrowser()) return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch {
+    // Quota exceeded or storage disabled — persistence is best-effort.
+  }
 }
 
 export function remove(key: string): void {
   if (!isBrowser()) return;
   try {
     localStorage.removeItem(key);
-  } catch {}
+  } catch {
+    // Storage disabled — nothing to clean up.
+  }
+}
+
+/**
+ * Raw-string accessors, for values that are stored unencoded (the theme flag
+ * predates the JSON helpers and is read by its literal value).
+ */
+export function readString(key: string, fallback: string): string {
+  if (!isBrowser()) return fallback;
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeString(key: string, value: string): void {
+  if (!isBrowser()) return;
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Quota exceeded or storage disabled — persistence is best-effort.
+  }
 }

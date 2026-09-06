@@ -1,4 +1,4 @@
-import { key } from "@/infrastructure/persistence/storage-keys";
+import { storageKeys } from "@/infrastructure/persistence";
 
 /**
  * Build identity contract between the routes and the Builder domain.
@@ -10,6 +10,6 @@ import { key } from "@/infrastructure/persistence/storage-keys";
  */
 export const DEFAULT_BUILD_ID = "042";
 
-/** Namespaced localStorage key for a piece of build-scoped state. */
+/** Storage key for a piece of build-scoped state. */
 export const buildStorageKey = (buildId: string, part: string) =>
-  key("builder", buildId, part);
+  storageKeys.builder(buildId, part);
