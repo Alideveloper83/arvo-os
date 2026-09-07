@@ -7,10 +7,15 @@ export type MockUser = {
 };
 
 export type OnboardingState = {
-  step: number;
-  role?: string;
+  version: 2;
+  roles: string[];
   goals: string[];
-  connections: Record<string, boolean>;
-  bio: { working?: string; goal?: string; notes?: string };
-  workspace: { name?: string; description?: string; icon?: string; template?: string };
+  tools: string[];
+  project: {
+    name: string;
+    description: string;
+    template: string;
+    icon: string;
+  };
+  aiPreference: "fast" | "balanced" | "quality";
 };
