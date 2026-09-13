@@ -43,7 +43,7 @@ function Complete() {
           <p className="mt-4 max-w-md mx-auto text-base text-muted-foreground">
             Your operating system is ready.
           </p>
-          <Button size="lg" className="mt-8 h-12 px-8 gap-2 shadow-glow" onClick={() => navigate({ to: "/dashboard" })}>
+          <Button size="lg" className="mt-8 h-12 px-8 gap-2 shadow-glow" onClick={() => navigate({ to: "/home" })}>
             Enter Arvo <ArrowRight className="h-4 w-4" />
           </Button>
         </div>

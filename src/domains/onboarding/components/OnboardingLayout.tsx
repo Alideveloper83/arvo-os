@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Outlet, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { XosLogo } from "@/shared/components/xos-logo";
@@ -21,7 +21,7 @@ export function OnboardingLayout({ step, children, canContinue = true, continueL
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="absolute inset-0 bg-grid opacity-[0.06] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-      <div className="absolute -top-32 left-1/2 h-96 w-[800px] -translate-x-1/2 -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
+      <div className="absolute -top-32 left-1/2 h-96 w-[800px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
       <header className="relative z-10 mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
         <XosLogo />
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -35,6 +35,10 @@ export function OnboardingLayout({ step, children, canContinue = true, continueL
       </main>
     </div>
   );
+}
+
+export function OnboardingFrame() {
+  return <Outlet />;
 }
 
 export function StepHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) { return <div className="mb-8 text-center"><p className="text-[11px] uppercase tracking-widest text-primary">{eyebrow}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1><p className="mt-2 text-sm text-muted-foreground">{description}</p></div>; }
