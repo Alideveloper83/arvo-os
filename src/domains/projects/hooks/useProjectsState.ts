@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
+import { useEffect } from "react";
 import { initialProjects } from "../data/projects.mock";
 import type { Project } from "../types/project.types";
+import { readJSON, writeJSON } from "@/infrastructure/persistence";
+import { storageKeys } from "@/infrastructure/persistence";
 
 export type StatusFilter = "all" | Project["status"];
 
@@ -10,6 +13,11 @@ export function useProjectsState() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [openNew, setOpenNew] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
+
+  useEffect(() => {
+    const created = readJSON<Project[]>(storageKeys.projects.created, []);
+    if (created.length) setProjects((current) => [...created, ...current.filter((project) => !created.some((item) => item.id === project.id))]);
+  }, []);
 
   const filtered = useMemo(() => {
     return projects.filter((p) =>
@@ -26,7 +34,11 @@ export function useProjectsState() {
     shipped: projects.filter((p) => p.status === "shipped").length,
   }), [projects]);
 
-  const addProject = (p: Project) => setProjects((cur) => [p, ...cur]);
+  const addProject = (p: Project) => {
+    setProjects((cur) => [p, ...cur.filter((project) => project.id !== p.id)]);
+    const created = readJSON<Project[]>(storageKeys.projects.created, []);
+    writeJSON(storageKeys.projects.created, [p, ...created.filter((project) => project.id !== p.id)]);
+  };
   const remove = (id: string) => setProjects((cur) => cur.filter((p) => p.id !== id));
 
   return { projects, q, setQ, status, setStatus, openNew, setOpenNew, view, setView, filtered, counts, addProject, remove };

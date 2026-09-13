@@ -48,7 +48,7 @@ function LoginPage() {
     setState("success");
     toast.success("Welcome back");
     await sleep(500);
-    navigate({ to: user.onboarded ? "/dashboard" : "/onboarding" });
+    navigate({ to: user.onboarded ? "/home" : "/onboarding/welcome" });
   };
 
   return (

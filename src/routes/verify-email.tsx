@@ -48,7 +48,7 @@ function VerifyPage() {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <p className="mt-4 text-sm">You're verified.</p>
-          <Button className="mt-5 h-10 w-full gap-2" onClick={() => navigate({ to: "/onboarding" })}>
+          <Button className="mt-5 h-10 w-full gap-2" onClick={() => navigate({ to: "/onboarding/welcome" })}>
             Continue to onboarding <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
