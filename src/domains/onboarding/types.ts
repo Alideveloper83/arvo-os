@@ -26,7 +26,7 @@ export type OnboardingTemplate = {
 
 export type RoleConfig = {
   id: OnboardingRoleId;
-  label: string;
+  name: string;
   description: string;
   icon: LucideIcon;
   goals: OnboardingGoal[];

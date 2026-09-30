@@ -16,7 +16,7 @@ export const ONBOARDING_STEPS = [
 
 export function OnboardingLayout({ step, children, canContinue = true, continueLabel = "Continue", onContinue }: { step: number; children: React.ReactNode; canContinue?: boolean; continueLabel?: string; onContinue?: () => void }) {
   const navigate = useNavigate();
-  const previous = ONBOARDING_STEPS[Math.max(0, step - 2)];
+  const previous = ONBOARDING_STEPS[step - 1];
   const next = ONBOARDING_STEPS[step + 1];
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -31,7 +31,7 @@ export function OnboardingLayout({ step, children, canContinue = true, continueL
       </header>
       {step > 0 && <div className="relative z-10 mx-auto max-w-5xl px-6"><div className="flex gap-1.5">{ONBOARDING_STEPS.slice(1).map((item, index) => <div key={item.path} className={`h-1 flex-1 rounded-full transition-colors ${index < step ? "bg-primary" : "bg-muted"}`} />)}</div></div>}
       <main className="relative z-10 mx-auto max-w-5xl px-6 py-10 md:py-14"><div className="animate-fade-up">{children}</div>
-        {onContinue && <div className="mt-10 flex items-center justify-between border-t border-border pt-6"><Button variant="ghost" onClick={() => previous && navigate({ to: previous.path })} disabled={!previous} className="gap-1.5"><ArrowLeft className="h-4 w-4" /> Back</Button><Button onClick={onContinue} disabled={!canContinue} className="h-10 gap-1.5 px-5">{continueLabel} <ArrowRight className="h-4 w-4" /></Button></div>}
+        {onContinue && <div className="mt-10 flex items-center justify-between border-t border-border pt-6">{previous ? <Button variant="ghost" onClick={() => navigate({ to: previous.path })} className="gap-1.5"><ArrowLeft className="h-4 w-4" /> Back</Button> : <span /> }<Button onClick={onContinue} disabled={!canContinue} className="h-10 gap-1.5 px-5">{continueLabel} <ArrowRight className="h-4 w-4" /></Button></div>}
       </main>
     </div>
   );

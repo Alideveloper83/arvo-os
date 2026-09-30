@@ -12,6 +12,7 @@ export type OnboardingState = {
   goals: string[];
   tools: string[];
   project: {
+    id?: string;
     name: string;
     description: string;
     template: string;
