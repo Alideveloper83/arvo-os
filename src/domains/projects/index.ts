@@ -16,6 +16,7 @@ export { ProjectDetailScreen } from "./components/ProjectDetailScreen";
 export { ProjectMiniCard } from "./components/ProjectMiniCard";
 export { ProjectSnapshotCard } from "./components/ProjectSnapshotCard";
 export { ProjectNavGroups } from "./components/ProjectNavGroups";
+export { useProjectsState } from "./hooks/useProjectsState";
 
 export { initialProjects } from "./data/projects.mock";
 
