@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, ExternalLink, FolderKanban, Sparkles } from "lucide-react";
 import { auth, onboarding } from "@/infrastructure/auth";
@@ -116,14 +116,15 @@ export function AiSetupScreen() {
 }
 
 export function OnboardingCompleteScreen() {
-  const { state } = useStepState();
-  const { hydrated } = useStepState();
+  const navigate = useNavigate();
+  const { state, hydrated } = useStepState();
   const [finishing, setFinishing] = useState(false);
   const finish = () => {
     if (finishing) return;
     setFinishing(true);
     onboarding.set(state);
     auth.markOnboarded();
+    navigate({ to: "/home" });
   };
   return <OnboardingLayout step={6}>
     <div className="mx-auto max-w-xl py-10 text-center md:py-16">
@@ -131,7 +132,7 @@ export function OnboardingCompleteScreen() {
       <p className="mt-7 text-xs uppercase tracking-widest text-primary">Setup complete</p>
       <h1 className="mt-3 text-3xl font-semibold">Your project is ready.</h1>
       <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{state.project.name ? `${state.project.name} is waiting for you.` : "Step into Arvo and make your next move."}</p>
-      <Button asChild className="mt-8 gap-2" disabled={!hydrated || finishing}><Link to="/home" onClick={(event) => { if (!hydrated || finishing) { event.preventDefault(); return; } finish(); }}>Go to Home <Sparkles className="h-4 w-4" /></Link></Button>
+      <Button className="mt-8 gap-2" onClick={finish} disabled={!hydrated || finishing}>Go to Home <Sparkles className="h-4 w-4" /></Button>
     </div>
   </OnboardingLayout>;
 }
