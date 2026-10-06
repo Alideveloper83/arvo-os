@@ -33,7 +33,7 @@ export function ProjectMenuButton({ project, actions }: { project: Project; acti
 function ProjectMenuItems({ actions, pinned }: { actions: ProjectActions; pinned: boolean }) {
   const items: Array<[string, typeof FolderKanban, () => void]> = [
     ["Open", FolderKanban, actions.onOpen],
-    ["Open Builder", Hammer, actions.onOpenBuilder],
+    ["Open Forge", Hammer, actions.onOpenBuilder],
     ["Open Workspace", MessageSquare, actions.onOpenWorkspace],
   ];
   const restBefore: Array<[string, typeof FolderKanban, () => void]> = [
@@ -70,7 +70,7 @@ export function ProjectContextMenu({ actions, pinned, children }: { actions: Pro
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent className="w-52">
         <ContextMenuItem onClick={actions.onOpen}><FolderKanban className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onOpenBuilder}><Hammer className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open Builder</span></ContextMenuItem>
+        <ContextMenuItem onClick={actions.onOpenBuilder}><Hammer className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open Forge</span></ContextMenuItem>
         <ContextMenuItem onClick={actions.onOpenWorkspace}><MessageSquare className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open Workspace</span></ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onClick={actions.onRename}><Edit3 className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Rename</span></ContextMenuItem>

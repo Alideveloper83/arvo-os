@@ -5,7 +5,7 @@ export const sections: SettingsSection[] = [
   { id: "general", label: "General", icon: User },
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "ai", label: "AI", icon: Cpu },
-  { id: "builder", label: "Builder", icon: Wrench },
+  { id: "builder", label: "Forge", icon: Wrench },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "keyboard", label: "Keyboard", icon: KeyRound },
   { id: "connections", label: "Connections", icon: Plug },

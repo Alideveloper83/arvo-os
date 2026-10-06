@@ -11,24 +11,24 @@ export const initialCommandCenter: CommandCenterItem[] = [
 /** Rotating contextual insights shown under the greeting. */
 export const workspaceInsights: InsightItem[] = [
   { id: "i1", text: "2 projects need your review", tone: "warn", path: "/projects" },
-  { id: "i2", text: "1 build is waiting for approval", tone: "warn", path: "/builder" },
+  { id: "i2", text: "1 build is waiting for approval", tone: "warn", path: "/forge" },
   { id: "i3", text: "You have 3 unfinished tasks", tone: "info", path: "/projects" },
-  { id: "i4", text: "Your deployment completed successfully", tone: "success", path: "/builder" },
+  { id: "i4", text: "Your deployment completed successfully", tone: "success", path: "/forge" },
   { id: "i5", text: "All agents are idle and ready", tone: "info", path: "/workspace" },
 ];
 
 /** Actionable status chips (replaces passive stats). */
 export const actionableStatus: InsightItem[] = [
-  { id: "s1", text: "Design approval required", tone: "warn", path: "/builder" },
-  { id: "s2", text: "Backend generation ready", tone: "info", path: "/builder" },
+  { id: "s1", text: "Design approval required", tone: "warn", path: "/forge" },
+  { id: "s2", text: "Backend generation ready", tone: "info", path: "/forge" },
   { id: "s3", text: "Review PRD before continuing", tone: "warn", path: "/workspace" },
 ];
 
 export const initialFocus: FocusItem[] = [
   { id: "f1", title: "Review PRD", done: true, hint: "Student Budget Tracker", path: "/workspace" },
-  { id: "f2", title: "Approve Design Brief", done: false, hint: "Arvo Platform", path: "/builder" },
-  { id: "f3", title: "Generate Backend API", done: false, hint: "Builder · Development", path: "/builder" },
-  { id: "f4", title: "Deploy Preview Build", done: false, hint: "feature/builder-workspace", path: "/builder" },
+  { id: "f2", title: "Approve Design Brief", done: false, hint: "Arvo Platform", path: "/forge" },
+  { id: "f3", title: "Generate Backend API", done: false, hint: "Forge · Development", path: "/forge" },
+  { id: "f4", title: "Deploy Preview Build", done: false, hint: "feature/forge-workspace", path: "/forge" },
   { id: "f5", title: "Review Database Schema", done: false, hint: "arvo-core", path: "/projects" },
 ];
 

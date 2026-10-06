@@ -136,7 +136,7 @@ export const CONTEXT_MEMORY_ENTRIES: [string, string][] = [
 ];
 
 export const GOALS = [
-  "Ship Builder Workspace v1",
+  "Ship Forge Workspace v1",
   "Reduce onboarding to <2 min",
   "Hit 100 active builders",
 ];

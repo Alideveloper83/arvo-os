@@ -15,7 +15,7 @@ export function NotificationsScreen() {
     markRead(n.id);
     const path = n.kind === "deploy" || n.kind === "project" ? "/projects"
       : n.kind === "ai" ? "/workspace"
-      : n.kind === "task" ? "/builder"
+      : n.kind === "task" ? "/forge"
       : "/settings";
     navigate({ to: path });
   };

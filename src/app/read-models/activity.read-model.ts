@@ -33,15 +33,15 @@ export type ActivityItem = {
 };
 
 const activityFeed: ActivityItem[] = [
-  { id: "a1", kind: "deploy", text: "deployed", target: "arvo-landing", time: "2m", stamp: "2 minutes ago", bucket: "today", agent: "DevOps Agent", detail: "Production deploy completed in 48s. 0 failed checks, 12 edge regions updated.", path: "/builder" },
-  { id: "a2", kind: "task", text: "completed task", target: "Design review", time: "1h", stamp: "Today • 09:14 AM", bucket: "today", agent: "UI/UX Agent", detail: "Design review closed with 3 accepted suggestions and 1 deferred item.", path: "/builder" },
+  { id: "a1", kind: "deploy", text: "deployed", target: "arvo-landing", time: "2m", stamp: "2 minutes ago", bucket: "today", agent: "DevOps Agent", detail: "Production deploy completed in 48s. 0 failed checks, 12 edge regions updated.", path: "/forge" },
+  { id: "a2", kind: "task", text: "completed task", target: "Design review", time: "1h", stamp: "Today • 09:14 AM", bucket: "today", agent: "UI/UX Agent", detail: "Design review closed with 3 accepted suggestions and 1 deferred item.", path: "/forge" },
   { id: "a3", kind: "doc", text: "uploaded", target: "research-notes.pdf", time: "2h", stamp: "Today • 08:20 AM", bucket: "today", agent: "Research Agent", detail: "18 pages parsed and indexed into project memory.", path: "/workspace" },
   { id: "a4", kind: "ai", text: "agent finished", target: "Weekly digest", time: "3h", stamp: "Today • 07:02 AM", bucket: "today", agent: "PM Agent", detail: "Weekly digest generated across 3 active projects.", path: "/workspace" },
   { id: "a5", kind: "project", text: "created", target: "Onboarding flow", time: "5h", stamp: "Today • 05:40 AM", bucket: "today", agent: "PM Agent", detail: "New flow scaffolded with 6 screens and 2 empty states.", path: "/projects" },
-  { id: "a6", kind: "deploy", text: "preview built for", target: "feature/builder", time: "Yesterday", stamp: "Yesterday • 06:12 PM", bucket: "yesterday", agent: "DevOps Agent", detail: "Preview URL live for feature/builder-workspace.", path: "/builder" },
+  { id: "a6", kind: "deploy", text: "preview built for", target: "feature/forge", time: "Yesterday", stamp: "Yesterday • 06:12 PM", bucket: "yesterday", agent: "DevOps Agent", detail: "Preview URL live for feature/forge-workspace.", path: "/forge" },
   { id: "a7", kind: "ai", text: "drafted PRD for", target: "Budget Tracker", time: "Yesterday", stamp: "Yesterday • 11:35 AM", bucket: "yesterday", agent: "PM Agent", detail: "PRD v0.1 drafted — problem, users, goals, milestones.", path: "/workspace" },
   { id: "a8", kind: "task", text: "closed 4 tasks in", target: "ExamReady", time: "3d ago", stamp: "Tuesday", bucket: "week", agent: "QA Agent", detail: "Regression suite passed; 4 tasks auto-closed.", path: "/projects" },
-  { id: "a9", kind: "doc", text: "generated schema for", target: "arvo-core", time: "1w ago", stamp: "Last week", bucket: "older", agent: "Backend Agent", detail: "14 tables, RLS policies included.", path: "/builder" },
+  { id: "a9", kind: "doc", text: "generated schema for", target: "arvo-core", time: "1w ago", stamp: "Last week", bucket: "older", agent: "Backend Agent", detail: "14 tables, RLS policies included.", path: "/forge" },
 ];
 
 /** The full workspace activity stream, newest first. */

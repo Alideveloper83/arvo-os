@@ -13,6 +13,8 @@
  */
 export { ProjectsScreen } from "./components/ProjectsScreen";
 export { ProjectDetailScreen } from "./components/ProjectDetailScreen";
+export { ProjectShell } from "./components/ProjectShell";
+export { useProjectContext } from "./context/project-context";
 export { ProjectMiniCard } from "./components/ProjectMiniCard";
 export { ProjectSnapshotCard } from "./components/ProjectSnapshotCard";
 export { ProjectNavGroups } from "./components/ProjectNavGroups";

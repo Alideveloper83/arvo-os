@@ -12,7 +12,7 @@ export function SidebarNavItem({ item, active, collapsed }: { item: NavItem; act
         <SidebarMenuButton
           tooltip={`${item.title} — coming soon`}
           className="gap-2.5 cursor-default text-foreground/70 hover:text-foreground"
-          onClick={() => toast("Builder is coming soon ✨")}
+          onClick={() => toast("Forge is coming soon ✨")}
         >
           <item.icon className="h-4 w-4" />
           <span>{item.title}</span>
