@@ -117,6 +117,7 @@ export function AiSetupScreen() {
 
 export function OnboardingCompleteScreen() {
   const { state } = useStepState();
+  const { hydrated } = useStepState();
   const [finishing, setFinishing] = useState(false);
   const finish = () => {
     if (finishing) return;
@@ -130,7 +131,7 @@ export function OnboardingCompleteScreen() {
       <p className="mt-7 text-xs uppercase tracking-widest text-primary">Setup complete</p>
       <h1 className="mt-3 text-3xl font-semibold">Your project is ready.</h1>
       <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{state.project.name ? `${state.project.name} is waiting for you.` : "Step into Arvo and make your next move."}</p>
-      <Button asChild className="mt-8 gap-2" disabled={finishing}><Link to="/home" onClick={(event) => { if (finishing) { event.preventDefault(); return; } finish(); }}>Go to Home <Sparkles className="h-4 w-4" /></Link></Button>
+      <Button asChild className="mt-8 gap-2" disabled={!hydrated || finishing}><Link to="/home" onClick={(event) => { if (!hydrated || finishing) { event.preventDefault(); return; } finish(); }}>Go to Home <Sparkles className="h-4 w-4" /></Link></Button>
     </div>
   </OnboardingLayout>;
 }
