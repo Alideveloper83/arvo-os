@@ -17,7 +17,6 @@ export const ONBOARDING_STEPS = [
 export function OnboardingLayout({ step, children, canContinue = true, continueLabel = "Continue", onContinue }: { step: number; children: React.ReactNode; canContinue?: boolean; continueLabel?: string; onContinue?: () => void }) {
   const navigate = useNavigate();
   const previous = ONBOARDING_STEPS[step - 1];
-  const next = ONBOARDING_STEPS[step + 1];
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="absolute inset-0 bg-grid opacity-[0.06] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />

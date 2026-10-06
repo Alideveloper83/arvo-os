@@ -6,7 +6,14 @@ import { XosLogo } from "@/shared/components/xos-logo";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/complete")({
-  head: () => ({ meta: [{ title: "Welcome to Arvo" }] }),
+  head: () => ({ meta: [
+    { title: "Welcome to Arvo" },
+    { name: "description", content: "Your Arvo workspace is ready." },
+    { property: "og:title", content: "Welcome to Arvo" },
+    { property: "og:description", content: "Your Arvo workspace is ready." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Complete,
 });
 
