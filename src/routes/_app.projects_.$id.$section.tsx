@@ -16,7 +16,7 @@ function ProjectSectionPage() {
 
   if (section === "workspace") return <WorkspaceScreen />;
   if (section === "forge") return <BuilderScreen buildId={findProject(id)?.id ?? id} />;
-  if (section === "tasks") return <TasksScreen />;
+  if (section === "tasks") return <TasksScreen projectId={id} />;
   if (section === "knowledge") return <KnowledgeScreen />;
   return <ProjectSectionPlaceholder section={section} />;
 }

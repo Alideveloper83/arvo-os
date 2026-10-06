@@ -1,41 +1,34 @@
-import type { TaskColumnItem, TaskPriority } from "../types/task.types";
+import type { Task, TaskPriority, TaskStatus } from "../types/task.types";
 
-export const taskColumns: TaskColumnItem[] = [
-  {
-    name: "Backlog", count: 4,
-    tasks: [
-      { title: "Research vector DB providers", priority: "low", project: "Agent SDK", assignee: "JS", due: "Next week" },
-      { title: "Audit accessibility on landing", priority: "med", project: "Landing v2", assignee: "MC", due: "Friday" },
-      { title: "Draft public API spec", priority: "med", project: "API", assignee: "AK", due: "Jun 22" },
-      { title: "Sketch mobile widgets", priority: "low", project: "Mobile", assignee: "MC", due: "—" },
-    ],
-  },
-  {
-    name: "In progress", count: 3,
-    tasks: [
-      { title: "Build sidebar nav component", priority: "high", project: "Landing v2", assignee: "AK", due: "Today" },
-      { title: "Implement agent retry logic", priority: "high", project: "Agent SDK", assignee: "JS", due: "Tomorrow" },
-      { title: "Add knowledge embeddings worker", priority: "med", project: "Knowledge", assignee: "DR", due: "Jun 18" },
-    ],
-  },
-  {
-    name: "In review", count: 2,
-    tasks: [
-      { title: "Onboarding step transitions", priority: "med", project: "Onboarding", assignee: "JS", due: "Today" },
-      { title: "Skill graph zoom UX", priority: "low", project: "Knowledge", assignee: "MC", due: "Today" },
-    ],
-  },
-  {
-    name: "Done", count: 5,
-    tasks: [
-      { title: "Set up design tokens", priority: "high", project: "Landing v2", assignee: "AK", due: "Yesterday" },
-      { title: "Wire up auth pages", priority: "med", project: "Landing v2", assignee: "AK", due: "Yesterday" },
-    ],
-  },
-];
+export const statusLabels: Record<TaskStatus, string> = {
+  BACKLOG: "Backlog",
+  TODO: "Todo",
+  IN_PROGRESS: "In progress",
+  REVIEW: "In review",
+  DONE: "Done",
+};
 
 export const priorityColor: Record<TaskPriority, string> = {
-  high: "text-destructive",
-  med: "text-warning",
-  low: "text-muted-foreground",
+  LOW: "text-muted-foreground",
+  MEDIUM: "text-warning",
+  HIGH: "text-destructive",
+  URGENT: "text-destructive font-bold",
 };
+
+const stamp = "2026-10-01T09:00:00.000Z";
+
+/** Seed board; persisted to localStorage on first client interaction. */
+export const seedTasks: Task[] = [
+  { id: "t1", projectId: "p1", title: "Research vector DB providers", description: "", status: "BACKLOG", priority: "LOW", assigneeId: "JS", dueDate: "2026-10-12", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 0 },
+  { id: "t2", projectId: "p2", title: "Audit accessibility on landing", description: "", status: "BACKLOG", priority: "MEDIUM", assigneeId: "MC", dueDate: "2026-10-09", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 1 },
+  { id: "t3", projectId: "p1", title: "Draft public API spec", description: "", status: "TODO", priority: "MEDIUM", assigneeId: "AK", dueDate: "2026-10-15", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 0 },
+  { id: "t4", projectId: "p3", title: "Sketch mobile widgets", description: "", status: "TODO", priority: "LOW", assigneeId: "MC", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 1 },
+  { id: "t5", projectId: "p1", title: "Build sidebar nav component", description: "Collapsible icon rail + mobile sheet.", status: "IN_PROGRESS", priority: "HIGH", assigneeId: "AK", dueDate: "2026-10-06", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 0 },
+  { id: "t6", projectId: "p1", title: "Wire up project routes", description: "", status: "IN_PROGRESS", priority: "HIGH", assigneeId: "AK", dueDate: "2026-10-06", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 1, parentTaskId: "t5" },
+  { id: "t7", projectId: "p1", title: "Add nav active states", description: "", status: "BACKLOG", priority: "MEDIUM", assigneeId: "AK", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 2, parentTaskId: "t5" },
+  { id: "t8", projectId: "p2", title: "Implement agent retry logic", description: "", status: "IN_PROGRESS", priority: "HIGH", assigneeId: "JS", dueDate: "2026-10-07", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 2 },
+  { id: "t9", projectId: "p2", title: "Add knowledge embeddings worker", description: "", status: "REVIEW", priority: "MEDIUM", assigneeId: "DR", dueDate: "2026-10-10", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 0 },
+  { id: "t10", projectId: "p3", title: "Onboarding step transitions", description: "", status: "REVIEW", priority: "MEDIUM", assigneeId: "JS", dueDate: "2026-10-06", createdAt: stamp, updatedAt: stamp, completedAt: null, order: 1 },
+  { id: "t11", projectId: "p1", title: "Set up design tokens", description: "", status: "DONE", priority: "HIGH", assigneeId: "AK", dueDate: "2026-10-01", createdAt: stamp, updatedAt: stamp, completedAt: stamp, order: 0 },
+  { id: "t12", projectId: "p1", title: "Wire up auth pages", description: "", status: "DONE", priority: "MEDIUM", assigneeId: "AK", dueDate: "2026-10-01", createdAt: stamp, updatedAt: stamp, completedAt: stamp, order: 1 },
+];
