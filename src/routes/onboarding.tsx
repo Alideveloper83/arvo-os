@@ -10,6 +10,8 @@ export const Route = createFileRoute("/onboarding")({
     { name: "description", content: "Set up your Arvo project around the way you work." },
     { property: "og:title", content: "Set up Arvo — Arvo" },
     { property: "og:description", content: "Set up your Arvo project around the way you work." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: OnboardingFrame,
 });
