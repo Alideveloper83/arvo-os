@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "@/shared/ui/button";
 import { initialTasks } from "../data/projects.mock";
 import { findProject } from "../state/project-store";
@@ -7,6 +7,7 @@ import { ProjectShell } from "./ProjectShell";
 
 export function ProjectDetailScreen({ id }: { id: string }) {
   const navigate = useNavigate();
+  const { section } = useParams({ strict: false }) as { section?: string };
   const project = findProject(id);
 
   if (!project) {
@@ -19,8 +20,12 @@ export function ProjectDetailScreen({ id }: { id: string }) {
   }
 
   return (
-    <ProjectShell project={project} active="">
-      <ProjectOverview project={project} tasks={initialTasks.filter((task) => task.projectId === project.id)} />
+    <ProjectShell project={project} active={section ?? ""}>
+      {section ? (
+        <Outlet />
+      ) : (
+        <ProjectOverview project={project} tasks={initialTasks.filter((task) => task.projectId === project.id)} />
+      )}
     </ProjectShell>
   );
 }

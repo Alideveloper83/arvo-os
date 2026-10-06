@@ -5,7 +5,7 @@ import { SidebarNavItem } from "./SidebarNavItem";
 export function SidebarNav({ pathname, collapsed }: { pathname: string; collapsed: boolean }) {
   return (
     <>
-      {["ArVO", "OS", "Utility"].map((section) => (
+      {Array.from(new Set(nav.map((item) => item.section))).map((section) => (
         <SidebarGroup key={section}>
           {!collapsed && <SidebarGroupLabel className="px-2 text-[10px] uppercase tracking-wider text-muted-foreground/70">{section}</SidebarGroupLabel>}
           <SidebarGroupContent>

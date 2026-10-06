@@ -47,7 +47,7 @@ export function ProjectShell({ project, active, children }: { project: Project; 
             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Project actions"><span aria-hidden>•••</span></Button>
           </div>
         </div>
-        <nav aria-label={`${project.name} project navigation`} className="mt-4 flex gap-1 overflow-x-auto pb-0.5">
+        <nav aria-label={`${project.name} project navigation`} className="mt-4 flex gap-1 overflow-x-auto pb-0.5 [scrollbar-width:thin] [scrollbar-color:var(--color-input)_transparent] [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--color-input)]">
           {PROJECT_SECTIONS.map(({ path, label, Icon }) => (
             <Link
               key={label}

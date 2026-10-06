@@ -1,7 +1,7 @@
 import type { CommandCenterItem, FocusItem, InsightItem } from "../types/home.types";
 
 export const initialCommandCenter: CommandCenterItem[] = [
-  { id: "cc1", agent: "Frontend Agent", title: "Builder Agent completed Authentication", detail: "OAuth + magic link wired · Student Budget Tracker", time: "12m", kind: "ai", suggested: { label: "Continue Dashboard", path: "/workspace" } },
+  { id: "cc1", agent: "Frontend Agent", title: "Forge Agent completed Authentication", detail: "OAuth + magic link wired · Student Budget Tracker", time: "12m", kind: "ai", suggested: { label: "Open Workspace", path: "/workspace" } },
   { id: "cc2", agent: "Research Agent", title: "Research Agent found 4 competitors", detail: "Notion AI, Raycast AI, Cursor, Linear", time: "1h", kind: "research", suggested: { label: "Review findings", path: "/workspace" } },
   { id: "cc3", agent: "DevOps Agent", title: "Deployment succeeded", detail: "arvo-landing → production · 2m ago", time: "2m", kind: "deploy", suggested: { label: "Open production", path: "/projects" } },
   { id: "cc4", agent: "PM Agent", title: "PRD ready for review", detail: "Student Budget Tracker — PRD v0.1 drafted", time: "3h", kind: "review", suggested: { label: "Review PRD", path: "/workspace" } },
