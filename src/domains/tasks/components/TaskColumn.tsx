@@ -1,8 +1,7 @@
 import { useState, type DragEvent } from "react";
 import { Plus } from "lucide-react";
-import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { statusLabels } from "../data/tasks.mock";
+import { statusDot, statusLabels } from "../data/tasks.mock";
 import type { Task, TaskStatus } from "../types/task.types";
 import { TaskCard } from "./TaskCard";
 
@@ -20,6 +19,7 @@ export function TaskColumn({ column, draggingId, showProject, subtasksOf, onDrop
 }) {
   const { status, tasks } = column;
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const [isOver, setIsOver] = useState(false);
 
   const indexFromEvent = (e: DragEvent<HTMLElement>, i: number) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -29,17 +29,21 @@ export function TaskColumn({ column, draggingId, showProject, subtasksOf, onDrop
   const commitDrop = () => {
     if (draggingId) onDropTask(status, dropIndex ?? tasks.length);
     setDropIndex(null);
+    setIsOver(false);
   };
 
-  const indicator = <div className="h-0.5 rounded-full bg-primary/60" />;
+  const indicator = <div className="my-0.5 h-0.5 rounded-full bg-primary/60" />;
 
   return (
     <div
-      className="w-72 flex flex-col rounded-xl border border-border bg-muted/20"
+      className={`flex max-h-full w-72 shrink-0 snap-start flex-col self-start rounded-lg bg-card/40 transition-shadow duration-150 ${
+        isOver && draggingId ? "ring-1 ring-inset ring-primary/25" : ""
+      }`}
       onDragOver={(e) => {
         if (!draggingId) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = "move";
+        setIsOver(true);
       }}
       onDrop={(e) => {
         if (!draggingId) return;
@@ -47,17 +51,29 @@ export function TaskColumn({ column, draggingId, showProject, subtasksOf, onDrop
         commitDrop();
       }}
       onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropIndex(null);
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setDropIndex(null);
+          setIsOver(false);
+        }
       }}
     >
-      <div className="flex items-center justify-between px-3 py-2.5 border-b border-border">
-        <div className="flex items-center gap-2">
-          <h3 className="text-xs font-medium uppercase tracking-wider">{statusLabels[status]}</h3>
-          <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">{tasks.length}</Badge>
+      <div className="flex shrink-0 items-center justify-between px-2.5 pb-1.5 pt-2">
+        <div className="flex items-center gap-1.5 text-xs">
+          <span className={`h-1.5 w-1.5 rounded-full ${statusDot[status]}`} aria-hidden="true" />
+          <h3 className="font-medium">{statusLabels[status]}</h3>
+          <span className="text-muted-foreground">· {tasks.length}</span>
         </div>
-        <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={`New task in ${statusLabels[status]}`} onClick={() => onAdd(status)}><Plus className="h-3 w-3" /></Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-5 w-5 text-muted-foreground transition-colors duration-150 hover:text-foreground"
+          aria-label={`New task in ${statusLabels[status]}`}
+          onClick={() => onAdd(status)}
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </Button>
       </div>
-      <div className="flex-1 overflow-y-auto p-2 space-y-2">
+      <div className="min-h-0 space-y-1.5 overflow-y-auto px-1.5 pb-2 [scrollbar-width:thin] [scrollbar-color:var(--color-input)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--color-input)]">
         {tasks.map((task, i) => (
           <div
             key={task.id}
@@ -72,6 +88,7 @@ export function TaskColumn({ column, draggingId, showProject, subtasksOf, onDrop
               task={task}
               subtasks={subtasksOf(task.id)}
               showProject={showProject}
+              isDragging={draggingId === task.id}
               onDragStart={() => onCardDragStart(task.id)}
               onDragEnd={onCardDragEnd}
               onToggle={() => onToggleDone(task.id)}
@@ -81,8 +98,16 @@ export function TaskColumn({ column, draggingId, showProject, subtasksOf, onDrop
         ))}
         {dropIndex === tasks.length && tasks.length > 0 && indicator}
         {tasks.length === 0 && (
-          <div className="min-h-16 rounded-lg border border-dashed border-border/60">
+          <div className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border/50 p-3 text-center">
             {dropIndex !== null && indicator}
+            <p className="text-[11px] text-muted-foreground">Nothing here yet</p>
+            <button
+              type="button"
+              className="text-[11px] font-medium text-primary underline-offset-2 transition-colors duration-150 hover:underline"
+              onClick={() => onAdd(status)}
+            >
+              New Task
+            </button>
           </div>
         )}
       </div>

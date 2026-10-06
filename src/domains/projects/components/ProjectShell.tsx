@@ -23,11 +23,13 @@ export const PROJECT_SECTIONS = [
 
 export function ProjectShell({ project, active, children }: { project: Project; active: string; children: ReactNode }) {
   const health = healthMap[project.health];
+  // The tasks board manages its own height; pin it to the remaining viewport instead of growing the page.
+  const fitTasks = active === "tasks";
 
   return (
     <ProjectProvider project={project}>
-      <div>
-      <div className="border-b border-border px-4 sm:px-6 pt-4 pb-3">
+      <div className={fitTasks ? "flex h-full min-h-0 flex-col" : undefined}>
+      <div className="shrink-0 border-b border-border px-4 pb-3 pt-4 sm:px-6">
         <Link to="/projects" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3 w-3" /> All projects
         </Link>
@@ -61,7 +63,7 @@ export function ProjectShell({ project, active, children }: { project: Project; 
           ))}
         </nav>
       </div>
-      <div className="px-4 sm:px-6 py-5">{children}</div>
+      <div className={fitTasks ? "min-h-0 flex-1 px-4 pb-3 pt-3 sm:px-6" : "px-4 py-5 sm:px-6"}>{children}</div>
       </div>
     </ProjectProvider>
   );

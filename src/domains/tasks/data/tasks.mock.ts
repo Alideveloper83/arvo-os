@@ -2,17 +2,39 @@ import type { Task, TaskPriority, TaskStatus } from "../types/task.types";
 
 export const statusLabels: Record<TaskStatus, string> = {
   BACKLOG: "Backlog",
-  TODO: "Todo",
-  IN_PROGRESS: "In progress",
-  REVIEW: "In review",
+  TODO: "To Do",
+  IN_PROGRESS: "In Progress",
+  REVIEW: "Review",
   DONE: "Done",
 };
 
 export const priorityColor: Record<TaskPriority, string> = {
   LOW: "text-muted-foreground",
-  MEDIUM: "text-warning",
-  HIGH: "text-destructive",
-  URGENT: "text-destructive font-bold",
+  MEDIUM: "text-warning/90",
+  HIGH: "text-destructive/80",
+  URGENT: "text-destructive",
+};
+
+export const priorityLabel: Record<TaskPriority, string> = {
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
+  URGENT: "Urgent",
+};
+
+export const priorityRank: Record<TaskPriority, number> = {
+  LOW: 0,
+  MEDIUM: 1,
+  HIGH: 2,
+  URGENT: 3,
+};
+
+export const statusDot: Record<TaskStatus, string> = {
+  BACKLOG: "bg-muted-foreground/30",
+  TODO: "bg-muted-foreground/60",
+  IN_PROGRESS: "bg-warning",
+  REVIEW: "bg-primary/70",
+  DONE: "bg-success",
 };
 
 const stamp = "2026-10-01T09:00:00.000Z";
