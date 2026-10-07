@@ -6,7 +6,14 @@ import { XosLogo } from "@/shared/components/xos-logo";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/complete")({
-  head: () => ({ meta: [{ title: "Welcome to Arvo" }] }),
+  head: () => ({ meta: [
+    { title: "Welcome to Arvo" },
+    { name: "description", content: "Your Arvo workspace is ready." },
+    { property: "og:title", content: "Welcome to Arvo" },
+    { property: "og:description", content: "Your Arvo workspace is ready." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Complete,
 });
 
@@ -43,7 +50,7 @@ function Complete() {
           <p className="mt-4 max-w-md mx-auto text-base text-muted-foreground">
             Your operating system is ready.
           </p>
-          <Button size="lg" className="mt-8 h-12 px-8 gap-2 shadow-glow" onClick={() => navigate({ to: "/dashboard" })}>
+          <Button size="lg" className="mt-8 h-12 px-8 gap-2 shadow-glow" onClick={() => navigate({ to: "/home" })}>
             Enter Arvo <ArrowRight className="h-4 w-4" />
           </Button>
         </div>

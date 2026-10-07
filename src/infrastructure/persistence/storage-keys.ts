@@ -36,6 +36,14 @@ export const storageKeys = {
 
   notifications: key("notifications"),
 
+  projects: {
+    created: key("projects", "created"),
+  },
+
+  tasks: {
+    board: key("tasks"),
+  },
+
   commandPalette: {
     recents: key("cmd-recents"),
     history: key("cmd-history"),

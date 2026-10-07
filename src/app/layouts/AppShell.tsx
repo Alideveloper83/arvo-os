@@ -10,7 +10,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
-        <div className="flex flex-1 flex-col min-w-0">
+        <div className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <TopBar />
           <ShellContextMenu>{children}</ShellContextMenu>
         </div>

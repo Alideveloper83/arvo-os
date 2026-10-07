@@ -19,6 +19,13 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as CompleteRouteImport } from './routes/complete'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OnboardingWelcomeRouteImport } from './routes/onboarding/welcome'
+import { Route as OnboardingRoleRouteImport } from './routes/onboarding/role'
+import { Route as OnboardingProjectRouteImport } from './routes/onboarding/project'
+import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
+import { Route as OnboardingConnectToolsRouteImport } from './routes/onboarding/connect-tools'
+import { Route as OnboardingCompleteRouteImport } from './routes/onboarding/complete'
+import { Route as OnboardingAiSetupRouteImport } from './routes/onboarding/ai-setup'
 import { Route as AppWorkspaceRouteImport } from './routes/_app.workspace'
 import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as AppSkillsRouteImport } from './routes/_app.skills'
@@ -26,16 +33,23 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppProjectsRouteImport } from './routes/_app.projects'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
+import { Route as AppMemoryRouteImport } from './routes/_app.memory'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppForgeRouteImport } from './routes/_app.forge'
+import { Route as AppDeploymentsRouteImport } from './routes/_app.deployments'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppConnectionsRouteImport } from './routes/_app.connections'
 import { Route as AppBuilderRouteImport } from './routes/_app.builder'
 import { Route as AppAssistantRouteImport } from './routes/_app.assistant'
+import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as AppProjectsIdRouteImport } from './routes/_app.projects_.$id'
+import { Route as AppForgeIdRouteImport } from './routes/_app.forge_.$id'
 import { Route as AppBuilderIdRouteImport } from './routes/_app.builder_.$id'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as AppProjectsIdSectionRouteImport } from './routes/_app.projects_.$id.$section'
 
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
@@ -86,6 +100,41 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingWelcomeRoute = OnboardingWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingRoleRoute = OnboardingRoleRouteImport.update({
+  id: '/role',
+  path: '/role',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingProjectRoute = OnboardingProjectRouteImport.update({
+  id: '/project',
+  path: '/project',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingGoalsRoute = OnboardingGoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingConnectToolsRoute = OnboardingConnectToolsRouteImport.update({
+  id: '/connect-tools',
+  path: '/connect-tools',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingCompleteRoute = OnboardingCompleteRouteImport.update({
+  id: '/complete',
+  path: '/complete',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingAiSetupRoute = OnboardingAiSetupRouteImport.update({
+  id: '/ai-setup',
+  path: '/ai-setup',
+  getParentRoute: () => OnboardingRoute,
+} as any)
 const AppWorkspaceRoute = AppWorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
@@ -121,6 +170,11 @@ const AppNotificationsRoute = AppNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMemoryRoute = AppMemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
   id: '/knowledge',
   path: '/knowledge',
@@ -131,9 +185,24 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRoute,
 } as any)
+const AppForgeRoute = AppForgeRouteImport.update({
+  id: '/forge',
+  path: '/forge',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDeploymentsRoute = AppDeploymentsRouteImport.update({
+  id: '/deployments',
+  path: '/deployments',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectionsRoute = AppConnectionsRouteImport.update({
+  id: '/connections',
+  path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBuilderRoute = AppBuilderRouteImport.update({
@@ -144,6 +213,11 @@ const AppBuilderRoute = AppBuilderRouteImport.update({
 const AppAssistantRoute = AppAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsRoute = AppAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -163,6 +237,11 @@ const AppProjectsIdRoute = AppProjectsIdRouteImport.update({
   path: '/projects/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppForgeIdRoute = AppForgeIdRouteImport.update({
+  id: '/forge_/$id',
+  path: '/forge/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBuilderIdRoute = AppBuilderIdRouteImport.update({
   id: '/builder_/$id',
   path: '/builder/$id',
@@ -174,6 +253,11 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AppProjectsIdSectionRoute = AppProjectsIdSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AppProjectsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -182,16 +266,21 @@ export interface FileRoutesByFullPath {
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/onboarding': typeof OnboardingRoute
+  '/onboarding': typeof OnboardingRouteWithChildren
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/agents': typeof AppAgentsRoute
   '/assistant': typeof AppAssistantRoute
   '/builder': typeof AppBuilderRoute
+  '/connections': typeof AppConnectionsRoute
   '/dashboard': typeof AppDashboardRoute
+  '/deployments': typeof AppDeploymentsRoute
+  '/forge': typeof AppForgeRoute
   '/home': typeof AppHomeRoute
   '/knowledge': typeof AppKnowledgeRoute
+  '/memory': typeof AppMemoryRoute
   '/notifications': typeof AppNotificationsRoute
   '/profile': typeof AppProfileRoute
   '/projects': typeof AppProjectsRoute
@@ -199,9 +288,18 @@ export interface FileRoutesByFullPath {
   '/skills': typeof AppSkillsRoute
   '/tasks': typeof AppTasksRoute
   '/workspace': typeof AppWorkspaceRoute
+  '/onboarding/ai-setup': typeof OnboardingAiSetupRoute
+  '/onboarding/complete': typeof OnboardingCompleteRoute
+  '/onboarding/connect-tools': typeof OnboardingConnectToolsRoute
+  '/onboarding/goals': typeof OnboardingGoalsRoute
+  '/onboarding/project': typeof OnboardingProjectRoute
+  '/onboarding/role': typeof OnboardingRoleRoute
+  '/onboarding/welcome': typeof OnboardingWelcomeRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/builder/$id': typeof AppBuilderIdRoute
-  '/projects/$id': typeof AppProjectsIdRoute
+  '/forge/$id': typeof AppForgeIdRoute
+  '/projects/$id': typeof AppProjectsIdRouteWithChildren
+  '/projects/$id/$section': typeof AppProjectsIdSectionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -210,16 +308,21 @@ export interface FileRoutesByTo {
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/onboarding': typeof OnboardingRoute
+  '/onboarding': typeof OnboardingRouteWithChildren
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/agents': typeof AppAgentsRoute
   '/assistant': typeof AppAssistantRoute
   '/builder': typeof AppBuilderRoute
+  '/connections': typeof AppConnectionsRoute
   '/dashboard': typeof AppDashboardRoute
+  '/deployments': typeof AppDeploymentsRoute
+  '/forge': typeof AppForgeRoute
   '/home': typeof AppHomeRoute
   '/knowledge': typeof AppKnowledgeRoute
+  '/memory': typeof AppMemoryRoute
   '/notifications': typeof AppNotificationsRoute
   '/profile': typeof AppProfileRoute
   '/projects': typeof AppProjectsRoute
@@ -227,9 +330,18 @@ export interface FileRoutesByTo {
   '/skills': typeof AppSkillsRoute
   '/tasks': typeof AppTasksRoute
   '/workspace': typeof AppWorkspaceRoute
+  '/onboarding/ai-setup': typeof OnboardingAiSetupRoute
+  '/onboarding/complete': typeof OnboardingCompleteRoute
+  '/onboarding/connect-tools': typeof OnboardingConnectToolsRoute
+  '/onboarding/goals': typeof OnboardingGoalsRoute
+  '/onboarding/project': typeof OnboardingProjectRoute
+  '/onboarding/role': typeof OnboardingRoleRoute
+  '/onboarding/welcome': typeof OnboardingWelcomeRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/builder/$id': typeof AppBuilderIdRoute
-  '/projects/$id': typeof AppProjectsIdRoute
+  '/forge/$id': typeof AppForgeIdRoute
+  '/projects/$id': typeof AppProjectsIdRouteWithChildren
+  '/projects/$id/$section': typeof AppProjectsIdSectionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -240,16 +352,21 @@ export interface FileRoutesById {
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/onboarding': typeof OnboardingRoute
+  '/onboarding': typeof OnboardingRouteWithChildren
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/_app/agents': typeof AppAgentsRoute
   '/_app/assistant': typeof AppAssistantRoute
   '/_app/builder': typeof AppBuilderRoute
+  '/_app/connections': typeof AppConnectionsRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/deployments': typeof AppDeploymentsRoute
+  '/_app/forge': typeof AppForgeRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/knowledge': typeof AppKnowledgeRoute
+  '/_app/memory': typeof AppMemoryRoute
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/projects': typeof AppProjectsRoute
@@ -257,9 +374,18 @@ export interface FileRoutesById {
   '/_app/skills': typeof AppSkillsRoute
   '/_app/tasks': typeof AppTasksRoute
   '/_app/workspace': typeof AppWorkspaceRoute
+  '/onboarding/ai-setup': typeof OnboardingAiSetupRoute
+  '/onboarding/complete': typeof OnboardingCompleteRoute
+  '/onboarding/connect-tools': typeof OnboardingConnectToolsRoute
+  '/onboarding/goals': typeof OnboardingGoalsRoute
+  '/onboarding/project': typeof OnboardingProjectRoute
+  '/onboarding/role': typeof OnboardingRoleRoute
+  '/onboarding/welcome': typeof OnboardingWelcomeRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_app/builder_/$id': typeof AppBuilderIdRoute
-  '/_app/projects_/$id': typeof AppProjectsIdRoute
+  '/_app/forge_/$id': typeof AppForgeIdRoute
+  '/_app/projects_/$id': typeof AppProjectsIdRouteWithChildren
+  '/_app/projects_/$id/$section': typeof AppProjectsIdSectionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -275,11 +401,16 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/agents'
     | '/assistant'
     | '/builder'
+    | '/connections'
     | '/dashboard'
+    | '/deployments'
+    | '/forge'
     | '/home'
     | '/knowledge'
+    | '/memory'
     | '/notifications'
     | '/profile'
     | '/projects'
@@ -287,9 +418,18 @@ export interface FileRouteTypes {
     | '/skills'
     | '/tasks'
     | '/workspace'
+    | '/onboarding/ai-setup'
+    | '/onboarding/complete'
+    | '/onboarding/connect-tools'
+    | '/onboarding/goals'
+    | '/onboarding/project'
+    | '/onboarding/role'
+    | '/onboarding/welcome'
     | '/.mcp/invoke-tool/$tool'
     | '/builder/$id'
+    | '/forge/$id'
     | '/projects/$id'
+    | '/projects/$id/$section'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -303,11 +443,16 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/agents'
     | '/assistant'
     | '/builder'
+    | '/connections'
     | '/dashboard'
+    | '/deployments'
+    | '/forge'
     | '/home'
     | '/knowledge'
+    | '/memory'
     | '/notifications'
     | '/profile'
     | '/projects'
@@ -315,9 +460,18 @@ export interface FileRouteTypes {
     | '/skills'
     | '/tasks'
     | '/workspace'
+    | '/onboarding/ai-setup'
+    | '/onboarding/complete'
+    | '/onboarding/connect-tools'
+    | '/onboarding/goals'
+    | '/onboarding/project'
+    | '/onboarding/role'
+    | '/onboarding/welcome'
     | '/.mcp/invoke-tool/$tool'
     | '/builder/$id'
+    | '/forge/$id'
     | '/projects/$id'
+    | '/projects/$id/$section'
   id:
     | '__root__'
     | '/'
@@ -332,11 +486,16 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/_app/agents'
     | '/_app/assistant'
     | '/_app/builder'
+    | '/_app/connections'
     | '/_app/dashboard'
+    | '/_app/deployments'
+    | '/_app/forge'
     | '/_app/home'
     | '/_app/knowledge'
+    | '/_app/memory'
     | '/_app/notifications'
     | '/_app/profile'
     | '/_app/projects'
@@ -344,9 +503,18 @@ export interface FileRouteTypes {
     | '/_app/skills'
     | '/_app/tasks'
     | '/_app/workspace'
+    | '/onboarding/ai-setup'
+    | '/onboarding/complete'
+    | '/onboarding/connect-tools'
+    | '/onboarding/goals'
+    | '/onboarding/project'
+    | '/onboarding/role'
+    | '/onboarding/welcome'
     | '/.mcp/invoke-tool/$tool'
     | '/_app/builder_/$id'
+    | '/_app/forge_/$id'
     | '/_app/projects_/$id'
+    | '/_app/projects_/$id/$section'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -357,7 +525,7 @@ export interface RootRouteChildren {
   LandingRoute: typeof LandingRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
-  OnboardingRoute: typeof OnboardingRoute
+  OnboardingRoute: typeof OnboardingRouteWithChildren
   SignupRoute: typeof SignupRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
@@ -437,6 +605,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding/welcome': {
+      id: '/onboarding/welcome'
+      path: '/welcome'
+      fullPath: '/onboarding/welcome'
+      preLoaderRoute: typeof OnboardingWelcomeRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
+    '/onboarding/role': {
+      id: '/onboarding/role'
+      path: '/role'
+      fullPath: '/onboarding/role'
+      preLoaderRoute: typeof OnboardingRoleRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
+    '/onboarding/project': {
+      id: '/onboarding/project'
+      path: '/project'
+      fullPath: '/onboarding/project'
+      preLoaderRoute: typeof OnboardingProjectRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
+    '/onboarding/goals': {
+      id: '/onboarding/goals'
+      path: '/goals'
+      fullPath: '/onboarding/goals'
+      preLoaderRoute: typeof OnboardingGoalsRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
+    '/onboarding/connect-tools': {
+      id: '/onboarding/connect-tools'
+      path: '/connect-tools'
+      fullPath: '/onboarding/connect-tools'
+      preLoaderRoute: typeof OnboardingConnectToolsRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
+    '/onboarding/complete': {
+      id: '/onboarding/complete'
+      path: '/complete'
+      fullPath: '/onboarding/complete'
+      preLoaderRoute: typeof OnboardingCompleteRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
+    '/onboarding/ai-setup': {
+      id: '/onboarding/ai-setup'
+      path: '/ai-setup'
+      fullPath: '/onboarding/ai-setup'
+      preLoaderRoute: typeof OnboardingAiSetupRouteImport
+      parentRoute: typeof OnboardingRoute
+    }
     '/_app/workspace': {
       id: '/_app/workspace'
       path: '/workspace'
@@ -486,6 +703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNotificationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/memory': {
+      id: '/_app/memory'
+      path: '/memory'
+      fullPath: '/memory'
+      preLoaderRoute: typeof AppMemoryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/knowledge': {
       id: '/_app/knowledge'
       path: '/knowledge'
@@ -500,11 +724,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/forge': {
+      id: '/_app/forge'
+      path: '/forge'
+      fullPath: '/forge'
+      preLoaderRoute: typeof AppForgeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/deployments': {
+      id: '/_app/deployments'
+      path: '/deployments'
+      fullPath: '/deployments'
+      preLoaderRoute: typeof AppDeploymentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connections': {
+      id: '/_app/connections'
+      path: '/connections'
+      fullPath: '/connections'
+      preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/builder': {
@@ -519,6 +764,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AppAssistantRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents': {
+      id: '/_app/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AppAgentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/.well-known/oauth-protected-resource': {
@@ -542,6 +794,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/forge_/$id': {
+      id: '/_app/forge_/$id'
+      path: '/forge/$id'
+      fullPath: '/forge/$id'
+      preLoaderRoute: typeof AppForgeIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/builder_/$id': {
       id: '/_app/builder_/$id'
       path: '/builder/$id'
@@ -556,15 +815,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/projects_/$id/$section': {
+      id: '/_app/projects_/$id/$section'
+      path: '/$section'
+      fullPath: '/projects/$id/$section'
+      preLoaderRoute: typeof AppProjectsIdSectionRouteImport
+      parentRoute: typeof AppProjectsIdRoute
+    }
   }
 }
 
+interface AppProjectsIdRouteChildren {
+  AppProjectsIdSectionRoute: typeof AppProjectsIdSectionRoute
+}
+
+const AppProjectsIdRouteChildren: AppProjectsIdRouteChildren = {
+  AppProjectsIdSectionRoute: AppProjectsIdSectionRoute,
+}
+
+const AppProjectsIdRouteWithChildren = AppProjectsIdRoute._addFileChildren(
+  AppProjectsIdRouteChildren,
+)
+
 interface AppRouteChildren {
+  AppAgentsRoute: typeof AppAgentsRoute
   AppAssistantRoute: typeof AppAssistantRoute
   AppBuilderRoute: typeof AppBuilderRoute
+  AppConnectionsRoute: typeof AppConnectionsRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppDeploymentsRoute: typeof AppDeploymentsRoute
+  AppForgeRoute: typeof AppForgeRoute
   AppHomeRoute: typeof AppHomeRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
+  AppMemoryRoute: typeof AppMemoryRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppProfileRoute: typeof AppProfileRoute
   AppProjectsRoute: typeof AppProjectsRoute
@@ -573,15 +856,21 @@ interface AppRouteChildren {
   AppTasksRoute: typeof AppTasksRoute
   AppWorkspaceRoute: typeof AppWorkspaceRoute
   AppBuilderIdRoute: typeof AppBuilderIdRoute
-  AppProjectsIdRoute: typeof AppProjectsIdRoute
+  AppForgeIdRoute: typeof AppForgeIdRoute
+  AppProjectsIdRoute: typeof AppProjectsIdRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAgentsRoute: AppAgentsRoute,
   AppAssistantRoute: AppAssistantRoute,
   AppBuilderRoute: AppBuilderRoute,
+  AppConnectionsRoute: AppConnectionsRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppDeploymentsRoute: AppDeploymentsRoute,
+  AppForgeRoute: AppForgeRoute,
   AppHomeRoute: AppHomeRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,
+  AppMemoryRoute: AppMemoryRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppProfileRoute: AppProfileRoute,
   AppProjectsRoute: AppProjectsRoute,
@@ -590,10 +879,35 @@ const AppRouteChildren: AppRouteChildren = {
   AppTasksRoute: AppTasksRoute,
   AppWorkspaceRoute: AppWorkspaceRoute,
   AppBuilderIdRoute: AppBuilderIdRoute,
-  AppProjectsIdRoute: AppProjectsIdRoute,
+  AppForgeIdRoute: AppForgeIdRoute,
+  AppProjectsIdRoute: AppProjectsIdRouteWithChildren,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface OnboardingRouteChildren {
+  OnboardingAiSetupRoute: typeof OnboardingAiSetupRoute
+  OnboardingCompleteRoute: typeof OnboardingCompleteRoute
+  OnboardingConnectToolsRoute: typeof OnboardingConnectToolsRoute
+  OnboardingGoalsRoute: typeof OnboardingGoalsRoute
+  OnboardingProjectRoute: typeof OnboardingProjectRoute
+  OnboardingRoleRoute: typeof OnboardingRoleRoute
+  OnboardingWelcomeRoute: typeof OnboardingWelcomeRoute
+}
+
+const OnboardingRouteChildren: OnboardingRouteChildren = {
+  OnboardingAiSetupRoute: OnboardingAiSetupRoute,
+  OnboardingCompleteRoute: OnboardingCompleteRoute,
+  OnboardingConnectToolsRoute: OnboardingConnectToolsRoute,
+  OnboardingGoalsRoute: OnboardingGoalsRoute,
+  OnboardingProjectRoute: OnboardingProjectRoute,
+  OnboardingRoleRoute: OnboardingRoleRoute,
+  OnboardingWelcomeRoute: OnboardingWelcomeRoute,
+}
+
+const OnboardingRouteWithChildren = OnboardingRoute._addFileChildren(
+  OnboardingRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -603,7 +917,7 @@ const rootRouteChildren: RootRouteChildren = {
   LandingRoute: LandingRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
-  OnboardingRoute: OnboardingRoute,
+  OnboardingRoute: OnboardingRouteWithChildren,
   SignupRoute: SignupRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,

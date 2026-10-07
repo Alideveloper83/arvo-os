@@ -11,7 +11,7 @@ const ITEMS: { key: keyof typeof CONN_DEFAULTS; name: string; desc: string }[] =
   { key: "github", name: "GitHub", desc: "Sync code and pull requests." },
   { key: "vercel", name: "Vercel", desc: "One-click deploys." },
   { key: "supabase", name: "Supabase", desc: "Managed Postgres and auth." },
-  { key: "figma", name: "Figma", desc: "Import designs into the Builder." },
+  { key: "figma", name: "Figma", desc: "Import designs into Forge." },
 ];
 
 export function ConnectionsSection() {

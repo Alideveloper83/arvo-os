@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { initialProjects, type Project } from "@/domains/projects";
+import type { Project } from "@/domains/projects";
+import { getProjects, findProject as findStoredProject } from "@/domains/projects/state/project-store";
 
 /**
  * Application-level read model for projects.
@@ -22,7 +23,7 @@ export type ProjectStats = {
   pinned: Project[];
 };
 
-const active = () => initialProjects.filter((p) => !p.archived);
+const active = () => getProjects().filter((p) => !p.archived);
 
 /** Shapes project data for the Home dashboard's two project rails. */
 export function getProjectSummaries(): ProjectSummaries {
@@ -37,7 +38,7 @@ export function getProjectSummaries(): ProjectSummaries {
 
 /** Portfolio counts and pins, used by the Profile screen. */
 export function getProjectStats(): ProjectStats {
-  return { total: initialProjects.length, pinned: active().filter((p) => p.pinned) };
+  return { total: getProjects().length, pinned: active().filter((p) => p.pinned) };
 }
 
 /**
@@ -45,12 +46,13 @@ export function getProjectStats(): ProjectStats {
  * projects are included on purpose — they stay findable by name.
  */
 export function getProjectDirectory(limit?: number): Project[] {
-  return limit == null ? initialProjects : initialProjects.slice(0, limit);
+  const projects = getProjects();
+  return limit == null ? projects : projects.slice(0, limit);
 }
 
 /** Single project lookup, used by `/projects/$id` route metadata. */
 export function findProject(id: string): Project | undefined {
-  return initialProjects.find((p) => p.id === id);
+  return findStoredProject(id);
 }
 
 export function useProjectSummaries(): ProjectSummaries {

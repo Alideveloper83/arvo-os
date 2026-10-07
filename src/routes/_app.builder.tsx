@@ -1,14 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BuilderScreen } from "@/domains/builder";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app/builder")({
-  head: () => ({
-    meta: [
-      { title: "Builder — Arvo" },
-      { name: "description", content: "Mission control for building software with AI agents." },
-      { property: "og:title", content: "Builder — Arvo" },
-      { property: "og:description", content: "Mission control for building software with AI agents." },
-    ],
-  }),
-  component: BuilderScreen,
+  beforeLoad: () => { throw redirect({ to: "/forge" }); },
 });

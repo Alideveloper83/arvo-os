@@ -5,7 +5,7 @@ export const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: "G H", label: "Go to Home" },
   { keys: "G W", label: "Go to Workspace" },
   { keys: "G P", label: "Go to Projects" },
-  { keys: "G B", label: "Go to Builder" },
+  { keys: "G B", label: "Go to Forge" },
   { keys: "⌘,", label: "Open Settings" },
   { keys: "Esc", label: "Close dialogs" },
 ];

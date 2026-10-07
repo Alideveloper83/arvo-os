@@ -18,8 +18,8 @@ export function useProjectActions(p: Project, onDelete?: () => void): ProjectAct
   const navigate = useNavigate();
   return {
     onOpen: () => navigate({ to: "/projects/$id", params: { id: p.id } }),
-    onOpenBuilder: () => { toast(`Opening builder for ${p.name}`); navigate({ to: "/builder" }); },
-    onOpenWorkspace: () => { toast(`Opening workspace for ${p.name}`); navigate({ to: "/workspace" }); },
+    onOpenBuilder: () => { navigate({ to: "/projects/$id/$section", params: { id: p.id, section: "forge" } }); },
+    onOpenWorkspace: () => { navigate({ to: "/projects/$id/$section", params: { id: p.id, section: "workspace" } }); },
     onRename: () => toast(`Rename ${p.name}`),
     onChangeIcon: () => toast(`Change icon for ${p.name}`),
     onDuplicate: () => toast.success(`Duplicated ${p.name}`),

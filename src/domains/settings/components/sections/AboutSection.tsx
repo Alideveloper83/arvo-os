@@ -30,7 +30,7 @@ export function AboutSection() {
             <p className="font-medium">v1.0.0 — Alpha</p>
             <ul className="mt-1 list-disc pl-4 text-muted-foreground space-y-0.5">
               <li>Command Palette v2</li>
-              <li>Builder workspace</li>
+              <li>Forge workspace</li>
               <li>Right-click context menus</li>
               <li>Full settings persistence</li>
             </ul>

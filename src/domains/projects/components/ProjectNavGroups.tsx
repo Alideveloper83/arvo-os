@@ -25,7 +25,7 @@ import {
   DropdownMenuSeparator,
 } from "@/shared/ui/dropdown-menu";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
-import { initialProjects } from "../data/projects.mock";
+import { getProjects } from "../state/project-store";
 
 /**
  * Projects-domain-owned navigation groups (Pinned/Recent/Archived) for the app
@@ -38,12 +38,13 @@ export function ProjectNavGroups({
   pathname: string;
   navigate: ReturnType<typeof useNavigate>;
 }) {
-  const pinned = initialProjects.filter((p) => p.pinned && !p.archived);
-  const recent = initialProjects.filter((p) => !p.pinned && !p.archived);
-  const archived = initialProjects.filter((p) => p.archived);
+  const projects = getProjects();
+  const pinned = projects.filter((p) => p.pinned && !p.archived);
+  const recent = projects.filter((p) => !p.pinned && !p.archived);
+  const archived = projects.filter((p) => p.archived);
 
-  const renderItem = (p: (typeof initialProjects)[number]) => {
-    const active = pathname === `/projects/${p.id}`;
+  const renderItem = (p: (typeof projects)[number]) => {
+    const active = pathname === `/projects/${p.id}` || pathname.startsWith(`/projects/${p.id}/`);
     return (
       <SidebarMenuItem key={p.id} className="group/proj relative">
         <SidebarMenuButton asChild tooltip={p.name} isActive={active}>

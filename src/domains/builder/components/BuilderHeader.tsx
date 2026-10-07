@@ -100,7 +100,7 @@ export function BuilderHeader({ state, actions }: { state: BuilderState; actions
   return (
     <>
       <PageHeader
-        title="Builder"
+        title="Forge"
         description="Mission control · from idea to production"
         actions={
           <div className="flex items-center gap-1.5">

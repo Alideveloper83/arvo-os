@@ -16,7 +16,7 @@ export function ShellContextMenu({ children }: { children: ReactNode }) {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <main className="flex-1 min-w-0">{children}</main>
+        <main className="min-h-0 flex-1 min-w-0 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-input)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--color-input)]">{children}</main>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-56">
         <ContextMenuItem onSelect={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
