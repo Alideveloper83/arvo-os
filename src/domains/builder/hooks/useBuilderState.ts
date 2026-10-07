@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
+import { findProject, useAgentRoster } from "@/app/read-models";
 import { stages, activity, tools, initialRecos, health } from "../data/builder.mock";
-import { agents } from "../data/agents.mock";
 import type { StageId, ToolItem } from "../types/builder.types";
 import type { AgentStatus } from "../types/agent.types";
 import type { ArtifactPreview } from "../types/artifact.types";
 import { computeOverallHealth, computeOverallProgress } from "../utils/builder.utils";
 import { DEFAULT_BUILD_ID, buildStorageKey } from "../data/build-context";
-import { useAgentSimulation } from "./useAgentSimulation";
 
 /**
  * The single authoritative Builder state. Every Builder component reads and
@@ -15,7 +14,10 @@ import { useAgentSimulation } from "./useAgentSimulation";
  * deliberately no second Builder store.
  *
  * `buildId` scopes persisted state so each build keeps its own pause/tool
- * settings; the in-memory pipeline/agent data is still the shared mock dataset.
+ * settings. Agent truth is NOT kept here: Forge reads the real agent roster
+ * through the application read model, so "N agents active" always corresponds
+ * to Agent records. The pipeline stages and tools remain an illustrative
+ * demo — ArVO doesn't execute builds yet.
  */
 export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   const [active, setActive] = useState<StageId>("design");
@@ -24,7 +26,6 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   const [prompt, setPrompt] = useState("");
 
   const [stagesState, setStagesState] = useState(stages);
-  const [agentsState, setAgentsState] = useState(agents);
   const [activityState, setActivityState] = useState(activity);
   // Icons are React components and cannot be serialized to localStorage — persist
   // only the plain fields and re-attach icons from the static tool catalog.
@@ -49,12 +50,19 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   const [artifactPreview, setArtifactPreview] = useState<ArtifactPreview | null>(null);
   const [memoryOpen, setMemoryOpen] = useState<string | null>(null);
 
+  // Real agent truth: the roster from the Agent Center store, scoped when this
+  // Forge is opened from a project (universal agents are always included).
+  const realProject = useMemo(() => findProject(buildId), [buildId]);
+  const roster = useAgentRoster();
+  const scopedAgents = useMemo(
+    () => (realProject ? roster.filter((a) => a.projectId === realProject.id || a.scope === "universal") : roster),
+    [roster, realProject],
+  );
+  const agentsActive = scopedAgents.filter((a) => a.status === "active").length;
+
   const current = stagesState.find((s) => s.id === active)!;
   const overall = computeOverallProgress(stagesState);
   const overallHealth = computeOverallHealth(health);
-  const running = agentsState.filter((a) => a.status === "working" || a.status === "thinking").length;
-
-  useAgentSimulation(paused, setAgentsState);
 
   // Keyboard: arrow keys navigate stages
   useEffect(() => {
@@ -79,7 +87,6 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
     paused, setPaused,
     prompt, setPrompt,
     stagesState, setStagesState,
-    agentsState, setAgentsState,
     activityState, setActivityState,
     toolsState, setToolsState,
     recos, setRecos,
@@ -91,7 +98,8 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
     busy, setBusy,
     artifactPreview, setArtifactPreview,
     memoryOpen, setMemoryOpen,
-    current, overall, overallHealth, running,
+    current, overall, overallHealth,
+    realProject, scopedAgents, agentsActive, agentsTotal: scopedAgents.length,
   };
 }
 

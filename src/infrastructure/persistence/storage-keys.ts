@@ -31,7 +31,11 @@ export const storageKeys = {
 
   home: {
     reviewed: key("home", "reviewed"),
-    focusDone: key("home", "focus-done"),
+  },
+
+  /** Lightweight read-state for the Inbox feed — ids only, never event copies. */
+  inbox: {
+    read: key("inbox", "read"),
   },
 
   notifications: key("notifications"),
@@ -50,6 +54,10 @@ export const storageKeys = {
 
   memory: {
     items: key("memory"),
+  },
+
+  agents: {
+    roster: key("agents"),
   },
 
   commandPalette: {

@@ -5,6 +5,10 @@
  * application need, so consumers depend on an application-level contract
  * instead of another domain's dataset. Dependency direction is always
  * `consumer → read model → owning domain`, never domain → domain.
+ *
+ * Composition read models (`activity`, `projects` snapshots, `home`) derive
+ * cross-domain views from the authoritative stores — screens never render
+ * decorative copies of counts or events.
  */
 export {
   getProjectSummaries,
@@ -13,11 +17,39 @@ export {
   findProject,
   useProjectSummaries,
   useProjectStats,
+  useProjectSnapshots,
+  useProjectSnapshot,
+  useProjectTasks,
+  useProjectKnowledge,
+  useProjectMemory,
+  useProjectAgents,
+  buildProjectSnapshot,
+  projectSnapshotFor,
 } from "./projects.read-model";
-export type { Project, ProjectSummaries, ProjectStats } from "./projects.read-model";
+export type {
+  Project,
+  ProjectSummaries,
+  ProjectStats,
+  ProjectSnapshot,
+} from "./projects.read-model";
 
 export { getRecentConversations, useRecentConversations } from "./workspace.read-model";
 export type { Conversation } from "./workspace.read-model";
 
-export { getActivityFeed, getActivityByBucket, useActivityFeed } from "./activity.read-model";
-export type { ActivityItem, ActivityKind, ActivityBucket } from "./activity.read-model";
+export { useSystemActivity, bucketActivity, lastActivityAgo } from "./activity.read-model";
+export type { ActivityItem, ActivityDomain, ActivityBucket } from "./activity.read-model";
+
+export { useHomeComposition } from "./home.read-model";
+export type { HomeComposition, HomeFocusTask, HomeWorkload } from "./home.read-model";
+
+export {
+  useLinkedTasks,
+  useLinkedKnowledge,
+  useLinkedMemory,
+  pickById,
+  useAgentRoster,
+} from "./agents.read-model";
+export type { LinkedTask, LinkedResource } from "./agents.read-model";
+
+export { useInboxAttention, useInboxReadState, useInboxProjects } from "./inbox.read-model";
+export type { AttentionItem, InboxTarget } from "./inbox.read-model";

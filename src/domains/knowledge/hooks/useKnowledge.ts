@@ -38,3 +38,9 @@ export function useKnowledge(projectId: string): KnowledgeBoard {
     togglePin: (id: string) => setItems((prev) => togglePinned(prev, id)),
   }), [scoped, setItems]);
 }
+
+/** Every persisted knowledge item across all projects — the global center's read surface. */
+export function useAllKnowledge(): KnowledgeItem[] {
+  const [items] = usePersistedState<KnowledgeItem[]>(storageKeys.knowledge.items, seedKnowledge);
+  return items;
+}

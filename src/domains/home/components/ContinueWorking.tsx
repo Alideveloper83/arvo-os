@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Zap, ArrowRight } from "lucide-react";
-import { ProjectSnapshotCard, type Project } from "@/domains/projects";
+import { ProjectSnapshotCard } from "@/domains/projects";
+import type { ProjectSnapshot } from "@/app/read-models";
 
-export function ContinueWorking({ projects }: { projects: Project[] }) {
+export function ContinueWorking({ snapshots }: { snapshots: ProjectSnapshot[] }) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between px-0.5">
@@ -14,11 +15,18 @@ export function ContinueWorking({ projects }: { projects: Project[] }) {
           All projects <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {projects.map((p) => (
-          <ProjectSnapshotCard key={p.id} project={p} />
-        ))}
-      </div>
+      {snapshots.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card px-4 py-6 text-center">
+          <p className="text-[11.5px] text-muted-foreground">No active projects.</p>
+          <p className="mt-1 text-[10.5px] text-muted-foreground/70">Create one from the Projects workspace to get started.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {snapshots.map((s) => (
+            <ProjectSnapshotCard key={s.project.id} snapshot={s} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

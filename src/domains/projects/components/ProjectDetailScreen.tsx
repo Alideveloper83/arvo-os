@@ -1,6 +1,5 @@
 import { Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "@/shared/ui/button";
-import { initialTasks } from "../data/projects.mock";
 import { findProject } from "../state/project-store";
 import { ProjectOverview } from "./ProjectOverview";
 import { ProjectShell } from "./ProjectShell";
@@ -24,7 +23,7 @@ export function ProjectDetailScreen({ id }: { id: string }) {
       {section ? (
         <Outlet />
       ) : (
-        <ProjectOverview project={project} tasks={initialTasks.filter((task) => task.projectId === project.id)} />
+        <ProjectOverview project={project} />
       )}
     </ProjectShell>
   );

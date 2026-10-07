@@ -29,6 +29,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppDeploymentsRouteImport } from './routes/_app.deployments'
 import { Route as AppForgeRouteImport } from './routes/_app.forge'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppInboxRouteImport } from './routes/_app.inbox'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
 import { Route as AppMemoryRouteImport } from './routes/_app.memory'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
@@ -150,6 +151,11 @@ const AppForgeRoute = AppForgeRouteImport.update({
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInboxRoute = AppInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => AppRoute,
 } as any)
 const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
@@ -279,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/deployments': typeof AppDeploymentsRoute
   '/forge': typeof AppForgeRoute
   '/home': typeof AppHomeRoute
+  '/inbox': typeof AppInboxRoute
   '/knowledge': typeof AppKnowledgeRoute
   '/memory': typeof AppMemoryRoute
   '/notifications': typeof AppNotificationsRoute
@@ -321,6 +328,7 @@ export interface FileRoutesByTo {
   '/deployments': typeof AppDeploymentsRoute
   '/forge': typeof AppForgeRoute
   '/home': typeof AppHomeRoute
+  '/inbox': typeof AppInboxRoute
   '/knowledge': typeof AppKnowledgeRoute
   '/memory': typeof AppMemoryRoute
   '/notifications': typeof AppNotificationsRoute
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/_app/deployments': typeof AppDeploymentsRoute
   '/_app/forge': typeof AppForgeRoute
   '/_app/home': typeof AppHomeRoute
+  '/_app/inbox': typeof AppInboxRoute
   '/_app/knowledge': typeof AppKnowledgeRoute
   '/_app/memory': typeof AppMemoryRoute
   '/_app/notifications': typeof AppNotificationsRoute
@@ -409,6 +418,7 @@ export interface FileRouteTypes {
     | '/deployments'
     | '/forge'
     | '/home'
+    | '/inbox'
     | '/knowledge'
     | '/memory'
     | '/notifications'
@@ -451,6 +461,7 @@ export interface FileRouteTypes {
     | '/deployments'
     | '/forge'
     | '/home'
+    | '/inbox'
     | '/knowledge'
     | '/memory'
     | '/notifications'
@@ -494,6 +505,7 @@ export interface FileRouteTypes {
     | '/_app/deployments'
     | '/_app/forge'
     | '/_app/home'
+    | '/_app/inbox'
     | '/_app/knowledge'
     | '/_app/memory'
     | '/_app/notifications'
@@ -675,6 +687,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/inbox': {
+      id: '/_app/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof AppInboxRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/knowledge': {
       id: '/_app/knowledge'
       path: '/knowledge'
@@ -846,6 +865,7 @@ interface AppRouteChildren {
   AppDeploymentsRoute: typeof AppDeploymentsRoute
   AppForgeRoute: typeof AppForgeRoute
   AppHomeRoute: typeof AppHomeRoute
+  AppInboxRoute: typeof AppInboxRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
   AppMemoryRoute: typeof AppMemoryRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -869,6 +889,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDeploymentsRoute: AppDeploymentsRoute,
   AppForgeRoute: AppForgeRoute,
   AppHomeRoute: AppHomeRoute,
+  AppInboxRoute: AppInboxRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,
   AppMemoryRoute: AppMemoryRoute,
   AppNotificationsRoute: AppNotificationsRoute,

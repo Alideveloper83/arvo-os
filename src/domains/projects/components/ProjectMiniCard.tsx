@@ -1,11 +1,12 @@
 import { Progress } from "@/shared/ui/progress";
-import type { Project } from "../types/project.types";
+import type { ProjectSnapshot } from "@/app/read-models";
 import { useProjectActions } from "../hooks/useProjectActions";
 import { healthMap } from "./ProjectBadges";
 import { ProjectContextMenu } from "./ProjectContextMenu";
 
 /** Compact card used in the horizontally scrolling "Recently opened" rail. */
-export function ProjectMiniCard({ project: p }: { project: Project }) {
+export function ProjectMiniCard({ snapshot: s }: { snapshot: ProjectSnapshot }) {
+  const p = s.project;
   const h = healthMap[p.health];
   const actions = useProjectActions(p);
 
@@ -20,12 +21,18 @@ export function ProjectMiniCard({ project: p }: { project: Project }) {
           <span className="truncate text-[12.5px] font-medium flex-1 min-w-0">{p.name}</span>
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${h.dot}`} />
         </div>
-        <p className="mt-2 truncate text-[10.5px] text-muted-foreground">{p.currentTask}</p>
-        <Progress value={p.progress} className="mt-2 h-1 transition-all duration-500" />
-        <div className="mt-1.5 flex items-center justify-between text-[9.5px] font-mono text-muted-foreground tabular-nums">
-          <span>{p.progress}%</span>
-          <span className="truncate">Opened {p.lastOpened}</span>
-        </div>
+        <p className="mt-2 truncate text-[10.5px] text-muted-foreground">{s.currentTask ?? `${s.tasksOpen} open task${s.tasksOpen === 1 ? "" : "s"}`}</p>
+        {s.tasksTotal > 0 ? (
+          <>
+            <Progress value={s.progress ?? 0} className="mt-2 h-1 transition-all duration-500" />
+            <div className="mt-1.5 flex items-center justify-between text-[9.5px] font-mono text-muted-foreground tabular-nums">
+              <span>{s.progress}%</span>
+              <span className="truncate">Opened {p.lastOpened}</span>
+            </div>
+          </>
+        ) : (
+          <div className="mt-2.5 text-[9.5px] font-mono text-muted-foreground">Opened {p.lastOpened}</div>
+        )}
       </button>
     </ProjectContextMenu>
   );

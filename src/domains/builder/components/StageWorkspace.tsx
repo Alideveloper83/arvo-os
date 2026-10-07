@@ -11,10 +11,10 @@ export function StageWorkspace({ state }: { state: BuilderState }) {
   const items = artifacts[active];
 
   return (
-    <section className="rounded-2xl border border-border bg-card overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-gradient-to-r from-primary/[0.03] to-transparent">
+    <section className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-gradient-to-r from-primary/[0.03] to-transparent">
         <div className="flex items-center gap-3">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary">
+          <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary">
             <current.icon className="h-4 w-4" />
           </div>
           <div>

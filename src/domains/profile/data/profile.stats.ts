@@ -1,11 +1,19 @@
-import { FolderKanban, Hammer, MessageSquare, Sparkles } from "lucide-react";
+import { FolderKanban, CheckSquare, FileText, Brain } from "lucide-react";
 import type { ProfileStat } from "../types/profile.types";
 
-export function buildProfileStats(projectCount: number): ProfileStat[] {
+export interface ProfileStatSources {
+  projectCount: number;
+  tasksDone: number;
+  knowledgeCount: number;
+  memoryActive: number;
+}
+
+/** Every value here is derived from a real store — no decorative counts. */
+export function buildProfileStats(sources: ProfileStatSources): ProfileStat[] {
   return [
-    { label: "Projects", value: projectCount, Icon: FolderKanban },
-    { label: "Builds", value: 12, Icon: Hammer },
-    { label: "Chats", value: 48, Icon: MessageSquare },
-    { label: "AI actions", value: 341, Icon: Sparkles },
+    { label: "Projects", value: sources.projectCount, Icon: FolderKanban },
+    { label: "Tasks done", value: sources.tasksDone, Icon: CheckSquare },
+    { label: "Knowledge", value: sources.knowledgeCount, Icon: FileText },
+    { label: "Memories", value: sources.memoryActive, Icon: Brain },
   ];
 }

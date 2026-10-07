@@ -1,4 +1,5 @@
 import { Sparkles, ChevronRight } from "lucide-react";
+import { Badge } from "@/shared/ui/badge";
 import { SidePanel } from "./SidePanel";
 import type { BuilderState } from "../hooks/useBuilderState";
 import type { useBuilderActions } from "../hooks/useBuilderActions";
@@ -8,7 +9,7 @@ export function Recommendations({ state, actions }: { state: BuilderState; actio
   const { acceptReco, saveReco, dismissReco } = actions;
 
   return (
-    <SidePanel title="AI Recommendations" icon={Sparkles}>
+    <SidePanel title="AI Recommendations" icon={Sparkles} badge={<Badge variant="outline" className="text-[9px] h-4 font-mono">Demo</Badge>}>
       <div className="space-y-0.5">
         {recos.map(r => (
           <div key={r.id} className="group rounded-md px-2.5 py-2 hover:bg-accent/40 transition-colors">

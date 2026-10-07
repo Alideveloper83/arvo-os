@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BuilderScreen } from "@/domains/builder";
+import { ProjectAgents } from "@/domains/agents";
 import { KnowledgeScreen } from "@/domains/knowledge";
 import { ProjectMemory } from "@/domains/memory";
+import { ProjectActivity } from "@/domains/projects/components/ProjectActivity";
 import { SkillsScreen } from "@/domains/skills";
 import { TasksScreen } from "@/domains/tasks";
 import { WorkspaceScreen } from "@/domains/workspace";
@@ -20,6 +22,8 @@ function ProjectSectionPage() {
   if (section === "tasks") return <TasksScreen projectId={id} />;
   if (section === "knowledge") return <KnowledgeScreen projectId={id} />;
   if (section === "memory") return <ProjectMemory projectId={id} />;
+  if (section === "agents") return <ProjectAgents projectId={id} />;
+  if (section === "activity") return <ProjectActivity projectId={id} />;
   return <ProjectSectionPlaceholder section={section} />;
 }
 

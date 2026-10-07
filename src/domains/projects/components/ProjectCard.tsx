@@ -1,14 +1,17 @@
 import { Sparkles, Pin, Zap } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Progress } from "@/shared/ui/progress";
-import type { Project } from "../types/project.types";
+import { timeAgo } from "@/shared/utils/time";
+import type { ProjectSnapshot } from "@/app/read-models";
 import { useProjectActions } from "../hooks/useProjectActions";
 import { healthMap } from "./ProjectBadges";
 import { ProjectContextMenu, ProjectMenuButton } from "./ProjectContextMenu";
 
-export function ProjectCard({ project: p, onDelete }: { project: Project; onDelete?: () => void }) {
+export function ProjectCard({ snapshot: s, onDelete }: { snapshot: ProjectSnapshot; onDelete?: () => void }) {
+  const p = s.project;
   const h = healthMap[p.health];
   const actions = useProjectActions(p, onDelete);
+  const live = s.agentsActive > 0;
 
   return (
     <ProjectContextMenu actions={actions} pinned={!!p.pinned}>
@@ -16,7 +19,7 @@ export function ProjectCard({ project: p, onDelete }: { project: Project; onDele
         onClick={actions.onOpen}
         className="group relative flex flex-col rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-elevated hover:-translate-y-0.5 transition-all cursor-pointer focus-within:ring-2 focus-within:ring-ring/40"
       >
-        {p.aiActive && (
+        {live && (
           <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
         )}
 
@@ -36,29 +39,29 @@ export function ProjectCard({ project: p, onDelete }: { project: Project; onDele
         </div>
 
         <div className="mx-4 mt-3 flex items-center gap-2 rounded-md bg-primary/[0.06] border border-primary/10 px-2 py-1.5">
-          <Sparkles className={`h-3 w-3 shrink-0 ${p.aiActive ? "text-primary" : "text-muted-foreground/60"}`} />
-          <span className="min-w-0 truncate text-[10.5px] text-foreground/80">{p.lastAiActivity}</span>
-          {p.aiActive && <span className="ml-auto shrink-0 text-[9px] font-mono text-primary uppercase tracking-wider">Live</span>}
+          <Sparkles className={`h-3 w-3 shrink-0 ${live ? "text-primary" : "text-muted-foreground/60"}`} />
+          <span className="min-w-0 truncate text-[10.5px] text-foreground/80">
+            {s.lastAgentActivity ? `${s.lastAgentActivity.text} · ${timeAgo(s.lastAgentActivity.at)}` : "No agent activity yet"}
+          </span>
+          {live && <span className="ml-auto shrink-0 text-[9px] font-mono text-primary uppercase tracking-wider">Live</span>}
         </div>
 
         <div className="px-4 pt-3 pb-2 space-y-1.5">
           <div className="flex items-baseline justify-between">
             <span className="text-[10.5px] text-muted-foreground">
-              <span className="text-foreground font-medium tabular-nums">{p.tasks.done}</span>
-              <span className="text-muted-foreground">/{p.tasks.total} tasks</span>
+              <span className="text-foreground font-medium tabular-nums">{s.tasksDone}</span>
+              <span className="text-muted-foreground">/{s.tasksTotal} tasks</span>
             </span>
-            <span className="text-[10.5px] font-mono text-muted-foreground tabular-nums">{p.progress}%</span>
+            <span className="text-[10.5px] font-mono text-muted-foreground tabular-nums">{s.progress == null ? "—" : `${s.progress}%`}</span>
           </div>
-          <Progress value={p.progress} className="h-1" />
+          <Progress value={s.progress ?? 0} className="h-1" />
         </div>
 
         <div className="mt-2 flex items-center gap-2 border-t border-border/60 bg-muted/20 px-4 py-2.5 min-w-0">
           <Badge variant="secondary" className="h-5 px-1.5 text-[10px] capitalize font-normal shrink-0">{p.stage}</Badge>
-          {p.velocity !== undefined && p.velocity > 0 && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono shrink-0">
-              <Zap className="h-2.5 w-2.5" />{p.velocity}/wk
-            </span>
-          )}
+          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono shrink-0">
+            <Zap className="h-2.5 w-2.5" />{live ? `${s.agentsActive} active` : `${s.agentsTotal} idle`}
+          </span>
           <span className="ml-auto text-[10px] text-muted-foreground font-mono tabular-nums shrink-0 truncate">{p.updatedAt}</span>
         </div>
       </div>

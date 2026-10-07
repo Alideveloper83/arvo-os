@@ -30,7 +30,7 @@ export function ArtifactCard({
                 <p className="text-sm font-medium truncate">{name}</p>
                 {status === "generating" && <Loader2 className="h-3 w-3 animate-spin text-primary shrink-0" />}
                 {status === "draft" && <CircleDot className="h-3 w-3 text-muted-foreground shrink-0" />}
-                {status === "ready" && <Check className="h-3 w-3 text-emerald-400 shrink-0" />}
+                {status === "ready" && <Check className="h-3 w-3 text-success shrink-0" />}
               </div>
               <p className="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">
                 {kind} · {version} · {updated}

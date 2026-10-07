@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 
 export const KNOWLEDGE_TYPES = ["NOTE", "DOCUMENT", "LINK", "RESEARCH", "DECISION"] as const;
 export type KnowledgeType = (typeof KNOWLEDGE_TYPES)[number];
@@ -37,19 +36,3 @@ export interface KnowledgeDraft {
 }
 
 export type KnowledgePatch = Partial<Omit<KnowledgeItem, "id" | "projectId" | "createdAt" | "updatedAt">>;
-
-/** Presentation-only types below back the universal `/knowledge` screen. */
-export interface KnowledgeCollection {
-  name: string;
-  icon: LucideIcon;
-  count: number;
-  active?: boolean;
-}
-
-export interface KnowledgeNote {
-  title: string;
-  excerpt: string;
-  tags: string[];
-  updated: string;
-  starred?: boolean;
-}

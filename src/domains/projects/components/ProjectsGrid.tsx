@@ -1,5 +1,6 @@
 import { Plus, FolderPlus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { useProjectSnapshots } from "@/app/read-models";
 import type { Project } from "../types/project.types";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectsList } from "./ProjectsList";
@@ -35,14 +36,30 @@ export function ProjectsGrid({
   if (filtered.length === 0) {
     return <EmptyState onCreate={onCreate} hasQuery={q.length > 0} q={q} />;
   }
+  return <ProjectsGridInner filtered={filtered} view={view} onDelete={onDelete} />;
+}
+
+function ProjectsGridInner({
+  filtered, view, onDelete,
+}: {
+  filtered: Project[];
+  view: "grid" | "list";
+  onDelete: (id: string) => void;
+}) {
+  const snapshots = useProjectSnapshots();
+  const byId = new Map(snapshots.map((s) => [s.project.id, s]));
+  const shown = filtered.flatMap((p) => {
+    const s = byId.get(p.id);
+    return s ? [s] : [];
+  });
   if (view === "grid") {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-        {filtered.map((p) => (
-          <ProjectCard key={p.id} project={p} onDelete={() => onDelete(p.id)} />
+        {shown.map((s) => (
+          <ProjectCard key={s.project.id} snapshot={s} onDelete={() => onDelete(s.project.id)} />
         ))}
       </div>
     );
   }
-  return <ProjectsList filtered={filtered} onDelete={onDelete} />;
+  return <ProjectsList snapshots={shown} onDelete={onDelete} />;
 }

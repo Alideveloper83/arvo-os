@@ -1,5 +1,6 @@
 // Public API for the Memory domain.
 export { ProjectMemory } from "./components/ProjectMemory";
+export { MemoryHub } from "./components/MemoryHub";
 export type {
   MemoryConfidence,
   MemoryDraft,

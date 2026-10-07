@@ -15,7 +15,7 @@ export function NotificationsScreen() {
     markRead(n.id);
     const path = n.kind === "deploy" || n.kind === "project" ? "/projects"
       : n.kind === "ai" ? "/workspace"
-      : n.kind === "task" ? "/forge"
+      : n.kind === "task" ? "/tasks"
       : "/settings";
     navigate({ to: path });
   };
@@ -42,7 +42,8 @@ export function NotificationsScreen() {
 
       <div className="mx-auto w-full max-w-[1200px] p-4 sm:p-6">
         <NotificationGroup shown={shown} onOpen={onOpen} />
-        <div className="mt-6 text-[11px] text-muted-foreground text-center">
+        <div className="mt-6 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
+          <Link to="/inbox" className="hover:text-foreground underline underline-offset-2">View everything in the Inbox</Link>
           <Link to="/settings" className="hover:text-foreground underline underline-offset-2">Notification preferences</Link>
         </div>
       </div>

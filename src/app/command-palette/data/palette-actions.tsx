@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import {
   Home, MessageSquare, FolderKanban, Settings as SettingsIcon, Upload, FileSignature,
-  Sparkles, Bell, LogOut, Sun, Moon, FolderPlus, Hammer, Rocket,
+  Sparkles, Bell, LogOut, Sun, Moon, FolderPlus, Hammer, Rocket, Inbox,
 } from "lucide-react";
 import type { NavigateFn } from "./types.helper";
-import { getProjectDirectory, getRecentConversations } from "@/app/read-models";
+import { getProjectDirectory, getRecentConversations, projectSnapshotFor } from "@/app/read-models";
 import { auth } from "@/infrastructure/auth";
 import type { PaletteItem, Recent } from "../types";
 
@@ -67,8 +67,9 @@ export function buildPaletteItems(opts: {
     { path: "/home", label: "Home", icon: Home, shortcut: "G H", desc: "Command center." },
     { path: "/workspace", label: "AI Workspace", icon: MessageSquare, shortcut: "G W", desc: "Chat with agents." },
     { path: "/projects", label: "Projects", icon: FolderKanban, shortcut: "G P", desc: "All active work." },
+    { path: "/inbox", label: "Inbox", icon: Inbox, shortcut: "G I", desc: "Everything happening across ArVO." },
     { path: "/forge", label: "Forge", icon: Hammer, shortcut: "G B", desc: "Mission control." },
-    { path: "/notifications", label: "Notifications", icon: Bell, desc: "Activity center." },
+    { path: "/notifications", label: "Notifications", icon: Bell, desc: "Notification previews." },
     { path: "/settings", label: "Settings", icon: SettingsIcon, shortcut: "⌘,", desc: "Preferences." },
   ];
   nav.forEach((n) => built.push({
@@ -77,23 +78,26 @@ export function buildPaletteItems(opts: {
     preview: { title: n.label, description: n.desc },
   }));
 
-  getProjectDirectory(8).forEach((p) => built.push({
-    id: `proj-${p.id}`, label: p.name, hint: p.description, section: "Recent Projects", kind: "Project",
-    icon: FolderKanban, meta: p.stage,
-    onRun: () => goto(`/projects/${p.id}`, { id: `proj-${p.id}`, label: p.name, path: `/projects/${p.id}`, kind: "Project" }),
-    preview: {
-      title: `${p.icon} ${p.name}`,
-      description: p.description,
-      body: (
-        <div className="grid grid-cols-2 gap-2 text-[11px]">
-          <PreviewStat label="Stage" value={p.stage} />
-          <PreviewStat label="Status" value={p.status} />
-          <PreviewStat label="Progress" value={`${p.progress}%`} />
-          <PreviewStat label="Health" value={p.health} />
-        </div>
-      ),
-    },
-  }));
+  getProjectDirectory(8).forEach((p) => {
+    const snap = projectSnapshotFor(p);
+    built.push({
+      id: `proj-${p.id}`, label: p.name, hint: p.description, section: "Recent Projects", kind: "Project",
+      icon: FolderKanban, meta: p.stage,
+      onRun: () => goto(`/projects/${p.id}`, { id: `proj-${p.id}`, label: p.name, path: `/projects/${p.id}`, kind: "Project" }),
+      preview: {
+        title: `${p.icon} ${p.name}`,
+        description: p.description,
+        body: (
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <PreviewStat label="Stage" value={p.stage} />
+            <PreviewStat label="Status" value={p.status} />
+            <PreviewStat label="Progress" value={snap.progress == null ? "no tasks" : `${snap.progress}%`} />
+            <PreviewStat label="Health" value={p.health} />
+          </div>
+        ),
+      },
+    });
+  });
 
   getRecentConversations(8).forEach((c) => built.push({
     id: `chat-${c.id}`, label: c.title, hint: c.preview, section: "Recent Chats", kind: "Chat",

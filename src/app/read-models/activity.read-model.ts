@@ -1,65 +1,151 @@
 import { useMemo } from "react";
+import { timeAgo } from "@/shared/utils/time";
+import {
+  useAgentsStore,
+  useKnowledgeStore,
+  useMemoryStore,
+  useTasksStore,
+} from "./store-access";
+import { findProject } from "./projects.read-model";
 
 /**
  * Application-level activity read model.
  *
- * The activity stream is a cross-project feed of everything agents and people
- * did in the workspace — deploys, task closures, uploads, agent runs, project
- * creation. It belongs to no single domain: the Home timeline groups it by day
- * and the Projects activity tab lists it flat. It therefore lives at the
- * application layer, and both domains read it from here.
+ * The feed is *derived*, not stored: every event comes from real domain
+ * state — task completions, knowledge and memory edits (their lifecycle
+ * statuses included) and agent configuration activity. Nothing here is a
+ * fabricated array; when a surface shows an event, a record produced it.
  *
- * Previously the dataset sat in `domains/home/data`, which forced the projects
- * domain to import from home. Owning it here keeps the dependency direction
- * `domain → app read model` for both consumers.
+ * `origin` keeps the Agent-vs-System distinction (§ Activity design):
+ * "agent" events are things an agent did (its own configuration history),
+ * "system" events are things that happened in ArVO.
  *
- * The data below is static mock content; there is no activity service yet.
+ * Consumers: Home timeline, Project Activity, Project Overview, Forge.
  */
-export type ActivityKind = "deploy" | "task" | "doc" | "ai" | "project";
+export type ActivityDomain = "task" | "knowledge" | "memory" | "agent" | "project";
 export type ActivityBucket = "today" | "yesterday" | "week" | "older";
 
-export type ActivityItem = {
+export interface ActivityItem {
   id: string;
-  kind: ActivityKind;
+  domain: ActivityDomain;
+  origin: "agent" | "system";
+  /** Verb phrase, e.g. "completed", "added", "archived", or the agent's own entry text. */
   text: string;
+  /** Entity title (task / item / agent name). */
   target: string;
-  time: string;
-  /** Human-readable timestamp, e.g. "Today • 10:42 AM" */
-  stamp?: string;
-  bucket?: ActivityBucket;
-  detail?: string;
+  projectId?: string;
+  projectName?: string;
+  /** Agent name when `origin` is "agent". */
   agent?: string;
-  path?: string;
-};
-
-const activityFeed: ActivityItem[] = [
-  { id: "a1", kind: "deploy", text: "deployed", target: "arvo-landing", time: "2m", stamp: "2 minutes ago", bucket: "today", agent: "DevOps Agent", detail: "Production deploy completed in 48s. 0 failed checks, 12 edge regions updated.", path: "/forge" },
-  { id: "a2", kind: "task", text: "completed task", target: "Design review", time: "1h", stamp: "Today • 09:14 AM", bucket: "today", agent: "UI/UX Agent", detail: "Design review closed with 3 accepted suggestions and 1 deferred item.", path: "/forge" },
-  { id: "a3", kind: "doc", text: "uploaded", target: "research-notes.pdf", time: "2h", stamp: "Today • 08:20 AM", bucket: "today", agent: "Research Agent", detail: "18 pages parsed and indexed into project memory.", path: "/workspace" },
-  { id: "a4", kind: "ai", text: "agent finished", target: "Weekly digest", time: "3h", stamp: "Today • 07:02 AM", bucket: "today", agent: "PM Agent", detail: "Weekly digest generated across 3 active projects.", path: "/workspace" },
-  { id: "a5", kind: "project", text: "created", target: "Onboarding flow", time: "5h", stamp: "Today • 05:40 AM", bucket: "today", agent: "PM Agent", detail: "New flow scaffolded with 6 screens and 2 empty states.", path: "/projects" },
-  { id: "a6", kind: "deploy", text: "preview built for", target: "feature/forge", time: "Yesterday", stamp: "Yesterday • 06:12 PM", bucket: "yesterday", agent: "DevOps Agent", detail: "Preview URL live for feature/forge-workspace.", path: "/forge" },
-  { id: "a7", kind: "ai", text: "drafted PRD for", target: "Budget Tracker", time: "Yesterday", stamp: "Yesterday • 11:35 AM", bucket: "yesterday", agent: "PM Agent", detail: "PRD v0.1 drafted — problem, users, goals, milestones.", path: "/workspace" },
-  { id: "a8", kind: "task", text: "closed 4 tasks in", target: "ExamReady", time: "3d ago", stamp: "Tuesday", bucket: "week", agent: "QA Agent", detail: "Regression suite passed; 4 tasks auto-closed.", path: "/projects" },
-  { id: "a9", kind: "doc", text: "generated schema for", target: "arvo-core", time: "1w ago", stamp: "Last week", bucket: "older", agent: "Backend Agent", detail: "14 tables, RLS policies included.", path: "/forge" },
-];
-
-/** The full workspace activity stream, newest first. */
-export function getActivityFeed(): ActivityItem[] {
-  return activityFeed;
+  /** ISO timestamp of the underlying change. */
+  at: string;
 }
 
-/** Activity grouped into day buckets, in display order. Empty buckets are dropped. */
-export function getActivityByBucket(): { bucket: ActivityBucket; items: ActivityItem[] }[] {
+const DAY = 24 * 60 * 60 * 1000;
+
+const startOfDay = (t: number) => {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
+function bucketOf(at: string, now: number): ActivityBucket {
+  const then = Date.parse(at);
+  if (Number.isNaN(then)) return "older";
+  const diffDays = Math.round((startOfDay(now) - startOfDay(then)) / DAY);
+  if (diffDays <= 0) return "today";
+  if (diffDays === 1) return "yesterday";
+  if (diffDays < 7) return "week";
+  return "older";
+}
+
+export function useSystemActivity(projectId?: string): ActivityItem[] {
+  const [tasks] = useTasksStore();
+  const [knowledge] = useKnowledgeStore();
+  const [memory] = useMemoryStore();
+  const [agents] = useAgentsStore();
+
+  return useMemo(() => {
+    const events: ActivityItem[] = [];
+    const projectName = (id?: string) => (id ? findProject(id)?.name : undefined);
+
+    for (const t of tasks) {
+      if (!t.completedAt) continue;
+      events.push({
+        id: `task-${t.id}-done`,
+        domain: "task",
+        origin: "system",
+        text: "completed",
+        target: t.title,
+        projectId: t.projectId,
+        projectName: projectName(t.projectId),
+        at: t.completedAt,
+      });
+    }
+    for (const k of knowledge) {
+      events.push({
+        id: `knowledge-${k.id}`,
+        domain: "knowledge",
+        origin: "system",
+        text: k.updatedAt === k.createdAt ? "added" : "updated",
+        target: k.title,
+        projectId: k.projectId,
+        projectName: projectName(k.projectId),
+        at: k.updatedAt,
+      });
+    }
+    for (const m of memory) {
+      const text =
+        m.status === "ARCHIVED" ? "archived" : m.updatedAt === m.createdAt ? "added" : "updated";
+      events.push({
+        id: `memory-${m.id}`,
+        domain: "memory",
+        origin: "system",
+        text,
+        target: m.title,
+        projectId: m.projectId,
+        projectName: projectName(m.projectId),
+        at: m.updatedAt,
+      });
+    }
+    for (const a of agents) {
+      for (const e of a.activity) {
+        events.push({
+          id: `agent-${a.id}-${e.id}`,
+          domain: "agent",
+          origin: "agent",
+          text: e.text,
+          target: a.name,
+          projectId: a.projectId,
+          projectName: a.projectId ? projectName(a.projectId) : undefined,
+          agent: a.name,
+          at: e.at,
+        });
+      }
+    }
+
+    events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    // Universal agent events stay visible in every project; entity events are scoped.
+    const scoped = projectId
+      ? events.filter((e) => !e.projectId || e.projectId === projectId)
+      : events;
+    return scoped.slice(0, 80);
+  }, [tasks, knowledge, memory, agents, projectId]);
+}
+
+/** Group a derived feed into day buckets, newest bucket first. Empty buckets drop out. */
+export function bucketActivity(
+  items: ActivityItem[],
+  now: number = Date.now(),
+): { bucket: ActivityBucket; items: ActivityItem[] }[] {
   const order: ActivityBucket[] = ["today", "yesterday", "week", "older"];
+  const tagged = items.map((i) => ({ item: i, bucket: bucketOf(i.at, now) }));
   return order
-    .map((bucket) => ({
-      bucket,
-      items: activityFeed.filter((a) => (a.bucket ?? "today") === bucket),
-    }))
+    .map((bucket) => ({ bucket, items: tagged.filter((t) => t.bucket === bucket).map((t) => t.item) }))
     .filter((group) => group.items.length > 0);
 }
 
-export function useActivityFeed(): ActivityItem[] {
-  return useMemo(() => getActivityFeed(), []);
+/** Newest event's relative age, or "—" when the scope has no activity. */
+export function lastActivityAgo(items: ActivityItem[]): string {
+  return items.length ? timeAgo(items[0].at) : "—";
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Bell, AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
@@ -15,6 +16,7 @@ const severityStyles: Record<NotificationSeverity, { dot: string; text: string; 
 };
 
 export function NotificationsDrawer() {
+  const [open, setOpen] = useState(false);
   const [items, setItems] = useState(initialNotifications);
   const [filter, setFilter] = useState<"all" | "unread" | "project" | "deploy" | "task" | "ai" | "system">("all");
   const unread = items.filter((i) => !i.read).length;
@@ -31,7 +33,7 @@ export function NotificationsDrawer() {
   ];
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative h-8 w-8" aria-label="Notifications">
           <Bell className="h-3.5 w-3.5" />
@@ -123,7 +125,10 @@ export function NotificationsDrawer() {
         </ScrollArea>
         <div className="border-t border-border px-3 py-2 flex items-center justify-between gap-2 shrink-0">
           <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
-          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-destructive hover:text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear all</Button>
+          <div className="flex items-center gap-1">
+            <Link to="/inbox" onClick={() => setOpen(false)} className="text-[11px] px-2 py-1 text-primary hover:underline underline-offset-2">View all in Inbox</Link>
+            <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-destructive hover:text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear all</Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

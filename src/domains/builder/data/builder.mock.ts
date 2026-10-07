@@ -46,10 +46,10 @@ export const memory: MemoryItem[] = [
 ];
 
 export const tools: ToolItem[] = [
-  { name: "GitHub", icon: Github, status: "connected", meta: "main · 42 commits" },
-  { name: "Vercel", icon: Cloud, status: "connected", meta: "Preview · 2m ago" },
-  { name: "Supabase", icon: Database, status: "connected", meta: "prod · healthy" },
-  { name: "Figma", icon: Figma, status: "connected", meta: "1 file synced" },
+  { name: "GitHub", icon: Github, status: "connected", meta: "Repository · demo" },
+  { name: "Vercel", icon: Cloud, status: "connected", meta: "Previews · demo" },
+  { name: "Supabase", icon: Database, status: "connected", meta: "Database · demo" },
+  { name: "Figma", icon: Figma, status: "connected", meta: "Design files · demo" },
   { name: "Linear", icon: GitBranch, status: "disconnected", meta: "Connect" },
   { name: "Cloudflare", icon: Cloud, status: "disconnected", meta: "Connect" },
 ];

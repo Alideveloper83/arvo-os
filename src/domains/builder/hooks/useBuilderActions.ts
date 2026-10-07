@@ -1,15 +1,18 @@
 import { toast } from "sonner";
 import { stages } from "../data/builder.mock";
-import { agents } from "../data/agents.mock";
 import { routeExplanation } from "../utils/router.utils";
 import { nowTime } from "../utils/builder.utils";
 import type { AgentStatus } from "../types/agent.types";
 import type { BuilderState } from "./useBuilderState";
 
-/** Handlers bound to a BuilderState instance. Mirrors original inline handlers. */
+/**
+ * Handlers bound to a BuilderState instance. The pipeline, activity feed and
+ * tools here are an illustrative demo — ArVO doesn't execute builds yet, so
+ * nothing in this file may claim real agent or deployment effects.
+ */
 export function useBuilderActions(state: BuilderState) {
   const {
-    setPaused, setAgentsState, setActivityState, setOrchestrating,
+    setPaused, setActivityState, setOrchestrating,
     setBusy, prompt, selectedModel, setRouting, setPrompt,
     setStagesState, setActive, recos, setRecos, savedRecos, setSavedRecos,
     toolsState, setToolsState,
@@ -18,11 +21,8 @@ export function useBuilderActions(state: BuilderState) {
   const orchestrate = () => {
     setOrchestrating(true);
     setPaused(false);
-    setAgentsState((prev) => prev.map((a) => a.status === "idle" || a.status === "waiting"
-      ? { ...a, status: "thinking" as AgentStatus, task: "Warming up…", progress: Math.max(5, a.progress) }
-      : a));
-    setActivityState((prev) => [{ time: nowTime(), agent: "Orchestrator", text: "Kicked off orchestration across 9 agents", tone: "working" as AgentStatus }, ...prev]);
-    toast.success("Orchestration started — 9 agents activated");
+    setActivityState((prev) => [{ time: nowTime(), agent: "Orchestrator", text: "Illustrative orchestration run across the demo pipeline", tone: "working" as AgentStatus }, ...prev]);
+    toast.success("Demo pipeline started — stage state is illustrative");
     setTimeout(() => setOrchestrating(false), 1600);
   };
 
@@ -32,14 +32,14 @@ export function useBuilderActions(state: BuilderState) {
       setBusy(null);
       const now = nowTime();
       if (label === "Deploy") {
-        setActivityState((p) => [{ time: now, agent: "DevOps", text: "Deployed preview build to Vercel", tone: "completed" as AgentStatus }, ...p]);
-        toast.success("Deployment queued — preview URL will be ready in ~90s");
+        setActivityState((p) => [{ time: now, agent: "DevOps", text: "Demo deployment preview (illustrative)", tone: "completed" as AgentStatus }, ...p]);
+        toast("Deployment step is illustrative — ArVO doesn't deploy yet");
       } else if (label === "Snapshot") {
-        toast.success("Snapshot saved to Build Memory");
+        toast("Snapshot step is illustrative — nothing was saved");
       } else if (label === "Regenerate") {
-        toast.success("Regenerating current stage artifacts…");
+        toast("Regenerate step is illustrative — artifacts were not rebuilt");
       } else if (label === "Share") {
-        toast.success("Share link copied to clipboard");
+        toast("Share step is illustrative — no link was created");
       }
     }, 700);
   };
@@ -49,7 +49,7 @@ export function useBuilderActions(state: BuilderState) {
     const r = routeExplanation(prompt, selectedModel);
     setRouting(r);
     const now = nowTime();
-    setActivityState((p) => [{ time: now, agent: r.model, text: `Routed: "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
+    setActivityState((p) => [{ time: now, agent: r.model, text: `Routed (demo): "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
     toast.success(`Routed to ${r.model}`);
     setPrompt("");
   };
@@ -57,13 +57,11 @@ export function useBuilderActions(state: BuilderState) {
   const approveDesignBrief = () => {
     setActive("design");
     setStagesState(prev => prev.map(s => s.id === "design" ? { ...s, progress: 100, status: "done" } : s));
-    setAgentsState(prev => prev.map(a => a.status === "waiting" ? { ...a, status: "working", task: "Design brief unlocked" } : a));
-    toast.success("Design Brief approved — 3 agents unblocked");
+    toast.success("Design brief marked done in the demo pipeline");
   };
 
   const fixQaCoverage = () => {
-    setAgentsState(prev => prev.map(a => a.role === "QA" ? { ...a, status: "working", task: "Generating unit tests", progress: 20 } : a));
-    toast.success("QA Agent generating tests");
+    toast("QA simulation is illustrative — assign a real QA agent in the Agent Center");
   };
 
   const acceptReco = (id: string) => {
@@ -95,15 +93,14 @@ export function useBuilderActions(state: BuilderState) {
   };
 
   const createBuild = (name: string) => {
-    toast.success(`Build "${name}" created`);
+    toast.success(`Demo build "${name}" created`);
     setStagesState(stages.map((s, i) => ({ ...s, status: i === 0 ? "active" : "queued", progress: i === 0 ? 5 : 0 })));
-    setAgentsState(agents.map(a => ({ ...a, status: "idle" as AgentStatus, progress: 0 })));
     setActive("idea");
   };
 
   const togglePause = () => {
     setPaused(!state.paused);
-    toast(state.paused ? "Resumed all agents" : "Paused all agents");
+    toast(state.paused ? "Demo pipeline resumed" : "Demo pipeline paused");
   };
 
   return {

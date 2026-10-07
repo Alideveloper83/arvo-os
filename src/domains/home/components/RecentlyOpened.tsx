@@ -1,7 +1,9 @@
 import { History } from "lucide-react";
-import { ProjectMiniCard, type Project } from "@/domains/projects";
+import { ProjectMiniCard } from "@/domains/projects";
+import type { ProjectSnapshot } from "@/app/read-models";
 
-export function RecentlyOpened({ projects }: { projects: Project[] }) {
+export function RecentlyOpened({ snapshots }: { snapshots: ProjectSnapshot[] }) {
+  if (!snapshots.length) return null;
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between px-0.5">
@@ -12,8 +14,8 @@ export function RecentlyOpened({ projects }: { projects: Project[] }) {
         <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">Scroll →</span>
       </div>
       <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
-        {projects.map((p) => (
-          <ProjectMiniCard key={p.id} project={p} />
+        {snapshots.map((s) => (
+          <ProjectMiniCard key={s.project.id} snapshot={s} />
         ))}
       </div>
     </section>

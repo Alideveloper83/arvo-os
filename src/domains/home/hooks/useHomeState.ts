@@ -4,25 +4,32 @@ import { toast } from "sonner";
 import { auth } from "@/infrastructure/auth";
 import { storageKeys } from "@/infrastructure/persistence";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { getActivityByBucket, useProjectSummaries } from "@/app/read-models";
-import { initialFocus, workspaceInsights } from "../data/home.mock";
-import { bucketLabels } from "../data/home.ui";
+import { useHomeComposition, useProjectSnapshots } from "@/app/read-models";
+import type { InsightItem } from "../types/home.types";
 
-/** All state, derived data and handlers for the Home dashboard. */
+/**
+ * All state, derived data and handlers for the Home dashboard.
+ *
+ * Home owns no dataset: every widget below comes from the composition read
+ * models over the persisted Task/Agents/Knowledge/Memory stores. The only
+ * Home-owned persisted state is the "reviewed" mark on agent events.
+ */
 export function useHomeState() {
   const navigate = useNavigate();
   const user = auth.get();
   const name = user?.name?.split(" ")[0] || "Alex";
 
   const [prompt, setPrompt] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [files, setFiles] = useState<string[]>([]);
   const [today, setToday] = useState("");
   const [insightIdx, setInsightIdx] = useState(0);
   const [reviewed, setReviewed] = usePersistedState<string[]>(storageKeys.home.reviewed, []);
-  const [focusDone, setFocusDone] = usePersistedState<string[]>(storageKeys.home.focusDone, ["f1"]);
   const taRef = useRef<HTMLTextAreaElement>(null);
+
+  const home = useHomeComposition();
+  const snapshots = useProjectSnapshots();
+  const w = home.workload;
 
   // Client-only date string (avoids SSR/client locale hydration mismatch)
   useEffect(() => {
@@ -35,11 +42,39 @@ export function useHomeState() {
     );
   }, []);
 
+  const insights = useMemo<InsightItem[]>(() => {
+    const list: InsightItem[] = [];
+    if (w.openTasks > 0)
+      list.push({ id: "open", text: `You have ${w.openTasks} unfinished task${w.openTasks > 1 ? "s" : ""}`, tone: w.openTasks > 6 ? "warn" : "info", path: "/tasks" });
+    if (w.agentsTotal > 0)
+      list.push({ id: "agents", text: `${w.activeAgents} of ${w.agentsTotal} agents are active`, tone: "info", path: "/agents" });
+    if (w.memoriesNeedsReview > 0)
+      list.push({ id: "memory", text: `${w.memoriesNeedsReview} memor${w.memoriesNeedsReview > 1 ? "ies" : "y"} await your confirmation`, tone: "warn", path: "/projects" });
+    if (w.knowledgeAddedThisWeek > 0)
+      list.push({ id: "knowledge", text: `${w.knowledgeAddedThisWeek} knowledge items added this week`, tone: "success", path: "/knowledge" });
+    if (!list.length) list.push({ id: "clear", text: "Everything is up to date", tone: "success", path: "/projects" });
+    return list;
+  }, [w]);
+
   // Rotate greeting insight
   useEffect(() => {
-    const t = setInterval(() => setInsightIdx((i) => (i + 1) % workspaceInsights.length), 5000);
+    const t = setInterval(() => setInsightIdx((i) => (i + 1) % insights.length), 5000);
     return () => clearInterval(t);
-  }, []);
+  }, [insights.length]);
+
+  const statusChips = useMemo<InsightItem[]>(() => {
+    const chips: InsightItem[] = [];
+    if (w.inProgress > 0) chips.push({ id: "wip", text: `${w.inProgress} task${w.inProgress > 1 ? "s" : ""} in progress`, tone: "info", path: "/tasks" });
+    if (w.inReview > 0) chips.push({ id: "review", text: `${w.inReview} waiting in Review`, tone: "warn", path: "/tasks" });
+    if (w.memoriesNeedsReview > 0) chips.push({ id: "mem", text: `${w.memoriesNeedsReview} memories to confirm`, tone: "warn", path: "/projects" });
+    if (w.idleAgents > 0) chips.push({ id: "idle", text: `${w.idleAgents} idle agents ready to assign`, tone: "info", path: "/agents" });
+    if (!chips.length) chips.push({ id: "clear", text: "All clear — no pending work", tone: "success", path: "/projects" });
+    return chips;
+  }, [w]);
+
+  const insight = insights[insightIdx % insights.length];
+
+  const agentsSummary = w.agentsTotal > 0 ? `${w.activeAgents} of ${w.agentsTotal} agents active` : "No agents assigned yet";
 
   // Auto-grow textarea
   useEffect(() => {
@@ -49,23 +84,28 @@ export function useHomeState() {
     el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
   }, [prompt]);
 
-  const { continueWorking, recentlyOpened } = useProjectSummaries();
+  const continueWorking = useMemo(() => {
+    const live = snapshots.filter((s) => !s.project.archived);
+    const pinned = live.filter((s) => s.project.pinned);
+    return (pinned.length ? pinned : live).slice(0, 4);
+  }, [snapshots]);
 
-  const insight = workspaceInsights[insightIdx];
-  const focusCompleted = initialFocus.filter((f) => focusDone.includes(f.id)).length;
+  const recentlyOpened = useMemo(
+    () =>
+      [...snapshots]
+        .filter((s) => !s.project.archived)
+        .sort((a, b) => (a.project.lastOpened > b.project.lastOpened ? 1 : -1))
+        .slice(0, 8),
+    [snapshots],
+  );
+
+  // Home previews the newest events; the full feed with read-state lives at /inbox.
+  const recentActivity = useMemo(() => home.activity.slice(0, 4), [home.activity]);
 
   const submit = () => {
     if (!prompt.trim()) return;
     toast.success("Conversation started");
     navigate({ to: "/workspace" });
-  };
-
-  const refresh = () => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-      toast("Activity refreshed");
-    }, 500);
   };
 
   const applyQuickAction = (p: string) => {
@@ -89,29 +129,18 @@ export function useHomeState() {
 
   const removeFile = (i: number) => setFiles((prev) => prev.filter((_, idx) => idx !== i));
 
-  const toggleFocus = (id: string) =>
-    setFocusDone((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-
   const toggleReviewed = (id: string) => {
     const isReviewed = reviewed.includes(id);
     setReviewed((prev) => (isReviewed ? prev.filter((x) => x !== id) : [...prev, id]));
     if (!isReviewed) toast.success("Marked as reviewed");
   };
 
-  const timelineBuckets = useMemo(
-    () =>
-      getActivityByBucket().map((group) => ({
-        key: group.bucket,
-        label: bucketLabels[group.bucket],
-        items: group.items,
-      })),
-    [],
-  );
-
   return {
     name,
     today,
     insight,
+    agentsSummary,
+    statusChips,
     prompt,
     setPrompt,
     files,
@@ -121,17 +150,16 @@ export function useHomeState() {
     onDrop,
     submit,
     applyQuickAction,
-    refresh,
-    refreshing,
     taRef,
     continueWorking,
     recentlyOpened,
-    focusDone,
-    focusCompleted,
-    toggleFocus,
+    workload: w,
+    focusTasks: home.focusTasks,
+    completeFocusTask: home.completeFocusTask,
+    agentEvents: home.agentEvents,
     reviewed,
     toggleReviewed,
-    timelineBuckets,
+    recentActivity,
     navigate,
   };
 }

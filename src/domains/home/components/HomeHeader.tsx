@@ -1,11 +1,20 @@
-import { useNavigate } from "@tanstack/react-router";
-import { Sparkles, ChevronRight, CircleDot } from "lucide-react";
-import { actionableStatus } from "../data/home.mock";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Sparkles, ChevronRight, CircleDot, Inbox } from "lucide-react";
 import { toneMap } from "../data/home.ui";
 import { greeting } from "../utils/home.utils";
 import type { InsightItem } from "../types/home.types";
 
-export function HomeHeader({ name, today, insight }: { name: string; today: string; insight: InsightItem }) {
+export function HomeHeader({
+  name,
+  today,
+  insight,
+  statusChips,
+}: {
+  name: string;
+  today: string;
+  insight: InsightItem;
+  statusChips: InsightItem[];
+}) {
   const navigate = useNavigate();
   return (
     <>
@@ -34,9 +43,9 @@ export function HomeHeader({ name, today, insight }: { name: string; today: stri
         </div>
       </div>
 
-      {/* Actionable status chips */}
+      {/* Status chips — derived from the task board, agents, memory and knowledge stores */}
       <div className="mb-3 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {actionableStatus.map((s) => (
+        {statusChips.map((s) => (
           <button
             key={s.id}
             onClick={() => navigate({ to: s.path })}
@@ -46,6 +55,13 @@ export function HomeHeader({ name, today, insight }: { name: string; today: stri
             {s.text}
           </button>
         ))}
+        <Link
+          to="/inbox"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[10.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+        >
+          <Inbox className="h-2.5 w-2.5" />
+          View Inbox →
+        </Link>
       </div>
     </>
   );

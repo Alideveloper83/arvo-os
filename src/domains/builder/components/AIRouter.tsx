@@ -12,8 +12,8 @@ export function AIRouter({ state, actions }: { state: BuilderState; actions: Ret
   const { routeTask } = actions;
 
   return (
-    <section className="rounded-2xl border border-border bg-card">
-      <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+    <section className="rounded-xl border border-border bg-card">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
         <div className="flex items-center gap-2">
           <Wand2 className="h-3.5 w-3.5 text-primary" />
           <h3 className="text-xs font-medium uppercase tracking-widest">AI Router</h3>

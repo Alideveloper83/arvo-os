@@ -8,8 +8,8 @@ export function ProductPipeline({ state }: { state: BuilderState }) {
   const { stagesState, active, setActive, paused } = state;
 
   return (
-    <section className="rounded-2xl border border-border bg-card">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+    <section className="rounded-xl border border-border bg-card">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <div className="flex items-center gap-2">
           <Waves className="h-3.5 w-3.5 text-muted-foreground" />
           <h2 className="text-xs font-medium uppercase tracking-widest">Product pipeline</h2>
@@ -18,9 +18,9 @@ export function ProductPipeline({ state }: { state: BuilderState }) {
         <Badge variant="secondary" className="text-[10px]">{stagesState.filter(s => s.status === "done").length} of {stagesState.length} complete</Badge>
       </div>
 
-      <div className="relative p-5">
-        <div className="absolute top-1/2 left-8 right-8 h-px bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 pointer-events-none" />
-        <div className="relative grid grid-cols-7 gap-2">
+      <div className="relative p-4">
+        <div className="absolute top-1/2 left-8 right-8 hidden h-px bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 pointer-events-none lg:block" />
+        <div className="relative grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {stagesState.map((s, i) => {
             const isActive = s.id === active;
             const isDone = s.status === "done";
@@ -38,7 +38,7 @@ export function ProductPipeline({ state }: { state: BuilderState }) {
                 <div className="flex items-center justify-between">
                   <div className={cn(
                     "grid h-7 w-7 place-items-center rounded-lg transition-colors",
-                    isDone && "bg-emerald-500/15 text-emerald-400",
+                    isDone && "bg-success/15 text-success",
                     isActive && "bg-primary/20 text-primary",
                     !isActive && !isDone && "bg-muted text-muted-foreground",
                   )}>

@@ -15,10 +15,11 @@ type Props = {
   submit: () => void;
   applyQuickAction: (p: string) => void;
   taRef: React.RefObject<HTMLTextAreaElement | null>;
+  agentsSummary: string;
 };
 
 export function HomeComposer({
-  prompt, setPrompt, files, removeFile, dragging, setDragging, onDrop, submit, applyQuickAction, taRef,
+  prompt, setPrompt, files, removeFile, dragging, setDragging, onDrop, submit, applyQuickAction, taRef, agentsSummary,
 }: Props) {
   return (
     <>
@@ -47,7 +48,7 @@ export function HomeComposer({
             <Sparkles className="h-3 w-3" />
             Claude Sonnet 4
           </button>
-          <span className="ml-auto hidden font-mono text-[10px] text-muted-foreground/70 sm:inline">All agents ready</span>
+          <span className="ml-auto hidden font-mono text-[10px] text-muted-foreground/70 sm:inline">{agentsSummary}</span>
         </div>
 
         <Textarea

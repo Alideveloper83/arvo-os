@@ -1,14 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import type { Project } from "../types/project.types";
+import { timeAgo } from "@/shared/utils/time";
+import type { ProjectSnapshot } from "@/app/read-models";
 import { useProjectActions } from "../hooks/useProjectActions";
 import { healthMap } from "./ProjectBadges";
 import { ProjectContextMenu, ProjectMenuButton } from "./ProjectContextMenu";
 
-export function ProjectRow({ project: p, onDelete }: { project: Project; onDelete?: () => void }) {
+export function ProjectRow({ snapshot: s, onDelete }: { snapshot: ProjectSnapshot; onDelete?: () => void }) {
+  const p = s.project;
   const h = healthMap[p.health];
   const actions = useProjectActions(p, onDelete);
+  const live = s.agentsActive > 0;
   return (
     <ProjectContextMenu actions={actions} pinned={!!p.pinned}>
       <div className="group flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/40 hover:bg-accent/20 transition-colors">
@@ -18,19 +21,21 @@ export function ProjectRow({ project: p, onDelete }: { project: Project; onDelet
             <div className="flex items-center gap-2">
               <p className="truncate text-sm font-medium leading-tight">{p.name}</p>
               <span className={`h-1.5 w-1.5 rounded-full ${h.dot} shrink-0`} />
-              {p.aiActive && (
+              {live && (
                 <span className="inline-flex items-center gap-1 text-[10px] text-primary shrink-0 font-mono uppercase tracking-wider">
                   <Sparkles className="h-2.5 w-2.5" /> Live
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">{p.lastAiActivity}</p>
+            <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">
+              {s.lastAgentActivity ? `${s.lastAgentActivity.text} · ${timeAgo(s.lastAgentActivity.at)}` : `${s.tasksOpen} open task${s.tasksOpen === 1 ? "" : "s"}`}
+            </p>
           </div>
           <div className="hidden md:flex items-center gap-2 shrink-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono tabular-nums">
-              <span className="text-foreground/80">{p.progress}%</span>
+              <span className="text-foreground/80 w-9 text-right">{s.progress == null ? "—" : `${s.progress}%`}</span>
               <div className="w-16 h-1 rounded-full bg-muted overflow-hidden">
-                <div className="h-full bg-primary/70" style={{ width: `${p.progress}%` }} />
+                <div className="h-full bg-primary/70" style={{ width: `${s.progress ?? 0}%` }} />
               </div>
             </div>
           </div>

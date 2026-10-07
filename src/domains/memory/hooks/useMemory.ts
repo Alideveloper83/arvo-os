@@ -60,3 +60,9 @@ export function useMemory(projectId: string): MemoryBoard {
     restore: (id: string) => setItems((prev) => setArchived(normalizeMemory(prev), id, false)),
   }), [scoped, important, reviewDue, summary, setItems]);
 }
+
+/** Every persisted memory across all projects — the global Memory hub's read surface. */
+export function useAllMemory(): MemoryItem[] {
+  const [stored] = usePersistedState<MemoryItem[]>(storageKeys.memory.items, seedMemory);
+  return useMemo(() => normalizeMemory(stored), [stored]);
+}

@@ -126,7 +126,7 @@ export function ProjectKnowledge({ projectId }: { projectId: string }) {
   const openItem = (item: KnowledgeItem) => setDetailId(item.id);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 pb-6">
+    <div className="mx-auto max-w-5xl space-y-6 pb-6">
       {/* Header — the page's thesis line, then the tools. */}
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
