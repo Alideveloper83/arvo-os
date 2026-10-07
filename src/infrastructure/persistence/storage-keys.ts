@@ -44,6 +44,14 @@ export const storageKeys = {
     board: key("tasks"),
   },
 
+  knowledge: {
+    items: key("knowledge"),
+  },
+
+  memory: {
+    items: key("memory"),
+  },
+
   commandPalette: {
     recents: key("cmd-recents"),
     history: key("cmd-history"),

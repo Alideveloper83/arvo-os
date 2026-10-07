@@ -3,8 +3,11 @@ import { PageHeader } from "@/shared/components/page-header";
 import { Button } from "@/shared/ui/button";
 import { KnowledgeCollections } from "./KnowledgeCollections";
 import { KnowledgeNotes } from "./KnowledgeNotes";
+import { ProjectKnowledge } from "./ProjectKnowledge";
 
-export function KnowledgeScreen() {
+export function KnowledgeScreen({ projectId }: { projectId?: string }) {
+  if (projectId) return <ProjectKnowledge projectId={projectId} />;
+
   return (
     <div>
       <PageHeader
