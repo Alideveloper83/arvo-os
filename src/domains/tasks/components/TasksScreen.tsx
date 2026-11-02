@@ -5,7 +5,7 @@ import { Input } from "@/shared/ui/input";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/shared/ui/select";
-import { getProjectDirectory } from "@/app/read-models";
+import { useProjects } from "@/domains/projects";
 import { useTaskBoard } from "../hooks/useTaskBoard";
 import { priorityLabel, priorityRank, statusDot, statusLabels } from "../data/tasks.mock";
 import {
@@ -31,7 +31,7 @@ export function TasksScreen({ projectId }: { projectId?: string }) {
   const [view, setView] = useState<"BOARD" | "LIST">("BOARD");
 
   const dialogOpen = editingTask !== null || creatingStatus !== null;
-  const projects = getProjectDirectory().map((p) => ({ id: p.id, name: p.name }));
+  const projects = useProjects().map((p) => ({ id: p.id, name: p.name }));
   const detailTask = detailId ? board.tasks.find((t) => t.id === detailId) ?? null : null;
   const filtersActive = query.trim() !== "" || priorityFilter !== "ALL" || sort !== "MANUAL";
 
@@ -139,7 +139,7 @@ export function TasksScreen({ projectId }: { projectId?: string }) {
         </Button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-x-auto p-3 [scrollbar-width:thin] [scrollbar-color:var(--color-input)_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--color-input)] md:p-4">
+      <div className="min-h-0 flex-1 overflow-x-auto p-3 [scrollbar-width:thin] [scrollbar-color:var(--scrollbar-thumb)_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--scrollbar-thumb)] md:p-4">
         {board.tasks.length === 0 ? (
           <div className="flex h-full min-h-64 flex-col items-center justify-center gap-1 text-center">
             <p className="text-sm font-medium">Nothing here yet</p>
@@ -239,7 +239,12 @@ export function TasksScreen({ projectId }: { projectId?: string }) {
         subtasks={detailTask ? board.subtasksOf(detailTask.id) : []}
         parentTask={detailTask?.parentTaskId ? board.tasks.find((t) => t.id === detailTask.parentTaskId) ?? null : null}
         showProject={!projectId}
+        projects={projects}
         onClose={() => setDetailId(null)}
+        onMove={(targetId) => {
+          if (detailTask) board.update(detailTask.id, { projectId: targetId });
+          setDetailId(null);
+        }}
         onEdit={() => {
           if (detailTask) {
             setEditingTask(detailTask);

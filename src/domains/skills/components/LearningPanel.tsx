@@ -23,7 +23,7 @@ export function LearningPanel() {
             </div>
           </div>
         ))}
-        <Button variant="outline" size="sm" className="w-full h-8 gap-1.5 text-xs"><Plus className="h-3 w-3" /> Add resource</Button>
+        <Button disabled title="Adding resources is unavailable in this fixed sample." variant="outline" size="sm" className="w-full h-8 gap-1.5 text-xs"><Plus className="h-3 w-3" /> Add resource</Button>
       </div>
     </div>
   );

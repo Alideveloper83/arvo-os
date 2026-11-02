@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { AuthShell } from "@/shared/components/auth-shell";
 import { auth, sleep } from "@/infrastructure/auth";
@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, Loader2, Mail, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/verify-email")({
-  head: () => ({ meta: [{ title: "Verify email — Arvo" }] }),
+  head: () => ({ meta: [{ title: "Demo verification — Arvo" }] }),
   component: VerifyPage,
 });
 
@@ -15,31 +15,19 @@ function VerifyPage() {
   const navigate = useNavigate();
   const user = typeof window !== "undefined" ? auth.get() : null;
   const [status, setStatus] = useState<"pending" | "verifying" | "verified">(user?.verified ? "verified" : "pending");
-  const [cooldown, setCooldown] = useState(0);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
-
-  const resend = async () => {
-    setCooldown(30);
-    toast.success("Verification email sent", { description: "Check your inbox." });
-  };
 
   const simulateVerify = async () => {
     setStatus("verifying");
     await sleep(1200);
     if (user) auth.set({ ...user, verified: true });
     setStatus("verified");
-    toast.success("Email verified");
+    toast.success("Demo verification simulated", { description: "No email sent. This is a local demo, not real email verification." });
   };
 
   return (
     <AuthShell
-      title={status === "verified" ? "Email verified" : "Verify your email"}
-      subtitle={status === "verified" ? "You're all set. Let's finish setting up Arvo." : `We sent a verification link to ${user?.email ?? "your inbox"}.`}
+      title={status === "verified" ? "Demo verification complete" : "Demo verification"}
+      subtitle={status === "verified" ? "Local demo only. No email sent; verification was simulated. Continue to set up Arvo." : "Local demo only. No email sent; simulate verification to continue."}
       footer={<Link to="/login" className="text-foreground hover:underline">Back to sign in</Link>}
     >
       {status === "verified" ? (
@@ -47,7 +35,7 @@ function VerifyPage() {
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success/10 text-success">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <p className="mt-4 text-sm">You're verified.</p>
+          <p className="mt-4 text-sm">Local demo verification simulated.</p>
           <Button className="mt-5 h-10 w-full gap-2" onClick={() => navigate({ to: "/onboarding/welcome" })}>
             Continue to onboarding <ArrowRight className="h-4 w-4" />
           </Button>
@@ -58,14 +46,14 @@ function VerifyPage() {
             {status === "verifying" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Mail className="h-6 w-6" />}
           </div>
           <p className="mt-4 text-sm">
-            {status === "verifying" ? "Verifying…" : "Click the link in your email to verify your account."}
+            {status === "verifying" ? "Simulating demo verification…" : "Simulate verification to continue this local demo."}
           </p>
           <div className="mt-5 grid gap-2">
             <Button size="sm" className="h-9" onClick={simulateVerify} disabled={status === "verifying"}>
-              I clicked the link
+              Simulate verification
             </Button>
-            <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={resend} disabled={cooldown > 0}>
-              <RefreshCw className="h-3.5 w-3.5" /> {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend verification email"}
+            <Button variant="outline" size="sm" className="h-auto min-h-9 gap-1.5 whitespace-normal" disabled>
+              <RefreshCw className="h-3.5 w-3.5 shrink-0" /> <span>Resend verification email — unavailable</span>
             </Button>
           </div>
         </div>

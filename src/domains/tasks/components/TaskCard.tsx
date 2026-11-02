@@ -83,7 +83,7 @@ export function TaskCard({ task, subtasks, showProject, isDragging = false, onDr
         )}
         {showProject && (
           <Badge variant="outline" className="ml-auto h-4 shrink-0 px-1.5 font-normal text-[10px]">
-            {findProject(task.projectId)?.name ?? task.projectId}
+            {findProject(task.projectId)?.name ?? "Unassigned"}
           </Badge>
         )}
       </div>

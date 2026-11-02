@@ -1,21 +1,19 @@
 import { useMemo } from "react";
-import { storageKeys } from "@/infrastructure/persistence";
-import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { seedAgents } from "../data/agents.mock";
+import { useAgentsCollection } from "@/domains/projects";
 import { createAgent, deleteAgent, setAgentStatus, updateAgent } from "../state/agent-store";
 import type { Agent, AgentDraft, AgentPatch, AgentStatus } from "../types/agent.types";
 
 export interface AgentsRoster {
   /** Full roster across every scope; callers filter by project. */
   agents: Agent[];
-  create: (draft: AgentDraft) => void;
-  update: (id: string, patch: AgentPatch, note?: string) => void;
-  remove: (id: string) => void;
-  setStatus: (id: string, status: AgentStatus) => void;
+  create: (draft: AgentDraft) => boolean;
+  update: (id: string, patch: AgentPatch, note?: string) => boolean;
+  remove: (id: string) => boolean;
+  setStatus: (id: string, status: AgentStatus) => boolean;
 }
 
 export function useAgents(): AgentsRoster {
-  const [agents, setAgents] = usePersistedState<Agent[]>(storageKeys.agents.roster, seedAgents);
+  const [agents, setAgents] = useAgentsCollection();
 
   return useMemo(() => ({
     agents,

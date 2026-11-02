@@ -12,4 +12,5 @@ export type Notification = {
   severity: NotificationSeverity;
   bucket?: NotificationBucket;
   actor?: { initials: string; name: string };
+  taskCompletion?: { taskId: string; projectId?: string; completedAt: string };
 };

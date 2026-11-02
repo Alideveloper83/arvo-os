@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { storageKeys } from "@/infrastructure/persistence";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { getProjects } from "@/domains/projects/state/project-store";
+import { useProjects } from "@/domains/projects/hooks/useProjects";
 import { findProject } from "./projects.read-model";
 import {
   useAgentsStore,
@@ -37,6 +37,7 @@ export function useInboxAttention(): AttentionItem[] {
   const [tasks] = useTasksStore();
   const [memory] = useMemoryStore();
   const [agents] = useAgentsStore();
+  const projects = useProjects();
 
   return useMemo(() => {
     const items: AttentionItem[] = [];
@@ -94,7 +95,9 @@ export function useInboxAttention(): AttentionItem[] {
     }
 
     return items;
-  }, [tasks, memory, agents]);
+    // `projects` is a read-only dep: rename/delete must refresh attention row labels.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, memory, agents, projects]);
 }
 
 /** Persisted shape: ids of explicitly read events, ids forced back to unread, and a mark-all cutoff. */
@@ -140,5 +143,6 @@ export function useInboxReadState() {
 
 /** Active (non-archived) projects for the Inbox project filter — never hard-coded. */
 export function useInboxProjects() {
-  return useMemo(() => getProjects().filter((p) => !p.archived), []);
+  const projects = useProjects();
+  return useMemo(() => projects.filter((p) => !p.archived), [projects]);
 }

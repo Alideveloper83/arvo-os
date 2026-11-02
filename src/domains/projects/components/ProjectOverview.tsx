@@ -2,9 +2,9 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
   ArrowRight,
-  BookOpen,
+  BookOpenText,
   Bot,
-  Brain,
+  BrainCircuit,
   CheckSquare,
   CircleCheck,
   Clock,
@@ -19,6 +19,7 @@ import { Button } from "@/shared/ui/button";
 import { Progress } from "@/shared/ui/progress";
 import { timeAgo } from "@/shared/utils/time";
 import {
+  agentIdentity,
   useProjectAgents,
   useProjectKnowledge,
   useProjectMemory,
@@ -166,6 +167,7 @@ export function ProjectOverview({ project }: { project: Project }) {
   const reviewCount = tasks.filter((t) => t.status === "REVIEW").length;
   const pausedAgents = agents.filter((a) => a.status === "paused");
   const ownerAgent = mission ? agents.find((a) => a.assignedTaskIds.includes(mission.id)) : undefined;
+  const ownerIdentity = agentIdentity(ownerAgent?.role, ownerAgent?.icon);
   const lastEvent = activity[0];
 
   const strip: { label: string; value: string; section: string }[] = [
@@ -194,7 +196,7 @@ export function ProjectOverview({ project }: { project: Project }) {
     });
   if (s.memoryNeedsReview)
     attention.push({
-      Icon: Brain,
+      Icon: BrainCircuit,
       tone: "text-warning",
       text: s.memoryNeedsReview > 1 ? `${s.memoryNeedsReview} memories need confirmations` : "1 memory needs confirmation",
       section: "memory",
@@ -216,20 +218,18 @@ export function ProjectOverview({ project }: { project: Project }) {
     { Icon: MessageSquare, label: "Open Workspace", section: "workspace" },
     { Icon: CheckSquare, label: "Task board", section: "tasks" },
     { Icon: Hammer, label: "Continue in Forge", section: "forge" },
-    { Icon: BookOpen, label: "Knowledge base", section: "knowledge" },
+    { Icon: BookOpenText, label: "Knowledge base", section: "knowledge" },
   ];
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Command header line — stage and recency, all derived from the project record. */}
+      {/* Command header line — stage and recency, both derived from the board. */}
       <p className="text-[11px] text-muted-foreground">
         <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/70">
-          {project.stage}
+          {s.stage}
         </span>
         <span className="mx-1.5">·</span>
-        last opened {timeAgo(project.lastOpened)}
-        <span className="mx-1.5">·</span>
-        updated {timeAgo(project.updatedAt)}
+        last change {timeAgo(s.lastTouchedAt ?? "")}
       </p>
 
       {/* Command strip — typography metrics, each cell jumps to its owning surface. */}
@@ -259,19 +259,19 @@ export function ProjectOverview({ project }: { project: Project }) {
         </div>
 
         {mission ? (
-          <>
-            <h2 className="mt-2.5 text-lg font-semibold tracking-tight">{mission.title}</h2>
-            <div className="mt-3 max-w-sm">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-muted-foreground">
-                  {s.tasksDone} of {s.tasksTotal} tasks done
-                </span>
-                <span className="font-mono tabular-nums">{s.progress == null ? "—" : `${s.progress}%`}</span>
+          <div className="mt-2.5 grid gap-4 sm:grid-cols-[minmax(0,1fr)_212px] sm:items-start">
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold tracking-tight">{mission.title}</h2>
+              <div className="mt-3 max-w-sm">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-muted-foreground">
+                    {s.tasksDone} of {s.tasksTotal} tasks done
+                  </span>
+                  <span className="font-mono tabular-nums">{s.progress == null ? "—" : `${s.progress}%`}</span>
+                </div>
+                <Progress value={s.progress ?? 0} className="mt-1.5 h-1.5" />
               </div>
-              <Progress value={s.progress ?? 0} className="mt-1.5 h-1.5" />
-            </div>
-            <div className="mt-3 grid gap-1 text-[12px] sm:grid-cols-2">
-              <p className="min-w-0 truncate">
+              <p className="mt-3 min-w-0 truncate text-[12px]">
                 <span className="text-muted-foreground">Next: </span>
                 {next ? (
                   <button onClick={() => go("tasks")} className="text-foreground/90 transition-colors hover:text-primary hover:underline">
@@ -281,32 +281,48 @@ export function ProjectOverview({ project }: { project: Project }) {
                   <span className="text-muted-foreground">nothing queued — add work on the board</span>
                 )}
               </p>
-              <p className="min-w-0">
-                <span className="text-muted-foreground">Owner: </span>
-                {ownerAgent ? (
-                  <span className="inline-flex items-center gap-1.5">
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={() => go("workspace")}>
+                  <MessageSquare className="h-3 w-3" /> Open Workspace
+                </Button>
+                <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => go("tasks")}>
+                  <CheckSquare className="h-3 w-3" /> Task board
+                </Button>
+                <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => go("forge")}>
+                  <Hammer className="h-3 w-3" /> Open Forge
+                </Button>
+              </div>
+            </div>
+
+            {/* Owner column — role identity from the shared map; status stays its own mark. */}
+            <div className="rounded-xl border border-border/70 bg-card/70 p-3">
+              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Owner</p>
+              {ownerAgent ? (
+                <>
+                  <div className="mt-2 flex items-start gap-2.5">
+                    <span
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${ownerIdentity.tile}`}
+                      aria-hidden="true"
+                    >
+                      <ownerIdentity.Icon className="h-4 w-4" />
+                    </span>
+                    <p className="min-w-0 flex-1">
+                      <span className="block truncate text-[12px] font-medium">{ownerAgent.name}</span>
+                      <span className={`block truncate text-[11px] ${ownerIdentity.accent}`}>{ownerAgent.role}</span>
+                    </p>
+                  </div>
+                  <p className="mt-2.5 flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
                     <span className={`h-1.5 w-1.5 rounded-full ${AGENT_DOT[ownerAgent.status] ?? "bg-muted-foreground"}`} />
-                    {ownerAgent.name}
-                  </span>
-                ) : mission.assigneeId ? (
-                  <span className="font-mono">{mission.assigneeId}</span>
-                ) : (
-                  <span className="text-muted-foreground">unassigned — set one on the board</span>
-                )}
-              </p>
+                    {ownerAgent.status}
+                  </p>
+                </>
+              ) : mission.assigneeId ? (
+                <p className="mt-2 font-mono text-[11px] text-muted-foreground">{mission.assigneeId}</p>
+              ) : (
+                <p className="mt-2 text-[11px] text-muted-foreground">unassigned — set one on the board</p>
+              )}
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={() => go("workspace")}>
-                <MessageSquare className="h-3 w-3" /> Open Workspace
-              </Button>
-              <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => go("tasks")}>
-                <CheckSquare className="h-3 w-3" /> Task board
-              </Button>
-              <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => go("forge")}>
-                <Hammer className="h-3 w-3" /> Open Forge
-              </Button>
-            </div>
-          </>
+          </div>
         ) : (
           <>
             <h2 className="mt-2.5 text-lg font-semibold tracking-tight">
@@ -400,13 +416,19 @@ export function ProjectOverview({ project }: { project: Project }) {
                   const entry = a.activity.length
                     ? [...a.activity].sort((x, y) => y.at.localeCompare(x.at))[0]
                     : undefined;
+                  const identity = agentIdentity(a.role, a.icon);
                   return (
                     <li key={a.name} className="flex items-start gap-2.5 px-4 py-2.5">
-                      <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${AGENT_DOT[a.status] ?? "bg-muted-foreground"}`} />
+                      <span className={`relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg ${identity.tile}`} aria-hidden="true">
+                        <identity.Icon className="h-3.5 w-3.5" />
+                        <span
+                          className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-card ${AGENT_DOT[a.status] ?? "bg-muted-foreground"}`}
+                        />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <p className="flex items-baseline justify-between gap-2">
                           <span className="truncate text-[12px] font-medium">{a.name}</span>
-                          <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-muted-foreground/70">{a.role}</span>
+                          <span className={`shrink-0 font-mono text-[9px] uppercase tracking-wider ${identity.accent}`}>{a.role}</span>
                         </p>
                         <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                           {entry ? `${entry.text} · ${timeAgo(entry.at)}` : at ? `Last seen ${timeAgo(at)}` : "Hasn't run yet"}
@@ -422,7 +444,7 @@ export function ProjectOverview({ project }: { project: Project }) {
           {/* Knowledge base — titles from the store; the Knowledge Center owns the content. */}
           <Panel
             eyebrow="Knowledge"
-            icon={BookOpen}
+            icon={BookOpenText}
             action={<ViewAll label="View all" onClick={() => go("knowledge")} />}
           >
             {knowledge.length === 0 ? (
@@ -445,7 +467,7 @@ export function ProjectOverview({ project }: { project: Project }) {
           {/* Memory — lifecycle counts and the newest remembered items. */}
           <Panel
             eyebrow="Memory"
-            icon={Brain}
+            icon={BrainCircuit}
             action={<ViewAll label="View all" onClick={() => go("memory")} />}
           >
             {memory.length === 0 ? (

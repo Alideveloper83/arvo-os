@@ -1,0 +1,69 @@
+import { useMemo, useSyncExternalStore } from "react";
+import type { Agent } from "@/domains/agents/types/agent.types";
+import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
+import type { MemoryItem } from "@/domains/memory/types/memory.types";
+import type { Task } from "@/domains/tasks/types/task.types";
+import {
+  flattenCollection,
+  getRegistry,
+  getServerRegistry,
+  setCollectionNotifying,
+  subscribeRegistry,
+  type CollectionUpdater,
+  type EntityCollection,
+  type ProjectRecord,
+  type RegistryState,
+} from "../state/project-registry";
+
+/**
+ * React bindings for the unified Project Registry — the single source for all
+ * project data. Every project page reads its record and sub-entity collections
+ * through these hooks; nothing loads project state independently.
+ */
+
+export function useRegistry(): RegistryState {
+  return useSyncExternalStore(subscribeRegistry, getRegistry, getServerRegistry);
+}
+
+/** The full project record (meta + embedded collections) for one project. */
+export function useProjectRegistry(projectId: string): ProjectRecord | undefined {
+  const state = useRegistry();
+  return useMemo(
+    () => state.projects.find((project) => project.id === projectId),
+    [state, projectId],
+  );
+}
+
+function useCollectionView<K extends EntityCollection, T>(
+  col: K,
+): [T[], (updater: CollectionUpdater<K>) => boolean] {
+  const state = useRegistry();
+  const items = useMemo(() => flattenCollection(state, col) as unknown as T[], [state, col]);
+  const setItems = useMemo(
+    () => (updater: CollectionUpdater<K>) => {
+      return setCollectionNotifying(col, updater);
+    },
+    [col],
+  );
+  return [items, setItems];
+}
+
+/** All tasks across every project record plus the orphan bag (global view). */
+export function useTasksCollection(): [Task[], (updater: CollectionUpdater<"tasks">) => boolean] {
+  return useCollectionView<"tasks", Task>("tasks");
+}
+
+/** All knowledge items ("documents") across every project plus orphans. */
+export function useDocumentsCollection(): [KnowledgeItem[], (updater: CollectionUpdater<"documents">) => boolean] {
+  return useCollectionView<"documents", KnowledgeItem>("documents");
+}
+
+/** All memories across every project plus orphans. */
+export function useMemoriesCollection(): [MemoryItem[], (updater: CollectionUpdater<"memories">) => boolean] {
+  return useCollectionView<"memories", MemoryItem>("memories");
+}
+
+/** Project agents + universal agents + orphaned agents — the full roster. */
+export function useAgentsCollection(): [Agent[], (updater: CollectionUpdater<"agents">) => boolean] {
+  return useCollectionView<"agents", Agent>("agents");
+}

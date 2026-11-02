@@ -1,32 +1,34 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { Bell, AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { Bell } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/shared/ui/alert-dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import { Button } from "@/shared/ui/button";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { ScrollArea } from "@/shared/ui/scroll-area";
-import { initialNotifications, type NotificationSeverity } from "@/domains/notifications";
-
-const severityStyles: Record<NotificationSeverity, { dot: string; text: string; bg: string; Icon: typeof Bell }> = {
-  critical: { dot: "bg-destructive", text: "text-destructive", bg: "bg-destructive/10", Icon: AlertCircle },
-  important: { dot: "bg-warning", text: "text-warning", bg: "bg-warning/10", Icon: AlertTriangle },
-  info: { dot: "bg-primary", text: "text-primary", bg: "bg-primary/10", Icon: Info },
-  success: { dot: "bg-success", text: "text-success", bg: "bg-success/10", Icon: CheckCircle2 },
-};
+import { severityStyles, useNotificationsData, type NotificationFilter } from "@/domains/notifications";
 
 export function NotificationsDrawer() {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState(initialNotifications);
-  const [filter, setFilter] = useState<"all" | "unread" | "project" | "deploy" | "task" | "ai" | "system">("all");
-  const unread = items.filter((i) => !i.read).length;
+  const { items, unread, markRead, remove, markAllRead, clearAll, openNotification } = useNotificationsData();
+  const [filter, setFilter] = useState<NotificationFilter>("all");
   const shown = useMemo(() => {
     if (filter === "all") return items;
     if (filter === "unread") return items.filter((i) => !i.read);
     return items.filter((i) => i.kind === filter);
   }, [items, filter]);
 
-  const tabs: { id: typeof filter; label: string }[] = [
+  const tabs: { id: NotificationFilter; label: string }[] = [
     { id: "all", label: "All" }, { id: "unread", label: `Unread${unread ? ` · ${unread}` : ""}` },
     { id: "project", label: "Projects" }, { id: "deploy", label: "Deploys" },
     { id: "task", label: "Tasks" }, { id: "ai", label: "AI" }, { id: "system", label: "System" },
@@ -37,7 +39,11 @@ export function NotificationsDrawer() {
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative h-8 w-8" aria-label="Notifications">
           <Bell className="h-3.5 w-3.5" />
-          {unread > 0 && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />}
+          {unread > 0 && (
+            <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-medium text-primary-foreground tabular-nums">
+              {unread}
+            </span>
+          )}
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md p-0 flex flex-col">
@@ -101,15 +107,16 @@ export function NotificationsDrawer() {
                             )}
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-3">
-                                <p className={`truncate text-xs leading-tight ${!n.read ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>{n.title}</p>
+                                <button onClick={() => { openNotification(n); setOpen(false); }} className={`min-w-0 truncate text-left text-xs leading-tight hover:underline ${!n.read ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>{n.title}</button>
                                 <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
                               </div>
                               <p className="mt-1 text-[11px] text-muted-foreground leading-snug line-clamp-2">{n.description}</p>
-                              <div className="mt-1.5 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <p className="mt-1 text-[10px] text-muted-foreground">{n.taskCompletion ? "Local activity" : "Illustrative sample"}</p>
+                              <div className="mt-1.5 flex items-center gap-3">
                                 {!n.read && (
-                                  <button onClick={() => setItems(items.map(i => i.id === n.id ? { ...i, read: true } : i))} className="text-[10.5px] text-primary hover:underline">Mark read</button>
+                                  <button onClick={() => markRead(n.id)} className="text-[10.5px] text-primary hover:underline">Mark read</button>
                                 )}
-                                <button onClick={() => setItems(items.filter(i => i.id !== n.id))} className="text-[10.5px] text-muted-foreground hover:text-destructive">Remove</button>
+                                <button onClick={() => remove(n.id)} className="text-[10.5px] text-muted-foreground hover:text-destructive">Remove</button>
                               </div>
                             </div>
                             {!n.read && <span className="absolute right-4 top-4 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
@@ -124,10 +131,26 @@ export function NotificationsDrawer() {
           )}
         </ScrollArea>
         <div className="border-t border-border px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2" onClick={() => setItems(items.map(i => ({ ...i, read: true })))} disabled={!unread}>Mark all read</Button>
+          <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2" onClick={markAllRead} disabled={!unread}>Mark all read</Button>
           <div className="flex items-center gap-1">
-            <Link to="/inbox" onClick={() => setOpen(false)} className="text-[11px] px-2 py-1 text-primary hover:underline underline-offset-2">View all in Inbox</Link>
-            <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-destructive hover:text-destructive" onClick={() => { setItems([]); toast("Cleared all"); }} disabled={!items.length}>Clear all</Button>
+            <Link to="/notifications" onClick={() => setOpen(false)} className="text-[11px] px-2 py-1 text-primary hover:underline underline-offset-2">View all notifications</Link>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-destructive hover:text-destructive" disabled={!items.length}>Clear all</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Clear all notifications?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Removes all {items.length} notifications from this browser. Activity history in the Inbox is not affected. This can't be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={clearAll}>Clear all</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </SheetContent>

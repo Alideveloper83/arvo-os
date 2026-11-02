@@ -1,8 +1,9 @@
 import { Pin } from "lucide-react";
+import { formatConversationTime } from "../utils/workspace.utils";
 import type { Conversation } from "../types/workspace.types";
 
-export function ConversationRow({ conversation, isActive, pinnedLook, onSelect }: {
-  conversation: Conversation; isActive: boolean; pinnedLook?: boolean; onSelect: (id: string) => void;
+export function ConversationRow({ conversation, isActive, pinnedLook, projectLabel, onSelect }: {
+  conversation: Conversation; isActive: boolean; pinnedLook?: boolean; projectLabel?: string; onSelect: (id: string) => void;
 }) {
   const c = conversation;
   return (
@@ -25,6 +26,12 @@ export function ConversationRow({ conversation, isActive, pinnedLook, onSelect }
             <p className="mt-1 truncate text-[10.5px] text-muted-foreground/90 leading-tight">{c.preview}</p>
           )}
           <div className="mt-1.5 flex items-center gap-1.5 text-[9.5px] text-muted-foreground/70 font-mono">
+            {projectLabel && (
+              <>
+                <span className="truncate max-w-[110px] text-primary/70">{projectLabel}</span>
+                <span className="opacity-40">·</span>
+              </>
+            )}
             {c.model && (
               <>
                 <span className="inline-flex items-center gap-1">
@@ -34,7 +41,7 @@ export function ConversationRow({ conversation, isActive, pinnedLook, onSelect }
                 <span className="opacity-40">·</span>
               </>
             )}
-            <span className="tabular-nums whitespace-nowrap">{c.updatedAt}</span>
+            <span className="tabular-nums whitespace-nowrap">{formatConversationTime(c.updatedAt)}</span>
           </div>
         </div>
       </div>

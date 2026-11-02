@@ -11,11 +11,11 @@ import { ProjectContextMenu, ProjectMenuButton } from "./ProjectContextMenu";
 /** Snapshot card used by Home's "Continue working" — every number is derived from real stores. */
 export function ProjectSnapshotCard({ snapshot: s }: { snapshot: ProjectSnapshot }) {
   const p = s.project;
-  const h = healthMap[p.health];
+  const h = s.health ? healthMap[s.health] : null;
   const actions = useProjectActions(p);
 
   return (
-    <ProjectContextMenu actions={actions} pinned={!!p.pinned}>
+    <ProjectContextMenu actions={actions} project={p}>
       <div
         onClick={actions.onOpen}
         className="group relative flex flex-col rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-elevated transition-all cursor-pointer"
@@ -30,12 +30,12 @@ export function ProjectSnapshotCard({ snapshot: s }: { snapshot: ProjectSnapshot
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <h3 className="truncate text-[13px] font-medium leading-tight">{p.name}</h3>
-              <span className={`h-1.5 w-1.5 rounded-full ${h.dot} shrink-0`} />
+              {h && <span className={`h-1.5 w-1.5 rounded-full ${h.dot} shrink-0`} title={h.label} aria-label={h.label} />}
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
-              <Badge variant="secondary" className="h-4 px-1.5 text-[9.5px] font-normal">{p.stage}</Badge>
+              <Badge variant="secondary" className="h-4 px-1.5 text-[9.5px] font-normal">{s.stage}</Badge>
               <span className="opacity-40">·</span>
-              <span className="tabular-nums truncate">Opened {p.lastOpened}</span>
+              <span className="tabular-nums truncate">Updated {timeAgo(s.lastTouchedAt ?? "")}</span>
             </div>
           </div>
           <ProjectMenuButton project={p} actions={actions} />
@@ -74,7 +74,7 @@ export function ProjectSnapshotCard({ snapshot: s }: { snapshot: ProjectSnapshot
         </div>
 
         <div className="mt-1.5 flex items-center gap-2 border-t border-border/60 bg-muted/20 px-3.5 py-2 min-w-0">
-          <span className="text-[10px] text-muted-foreground font-mono truncate min-w-0 flex-1">{p.resumeAction}</span>
+          <span className="text-[10px] text-muted-foreground font-mono truncate min-w-0 flex-1">{s.resumeAction}</span>
           {s.agentsActive > 0 && (
             <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/60 px-1.5 py-0.5 text-[9.5px] font-mono text-muted-foreground tabular-nums">
               <Bot className="h-2.5 w-2.5" /> {s.agentsActive} agent{s.agentsActive > 1 ? "s" : ""} active

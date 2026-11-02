@@ -1,12 +1,5 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import type { Notification, NotificationSeverity } from "../types/notification.types";
-
-const severityStyles: Record<NotificationSeverity, { bg: string; text: string; Icon: typeof AlertCircle }> = {
-  critical: { bg: "bg-destructive/10", text: "text-destructive", Icon: AlertCircle },
-  important: { bg: "bg-warning/10", text: "text-warning", Icon: AlertTriangle },
-  info: { bg: "bg-primary/10", text: "text-primary", Icon: Info },
-  success: { bg: "bg-success/10", text: "text-success", Icon: CheckCircle2 },
-};
+import type { Notification } from "../types/notification.types";
+import { severityStyles } from "../lib/severity-styles";
 
 export function NotificationRow({ n, onOpen }: { n: Notification; onOpen: (n: Notification) => void }) {
   const sev = severityStyles[n.severity];
@@ -24,6 +17,7 @@ export function NotificationRow({ n, onOpen }: { n: Notification; onOpen: (n: No
           <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground leading-snug">{n.description}</p>
+        <p className="mt-1 text-[10px] text-muted-foreground">{n.taskCompletion ? "Local activity" : "Illustrative sample"}</p>
       </div>
       {!n.read && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
     </button>

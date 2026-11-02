@@ -12,7 +12,7 @@ export function BuilderSection() {
 
   return (
     <div className="space-y-1">
-      <SectionHeader title="Forge" description="How agents work behind the scenes." />
+      <SectionHeader title="Forge" description="Saved for agent orchestration — not wired to a real engine yet, so these values are stored but not applied." />
       <Row label="Auto-save artifacts" description="Persist every generation.">
         <Switch checked={autoSave} onCheckedChange={setAutoSave} />
       </Row>

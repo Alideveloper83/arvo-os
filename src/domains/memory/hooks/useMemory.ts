@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { storageKeys } from "@/infrastructure/persistence";
-import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { seedMemory } from "../data/memory.mock";
+import { useMemoriesCollection } from "@/domains/projects";
 import {
   confirmMemory,
   createMemory,
@@ -10,7 +8,6 @@ import {
   getMemorySummary,
   getProjectMemories,
   getReviewDueMemories,
-  normalizeMemory,
   setArchived,
   togglePinned,
   updateMemory,
@@ -35,11 +32,9 @@ export interface MemoryBoard {
 }
 
 export function useMemory(projectId: string): MemoryBoard {
-  const [stored, setItems] = usePersistedState<MemoryItem[]>(storageKeys.memory.items, seedMemory);
-
-  // Rows persisted before the lifecycle fields existed get defaults at read
-  // time, so one stored list migrates without a second key or a backend.
-  const items = useMemo(() => normalizeMemory(stored), [stored]);
+  // The registry normalizes lifecycle fields at adoption, so stored rows are
+  // already complete here.
+  const [items, setItems] = useMemoriesCollection();
 
   const scoped = useMemo(() => getProjectMemories(items, projectId), [items, projectId]);
   const important = useMemo(() => getImportantMemories(items, projectId), [items, projectId]);
@@ -51,18 +46,12 @@ export function useMemory(projectId: string): MemoryBoard {
     important,
     reviewDue,
     summary,
-    create: (draft: MemoryDraft) => setItems((prev) => createMemory(normalizeMemory(prev), draft)),
-    update: (id: string, patch: MemoryPatch) => setItems((prev) => updateMemory(normalizeMemory(prev), id, patch)),
+    create: (draft: MemoryDraft) => setItems((prev) => createMemory(prev, draft)),
+    update: (id: string, patch: MemoryPatch) => setItems((prev) => updateMemory(prev, id, patch)),
     remove: (id: string) => setItems((prev) => deleteMemory(prev, id)),
-    togglePin: (id: string) => setItems((prev) => togglePinned(normalizeMemory(prev), id)),
-    confirm: (id: string) => setItems((prev) => confirmMemory(normalizeMemory(prev), id)),
-    archive: (id: string) => setItems((prev) => setArchived(normalizeMemory(prev), id, true)),
-    restore: (id: string) => setItems((prev) => setArchived(normalizeMemory(prev), id, false)),
+    togglePin: (id: string) => setItems((prev) => togglePinned(prev, id)),
+    confirm: (id: string) => setItems((prev) => confirmMemory(prev, id)),
+    archive: (id: string) => setItems((prev) => setArchived(prev, id, true)),
+    restore: (id: string) => setItems((prev) => setArchived(prev, id, false)),
   }), [scoped, important, reviewDue, summary, setItems]);
-}
-
-/** Every persisted memory across all projects — the global Memory hub's read surface. */
-export function useAllMemory(): MemoryItem[] {
-  const [stored] = usePersistedState<MemoryItem[]>(storageKeys.memory.items, seedMemory);
-  return useMemo(() => normalizeMemory(stored), [stored]);
 }

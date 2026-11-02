@@ -6,7 +6,7 @@ import {
   type AgentPatch,
   type AgentStatus,
 } from "../types/agent.types";
-import { roleMeta } from "../utils/format";
+import { agentIdentity } from "@/app/read-models/agent-identity";
 
 export function newAgentId(): string {
   return `ag-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -39,7 +39,7 @@ export function createAgent(agents: Agent[], draft: AgentDraft): Agent[] {
     role: draft.role,
     specialization: draft.specialization?.trim() ?? "",
     status: draft.status ?? "draft",
-    icon: draft.icon ?? roleMeta[draft.role].defaultIcon,
+    icon: draft.icon ?? agentIdentity(draft.role).defaultIcon,
     capabilities: draft.capabilities ?? [],
     skills: draft.skills ?? [],
     assignedTaskIds: [],

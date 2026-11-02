@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
@@ -29,18 +28,17 @@ export function Kpi({ label, value, sub, accent, tone }: { label: string; value:
 }
 
 function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const [format, setFormat] = useState("md");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Export build</DialogTitle>
-          <DialogDescription>Download the full build state — artifacts, decisions, and activity.</DialogDescription>
+          <DialogDescription>Export is unavailable. This dialog is informational only; no file will be exported.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
           <div className="space-y-1.5">
             <Label className="text-xs">Format</Label>
-            <Select value={format} onValueChange={setFormat}>
+            <Select value="md" disabled>
               <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="md">Markdown bundle (.zip)</SelectItem>
@@ -52,8 +50,8 @@ function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={() => { onOpenChange(false); toast.success(`Export queued as ${format.toUpperCase()}`); }}>
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Close</Button>
+          <Button size="sm" disabled>
             <Download className="h-3 w-3 mr-1.5" /> Export
           </Button>
         </DialogFooter>

@@ -6,8 +6,8 @@ export function SkillGraph() {
   return (
     <div className="lg:col-span-2 rounded-xl border border-border bg-card">
       <div className="px-5 py-4 border-b border-border">
-        <h3 className="text-sm font-medium">Your skill graph</h3>
-        <p className="text-xs text-muted-foreground">Sorted by level</p>
+        <h3 className="text-sm font-medium">Skill graph</h3>
+        <p className="text-xs text-muted-foreground">Sample data — sorted by level</p>
       </div>
       <div className="divide-y divide-border">
         {skills.map((s) => (

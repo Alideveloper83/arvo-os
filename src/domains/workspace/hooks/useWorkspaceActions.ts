@@ -1,62 +1,109 @@
 import { toast } from "sonner";
+import {
+  createConversation, findConversation, removeConversation, togglePin, updateConversation,
+} from "../state/conversation-store";
+import { copyText } from "@/shared/utils/clipboard";
+import { findProject } from "@/domains/projects";
 import type { Conversation } from "../types/workspace.types";
 
+const FAIL = "Couldn't save — browser storage is full or blocked.";
+
 type Params = {
+  /** Scoped list — used for duplicate source lookup and the active fallback. */
   conversations: Conversation[];
-  setConversations: React.Dispatch<React.SetStateAction<Conversation[]>>;
   activeId: string;
-  setActiveId: (id: string) => void;
-  updateConv: (id: string, fn: (c: Conversation) => Conversation) => void;
+  projectId?: string;
   model: string;
+  setActiveId: (id: string) => void;
 };
 
-export function useWorkspaceActions({ conversations, setConversations, activeId, setActiveId, updateConv, model }: Params) {
+export function useWorkspaceActions({ conversations, activeId, projectId, model, setActiveId }: Params) {
   const newChat = () => {
-    const id = crypto.randomUUID();
-    setConversations((cs) => [{ id, title: "New chat", pinned: false, updatedAt: "now", bucket: "today", model, messages: [] }, ...cs]);
-    setActiveId(id);
+    const created = createConversation({
+      title: "New chat",
+      model,
+      projectId,
+      project: projectId ? findProject(projectId)?.name : undefined,
+    });
+    if (!created) {
+      toast.error(FAIL);
+      return;
+    }
+    setActiveId(created.id);
     toast.success("New chat created");
   };
 
-  const renameChat = (id: string) => {
-    const next = prompt("Rename chat:");
-    if (next?.trim()) { updateConv(id, (c) => ({ ...c, title: next.trim() })); toast("Chat renamed"); }
+  /** Driven by the rename dialog; returns whether the registry actually took it. */
+  const renameChat = (id: string, title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return false;
+    if (updateConversation(id, { title: trimmed })) {
+      toast.success("Chat renamed");
+      return true;
+    }
+    toast.error(FAIL);
+    return false;
   };
 
+  /** Called from the confirmation dialog only — the UI owns the "are you sure". */
   const deleteChat = (id: string) => {
-    setConversations((cs) => cs.filter((c) => c.id !== id));
-    if (id === activeId) {
-      const next = conversations.find((c) => c.id !== id);
-      if (next) setActiveId(next.id);
+    if (!removeConversation(id)) {
+      toast.error(FAIL);
+      return false;
     }
-    toast("Chat deleted");
+    if (id === activeId) {
+      const fallback = conversations.find((c) => c.id !== id);
+      if (fallback) setActiveId(fallback.id);
+    }
+    toast.success("Chat deleted");
+    return true;
   };
 
   const duplicateChat = (id: string) => {
     const src = conversations.find((c) => c.id === id);
     if (!src) return;
-    const clone: Conversation = { ...src, id: crypto.randomUUID(), title: `${src.title} (copy)`, pinned: false, updatedAt: "now", bucket: "today" };
-    setConversations((cs) => [clone, ...cs]);
+    const clone = createConversation({
+      title: `${src.title} (copy)`,
+      model: src.model,
+      projectId: src.projectId,
+      project: src.project,
+      messages: src.messages,
+    });
+    if (!clone) {
+      toast.error(FAIL);
+      return;
+    }
     setActiveId(clone.id);
     toast.success("Chat duplicated");
   };
 
   const archiveChat = (id: string) => {
-    setConversations((cs) => cs.filter((c) => c.id !== id));
-    toast("Chat archived");
+    const src = findConversation(id);
+    if (!src) return;
+    const next = !src.archived;
+    if (updateConversation(id, { archived: next })) toast(next ? "Chat archived" : "Chat restored");
+    else toast.error(FAIL);
+  };
+
+  /** Deep link that the Workspace hash effect really selects this chat with. */
+  const chatLink = (id: string) => {
+    const src = findConversation(id);
+    const path = src?.projectId ? `/projects/${src.projectId}/workspace` : "/workspace";
+    return `${location.origin}${path}#${id}`;
   };
 
   const copyChatLink = (id: string) => {
-    navigator.clipboard.writeText(`${location.origin}/workspace#${id}`);
-    toast.success("Link copied");
+    void copyText(chatLink(id), "Link copied");
   };
 
-  const togglePin = (id: string) => updateConv(id, (c) => ({ ...c, pinned: !c.pinned }));
+  const toggleChatPin = (id: string) => {
+    if (!togglePin(id)) toast.error(FAIL);
+  };
 
   const continueChat = (id: string) => {
     setActiveId(id);
     toast(`Continuing "${conversations.find((c) => c.id === id)?.title ?? ""}"`);
   };
 
-  return { newChat, renameChat, deleteChat, duplicateChat, archiveChat, copyChatLink, togglePin, continueChat };
+  return { newChat, renameChat, deleteChat, duplicateChat, archiveChat, copyChatLink, toggleChatPin, continueChat };
 }

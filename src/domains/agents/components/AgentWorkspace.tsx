@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { getProjectDirectory, pickById, useLinkedKnowledge, useLinkedMemory, useLinkedTasks } from "@/app/read-models";
+import { pickById, useLinkedKnowledge, useLinkedMemory, useLinkedTasks } from "@/app/read-models";
+import { useProjects } from "@/domains/projects";
 import { useAgents } from "../hooks/useAgents";
 import { statusNote } from "../state/agent-store";
 import type { Agent, AgentDraft } from "../types/agent.types";
@@ -57,30 +58,29 @@ export function AgentWorkspace({ projectId, grouped, title, subtitle, container 
 
   const detail = detailId ? board.agents.find((a) => a.id === detailId) ?? null : null;
 
+  const projects = useProjects();
   const projectNames = useMemo(
-    () => new Map(getProjectDirectory().map((p) => [p.id, p.name])),
-    [],
+    () => new Map(projects.map((p) => [p.id, p.name])),
+    [projects],
   );
   // Stable identity: the dialog's prefill effect must not re-run mid-typing.
   const projectOptions = useMemo(
-    () => getProjectDirectory().filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name })),
-    [],
+    () => projects.filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name })),
+    [projects],
   );
 
   const handleSubmit = (draft: AgentDraft) => {
     if (editing) {
       const nextStatus = draft.status ?? editing.status;
       const note = nextStatus !== editing.status ? statusNote[nextStatus] : "Agent updated";
-      board.update(editing.id, draft, note);
-      setEditing(null);
+      if (board.update(editing.id, draft, note)) setEditing(null);
     } else {
-      board.create(draft);
-      setCreating(false);
+      if (board.create(draft)) setCreating(false);
     }
   };
 
   const removeAgent = (id: string) => {
-    board.remove(id);
+    if (!board.remove(id)) return;
     if (detailId === id) setDetailId(null);
     if (editing?.id === id) setEditing(null);
     setCreating(false);
@@ -151,12 +151,19 @@ export function AgentWorkspace({ projectId, grouped, title, subtitle, container 
       <AgentDetailSheet
         agent={detail}
         projectName={detail?.projectId ? projectNames.get(detail.projectId) ?? null : null}
+        projects={projectOptions}
         tasks={detail ? pickById(linkedTasks, detail.assignedTaskIds) : []}
         knowledge={detail ? pickById(linkedKnowledge, detail.knowledgeAccess) : []}
         memory={detail ? pickById(linkedMemory, detail.memoryAccess) : []}
         onClose={() => setDetailId(null)}
         onEdit={() => {
           if (detail) setEditing(detail);
+        }}
+        onMove={(targetId) => {
+          if (!detail) return;
+          if (board.update(detail.id, { projectId: targetId }, "Reassigned to another project")) {
+            setDetailId(null);
+          }
         }}
         onTogglePause={() => {
           if (detail) togglePause(detail);

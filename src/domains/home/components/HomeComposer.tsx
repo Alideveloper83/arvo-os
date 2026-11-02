@@ -1,4 +1,4 @@
-import { ArrowUp, Sparkles, ChevronRight, Paperclip, AtSign, Upload, X } from "lucide-react";
+import { ArrowUp, Sparkles, Paperclip, AtSign, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
@@ -37,17 +37,15 @@ export function HomeComposer({
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 border-b border-border/50 px-3.5 pt-3 pb-2">
-          <button className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-foreground/80 transition-colors hover:bg-accent/60 hover:text-foreground">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border/50 px-3.5 pt-3 pb-2">
+          <span className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-[11px] text-foreground/80">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Build mode
-            <ChevronRight className="h-2.5 w-2.5 rotate-90 opacity-50" />
-          </button>
-          <span className="text-[10px] text-muted-foreground/40">·</span>
-          <button className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
-            <Sparkles className="h-3 w-3" />
-            Claude Sonnet 4
-          </button>
+            Local demo
+          </span>
+          <span className="inline-flex min-w-0 items-center gap-1.5 px-2 py-1 text-[11px] text-muted-foreground">
+            <Sparkles className="h-3 w-3 shrink-0" />
+            <span>Canned replies · no model connected</span>
+          </span>
           <span className="ml-auto hidden font-mono text-[10px] text-muted-foreground/70 sm:inline">{agentsSummary}</span>
         </div>
 

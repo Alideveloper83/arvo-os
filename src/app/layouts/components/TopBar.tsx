@@ -1,18 +1,22 @@
 import { Sun, Moon } from "lucide-react";
 import { SidebarTrigger } from "@/shared/ui/sidebar";
 import { Button } from "@/shared/ui/button";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { useTheme } from "@/shared/components/theme-provider";
+import { useIdentity } from "@/shared/hooks/use-identity";
 import { BrandBadge } from "./BrandBadge";
 import { GlobalSearch } from "./GlobalSearch";
 import { NotificationsDrawer } from "./NotificationsDrawer";
+import { ProjectSwitcher } from "./ProjectSwitcher";
 
 export function TopBar() {
   const { theme, toggle } = useTheme();
+  const { name, avatar, initials } = useIdentity();
   return (
     <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur-md">
       <SidebarTrigger className="-ml-1" />
       <BrandBadge />
+      <ProjectSwitcher />
       <div className="hidden sm:flex flex-1 max-w-md items-center">
         <GlobalSearch />
       </div>
@@ -22,7 +26,8 @@ export function TopBar() {
         </Button>
         <NotificationsDrawer />
         <Avatar className="h-7 w-7 ml-1">
-          <AvatarFallback className="text-[10px] bg-primary/20 text-primary">AK</AvatarFallback>
+          {avatar && <AvatarImage src={avatar} alt={name} />}
+          <AvatarFallback className="text-[10px] bg-primary/20 text-primary">{initials}</AvatarFallback>
         </Avatar>
       </div>
     </header>

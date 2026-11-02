@@ -2,7 +2,9 @@ import { skillSummary } from "../data/skills.mock";
 
 export function SkillsSummary() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div className="space-y-2">
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70">Sample profile figures — Arvo tracks no XP of its own</p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
       {skillSummary.map((s) => (
         <div key={s.label} className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
@@ -13,6 +15,7 @@ export function SkillsSummary() {
           <p className="text-[11px] text-muted-foreground mt-0.5">{s.sub}</p>
         </div>
       ))}
+      </div>
     </div>
   );
 }

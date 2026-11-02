@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { THEME_BOOT_SCRIPT } from "@/infrastructure/persistence";
 import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Toaster } from "@/shared/ui/sonner";
 
@@ -79,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -90,9 +91,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    // The boot script below mutates this class before hydration (stored
+    // theme / reduce-motion), so React must not treat the DOM as stale.
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* Pre-hydration boot: apply the stored theme/reduce-motion before first
+            paint so light-mode users never see a dark flash. The script itself is
+            owned by infrastructure/persistence — the only layer that touches
+            storage — so this route injects it and repeats nothing. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -108,7 +116,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <Outlet />
-        <Toaster richColors position="top-right" />
+        {/* offset keeps toasts below the 48px sticky TopBar so they never cover
+            the bell/avatar actions at any viewport. */}
+        <Toaster richColors position="top-right" offset={{ top: 60, right: 24 }} mobileOffset={{ top: 60, right: 16, left: 16 }} />
       </ThemeProvider>
     </QueryClientProvider>
   );

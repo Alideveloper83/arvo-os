@@ -22,7 +22,9 @@ export function HomeHeader({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success animate-pulse" />
-            <p className="min-w-0 truncate text-[11px] font-mono text-muted-foreground">
+            {/* Home has no visible page title by design, so the greeting line
+                carries the screen's level-1 heading for assistive tech. */}
+            <h1 className="min-w-0 truncate text-[11px] font-mono text-muted-foreground">
               {greeting()}, <span className="text-foreground/90">{name}</span>
               {today && (
                 <>
@@ -30,7 +32,7 @@ export function HomeHeader({
                   {today}
                 </>
               )}
-            </p>
+            </h1>
           </div>
           <button
             onClick={() => navigate({ to: insight.path })}

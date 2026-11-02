@@ -2,6 +2,8 @@ import { FileText, Maximize2, Minimize2, Copy, Download, X } from "lucide-react"
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
+import { copyText } from "@/shared/utils/clipboard";
+import { downloadTextFile, slugify } from "../utils/message-io";
 import type { Artifact } from "../types/workspace.types";
 
 export function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscreen }: {
@@ -17,16 +19,32 @@ export function ArtifactPanel({ artifact, onClose, fullscreen, onToggleFullscree
           <h3 className="truncate text-sm font-medium">{artifact.title}</h3>
         </div>
         <div className="flex items-center gap-0.5">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleFullscreen}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleFullscreen} title={fullscreen ? "Minimize artifact" : "Maximize artifact"}>
             {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { navigator.clipboard.writeText(artifact.body); toast("Copied"); }}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            title="Copy artifact"
+            onClick={() => { void copyText(artifact.body, "Copied artifact"); }}
+          >
             <Copy className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast.success("Downloaded")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            title="Download artifact"
+            onClick={() => {
+              const filename = `${slugify(artifact.title, "arvo-artifact")}.md`;
+              if (downloadTextFile(filename, artifact.body)) toast.success(`Saved ${filename}`);
+              else toast.error("Couldn't download — the browser blocked the file.");
+            }}
+          >
             <Download className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose} title="Close artifact">
             <X className="h-3.5 w-3.5" />
           </Button>
         </div>

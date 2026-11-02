@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
+import { MoveToProjectMenu } from "@/shared/components/move-to-project-menu";
 import {
   Sheet, SheetContent, SheetDescription, SheetTitle,
 } from "@/shared/ui/sheet";
@@ -18,13 +19,16 @@ function FieldLabel({ children }: { children: string }) {
 }
 
 /** Read-only task detail drawer. All mutations delegate to the existing board ops. */
-export function TaskDetailSheet({ task, subtasks, parentTask, showProject, onClose, onEdit, onToggleDone }: {
+export function TaskDetailSheet({ task, subtasks, parentTask, showProject, projects, onClose, onEdit, onMove, onToggleDone }: {
   task: Task | null;
   subtasks: Task[];
   parentTask: Task | null;
   showProject: boolean;
+  projects: readonly { id: string; name: string }[];
   onClose: () => void;
   onEdit: () => void;
+  /** Reassign an orphaned task (its project was deleted) into a live project. */
+  onMove: (projectId: string) => void;
   onToggleDone: () => void;
 }) {
   const doneCount = subtasks.filter((t) => t.status === "DONE").length;
@@ -49,7 +53,14 @@ export function TaskDetailSheet({ task, subtasks, parentTask, showProject, onClo
                 {showProject && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span>{findProject(task.projectId)?.name ?? task.projectId}</span>
+                    <span>{findProject(task.projectId)?.name ?? "Unassigned"}</span>
+                    {!findProject(task.projectId) && (
+                      <MoveToProjectMenu
+                        projects={projects}
+                        itemName={task.title}
+                        onMove={onMove}
+                      />
+                    )}
                   </>
                 )}
                 <span className="ml-auto flex shrink-0 items-center gap-1.5">

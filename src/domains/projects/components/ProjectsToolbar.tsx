@@ -9,6 +9,7 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "planning", label: "Planning" },
   { id: "paused", label: "Paused" },
   { id: "shipped", label: "Shipped" },
+  { id: "archived", label: "Archived" },
 ];
 
 export function ProjectsToolbar({

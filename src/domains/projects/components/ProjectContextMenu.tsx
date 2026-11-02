@@ -1,15 +1,60 @@
 import {
   MoreHorizontal, FolderKanban, Edit3, Copy, Archive, Trash2, Pin, Hammer,
-  MessageSquare, Smile, PinOff,
+  MessageSquare, Smile, PinOff, ArchiveRestore,
 } from "lucide-react";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import {
-  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger,
+  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel,
+  ContextMenuSeparator, ContextMenuTrigger,
 } from "@/shared/ui/context-menu";
 import type { Project } from "../types/project.types";
 import type { ProjectActions } from "../hooks/useProjectActions";
+
+type MenuEntry = {
+  label: string;
+  icon: typeof FolderKanban;
+  run: () => void;
+  destructive?: boolean;
+};
+
+function menuSections(project: Project, actions: ProjectActions): Array<{ title: string; entries: MenuEntry[] }> {
+  const pinned = !!project.pinned;
+  const archived = !!project.archived;
+  return [
+    {
+      title: "Navigation",
+      entries: [
+        { label: "Open", icon: FolderKanban, run: actions.onOpen },
+        { label: "Open Forge", icon: Hammer, run: actions.onOpenBuilder },
+        { label: "Open Workspace", icon: MessageSquare, run: actions.onOpenWorkspace },
+      ],
+    },
+    {
+      title: "Edit",
+      entries: [
+        { label: "Rename", icon: Edit3, run: actions.onRename },
+        { label: "Change icon", icon: Smile, run: actions.onChangeIcon },
+      ],
+    },
+    {
+      title: "Organization",
+      entries: [
+        { label: pinned ? "Unpin" : "Pin", icon: pinned ? PinOff : Pin, run: actions.onTogglePin },
+        { label: "Duplicate", icon: Copy, run: actions.onDuplicate },
+        { label: archived ? "Unarchive" : "Archive", icon: archived ? ArchiveRestore : Archive, run: actions.onArchive },
+      ],
+    },
+    {
+      title: "Danger Zone",
+      entries: [{ label: "Delete", icon: Trash2, run: actions.onDelete, destructive: true }],
+    },
+  ];
+}
+
+const groupLabelClass = "text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium";
 
 export function ProjectMenuButton({ project, actions }: { project: Project; actions: ProjectActions }) {
   return (
@@ -23,66 +68,51 @@ export function ProjectMenuButton({ project, actions }: { project: Project; acti
           <MoreHorizontal className="h-3.5 w-3.5" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={4} className="w-48 z-50" onClick={(e) => e.stopPropagation()}>
-        <ProjectMenuItems actions={actions} pinned={!!project.pinned} />
+      <DropdownMenuContent align="end" sideOffset={4} className="w-52 z-50" onClick={(e) => e.stopPropagation()}>
+        {menuSections(project, actions).map((section, i) => (
+          <div key={section.title} className={i > 0 ? "mt-1.5" : undefined}>
+            <DropdownMenuLabel className={groupLabelClass}>{section.title}</DropdownMenuLabel>
+            {section.entries.map((entry) => (
+              <DropdownMenuItem
+                key={entry.label}
+                className={entry.destructive ? "text-destructive focus:text-destructive" : undefined}
+                onClick={entry.run}
+              >
+                <entry.icon className="mr-2 h-3.5 w-3.5" /><span className="text-xs">{entry.label}</span>
+              </DropdownMenuItem>
+            ))}
+            {i < 3 && <DropdownMenuSeparator className={i === 2 ? "mt-1.5" : undefined} />}
+          </div>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function ProjectMenuItems({ actions, pinned }: { actions: ProjectActions; pinned: boolean }) {
-  const items: Array<[string, typeof FolderKanban, () => void]> = [
-    ["Open", FolderKanban, actions.onOpen],
-    ["Open Forge", Hammer, actions.onOpenBuilder],
-    ["Open Workspace", MessageSquare, actions.onOpenWorkspace],
-  ];
-  const restBefore: Array<[string, typeof FolderKanban, () => void]> = [
-    ["Rename", Edit3, actions.onRename],
-    ["Change icon", Smile, actions.onChangeIcon],
-    ["Duplicate", Copy, actions.onDuplicate],
-    [pinned ? "Unpin" : "Pin", pinned ? PinOff : Pin, actions.onTogglePin],
-    ["Archive", Archive, actions.onArchive],
-  ];
+export function ProjectContextMenu({ actions, project, children }: { actions: ProjectActions; project: Project; children: React.ReactNode }) {
   return (
     <>
-      {items.map(([label, Icon, run]) => (
-        <DropdownMenuItem key={label} onClick={run}>
-          <Icon className="mr-2 h-3.5 w-3.5" /><span className="text-xs">{label}</span>
-        </DropdownMenuItem>
-      ))}
-      <DropdownMenuSeparator />
-      {restBefore.map(([label, Icon, run]) => (
-        <DropdownMenuItem key={label} onClick={run}>
-          <Icon className="mr-2 h-3.5 w-3.5" /><span className="text-xs">{label}</span>
-        </DropdownMenuItem>
-      ))}
-      <DropdownMenuSeparator />
-      <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={actions.onDelete}>
-        <Trash2 className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Delete</span>
-      </DropdownMenuItem>
+      <ContextMenu>
+        <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+        <ContextMenuContent className="w-52">
+          {menuSections(project, actions).map((section, i) => (
+            <div key={section.title} className={i > 0 ? "mt-1.5" : undefined}>
+              <ContextMenuLabel className={groupLabelClass}>{section.title}</ContextMenuLabel>
+              {section.entries.map((entry) => (
+                <ContextMenuItem
+                  key={entry.label}
+                  className={entry.destructive ? "text-destructive focus:text-destructive" : undefined}
+                  onClick={entry.run}
+                >
+                  <entry.icon className="mr-2 h-3.5 w-3.5" /><span className="text-xs">{entry.label}</span>
+                </ContextMenuItem>
+              ))}
+              {i < 3 && <ContextMenuSeparator className={i === 2 ? "mt-1.5" : undefined} />}
+            </div>
+          ))}
+        </ContextMenuContent>
+      </ContextMenu>
+      {actions.dialogs}
     </>
-  );
-}
-
-export function ProjectContextMenu({ actions, pinned, children }: { actions: ProjectActions; pinned: boolean; children: React.ReactNode }) {
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent className="w-52">
-        <ContextMenuItem onClick={actions.onOpen}><FolderKanban className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onOpenBuilder}><Hammer className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open Forge</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onOpenWorkspace}><MessageSquare className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open Workspace</span></ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem onClick={actions.onRename}><Edit3 className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Rename</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onChangeIcon}><Smile className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Change icon</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onDuplicate}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Duplicate</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onTogglePin}>{pinned ? <PinOff className="mr-2 h-3.5 w-3.5" /> : <Pin className="mr-2 h-3.5 w-3.5" />}<span className="text-xs">{pinned ? "Unpin" : "Pin"}</span></ContextMenuItem>
-        <ContextMenuItem onClick={actions.onArchive}><Archive className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Archive</span></ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem className="text-destructive focus:text-destructive" onClick={actions.onDelete}>
-          <Trash2 className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Delete</span>
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
   );
 }

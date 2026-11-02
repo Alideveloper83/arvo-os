@@ -18,7 +18,7 @@ export function WorkspaceHeader({
     <div className="flex items-center gap-1 border-b border-border px-2 sm:px-3 h-12 shrink-0 bg-background/70 backdrop-blur-sm">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden"><MessageSquare className="h-3.5 w-3.5" /></Button>
+          <Button variant="ghost" size="icon" aria-label="Show conversations" className="h-7 w-7 md:hidden"><MessageSquare className="h-3.5 w-3.5" /></Button>
         </SheetTrigger>
         <SheetContent side="left" className="p-0 w-[300px]">{mobileLeft}</SheetContent>
       </Sheet>
@@ -43,7 +43,7 @@ export function WorkspaceHeader({
         <div className="mx-1 h-4 w-px bg-border" />
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7 lg:hidden"><PanelRight className="h-3.5 w-3.5" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Show context" className="h-7 w-7 lg:hidden"><PanelRight className="h-3.5 w-3.5" /></Button>
           </SheetTrigger>
           <SheetContent side="right" className="p-0 w-[340px]">{mobileRight}</SheetContent>
         </Sheet>

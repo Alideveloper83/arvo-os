@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { Plus, Search, Pin, Trash2, Edit3, PinOff, Play, Archive, Link2, Files } from "lucide-react";
+import { Plus, Search, Pin, Trash2, Edit3, PinOff, Play, Archive, ArchiveRestore, Link2, Files } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger,
 } from "@/shared/ui/context-menu";
+import { useProjects } from "@/domains/projects";
 import { ConversationRow } from "./ConversationRow";
 import type { Conversation, ConvBucket } from "../types/workspace.types";
 
@@ -25,8 +26,8 @@ type ConvActions = {
 };
 
 function ConvSection({
-  label, items, activeId, pinnedLook, ...a
-}: { label: string; items: Conversation[]; activeId: string; pinnedLook?: boolean } & ConvActions) {
+  label, items, activeId, pinnedLook, projectNameOf, ...a
+}: { label: string; items: Conversation[]; activeId: string; pinnedLook?: boolean; projectNameOf: (c: Conversation) => string | undefined } & ConvActions) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-1.5 px-2.5 py-1">
@@ -39,7 +40,7 @@ function ConvSection({
           <ContextMenu key={c.id}>
             <ContextMenuTrigger asChild>
               <div>
-                <ConversationRow conversation={c} isActive={c.id === activeId} pinnedLook={pinnedLook} onSelect={a.onSelect} />
+                <ConversationRow conversation={c} isActive={c.id === activeId} pinnedLook={pinnedLook} projectLabel={projectNameOf(c)} onSelect={a.onSelect} />
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent className="w-52">
@@ -51,7 +52,11 @@ function ConvSection({
               </ContextMenuItem>
               <ContextMenuSeparator />
               <ContextMenuItem onClick={() => a.onCopyLink(c.id)}><Link2 className="mr-2 h-3.5 w-3.5" /> Copy link</ContextMenuItem>
-              <ContextMenuItem onClick={() => a.onArchive(c.id)}><Archive className="mr-2 h-3.5 w-3.5" /> Archive</ContextMenuItem>
+              {c.archived ? (
+                <ContextMenuItem onClick={() => a.onArchive(c.id)}><ArchiveRestore className="mr-2 h-3.5 w-3.5" /> Unarchive</ContextMenuItem>
+              ) : (
+                <ContextMenuItem onClick={() => a.onArchive(c.id)}><Archive className="mr-2 h-3.5 w-3.5" /> Archive</ContextMenuItem>
+              )}
               <ContextMenuSeparator />
               <ContextMenuItem onClick={() => a.onDelete(c.id)} className="text-destructive focus:text-destructive">
                 <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
@@ -65,11 +70,16 @@ function ConvSection({
 }
 
 export function ConversationSidebar({
-  conversations, activeId, onNew, ...actions
+  conversations, archived = [], activeId, onNew, emptyHint, ...actions
 }: {
-  conversations: Conversation[]; activeId: string; onNew: () => void;
+  conversations: Conversation[]; archived?: Conversation[]; activeId: string; onNew: () => void; emptyHint?: string;
 } & ConvActions) {
   const [q, setQ] = useState("");
+  const projects = useProjects();
+  const projectNameOf = useMemo(() => {
+    const byId = new Map(projects.map((pr) => [pr.id, pr.name]));
+    return (c: Conversation) => (c.projectId ? byId.get(c.projectId) ?? "Unassigned" : c.project);
+  }, [projects]);
   const filtered = conversations.filter((c) => c.title.toLowerCase().includes(q.toLowerCase()));
   const pinned = filtered.filter((c) => c.pinned);
   const rest = filtered.filter((c) => !c.pinned);
@@ -93,7 +103,7 @@ export function ConversationSidebar({
           <button
             onClick={onNew}
             className="grid h-6 w-6 place-items-center rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
-            title="New chat (⌘N)"
+            title="New chat (Ctrl/⌘ N)"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -104,16 +114,26 @@ export function ConversationSidebar({
         </div>
       </div>
 
-      <ScrollArea className="flex-1">
+      {/* Radix wraps viewport content in an inline `display: table` box. A table
+          sizes its columns to max-content and lets them overflow the box, so a
+          `truncate` row still reaches past the 300px mobile sheet. `w-full` +
+          `table-fixed` pins the columns to the container width instead, which is
+          what makes ellipsis actually clip. */}
+      <ScrollArea className="flex-1 [&_[data-radix-scroll-area-viewport]>div]:w-full [&_[data-radix-scroll-area-viewport]>div]:table-fixed">
         <div className="px-2 pb-4 space-y-5">
           {pinned.length > 0 && (
-            <ConvSection label="Pinned" pinnedLook items={pinned} activeId={activeId} {...actions} />
+            <ConvSection label="Pinned" pinnedLook items={pinned} activeId={activeId} projectNameOf={projectNameOf} {...actions} />
           )}
-          {groups.today.length > 0    && <ConvSection label={bucketLabel.today}     items={groups.today}     activeId={activeId} {...actions} />}
-          {groups.yesterday.length > 0 && <ConvSection label={bucketLabel.yesterday} items={groups.yesterday} activeId={activeId} {...actions} />}
-          {groups.earlier.length > 0   && <ConvSection label="Earlier"                items={groups.earlier}   activeId={activeId} {...actions} />}
-          {filtered.length === 0 && (
-            <div className="px-2 py-10 text-center text-[11px] text-muted-foreground">No matching chats</div>
+          {groups.today.length > 0    && <ConvSection label={bucketLabel.today}     items={groups.today}     activeId={activeId} projectNameOf={projectNameOf} {...actions} />}
+          {groups.yesterday.length > 0 && <ConvSection label={bucketLabel.yesterday} items={groups.yesterday} activeId={activeId} projectNameOf={projectNameOf} {...actions} />}
+          {groups.earlier.length > 0   && <ConvSection label="Earlier"                items={groups.earlier}   activeId={activeId} projectNameOf={projectNameOf} {...actions} />}
+          {archived.length > 0 && (
+            <ConvSection label={`Archived · ${archived.length}`} items={archived.filter((c) => c.title.toLowerCase().includes(q.toLowerCase()))} activeId={activeId} projectNameOf={projectNameOf} {...actions} />
+          )}
+          {filtered.length === 0 && archived.length === 0 && (
+            <div className="px-2 py-10 text-center text-[11px] text-muted-foreground">
+              {conversations.length === 0 ? (emptyHint ?? "No chats yet — start one") : "No matching chats"}
+            </div>
           )}
         </div>
       </ScrollArea>

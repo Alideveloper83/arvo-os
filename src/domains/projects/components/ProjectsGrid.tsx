@@ -25,26 +25,24 @@ function EmptyState({ onCreate, hasQuery, q }: { onCreate: () => void; hasQuery:
 }
 
 export function ProjectsGrid({
-  filtered, view, q, onCreate, onDelete,
+  filtered, view, q, onCreate,
 }: {
   filtered: Project[];
   view: "grid" | "list";
   q: string;
   onCreate: () => void;
-  onDelete: (id: string) => void;
 }) {
   if (filtered.length === 0) {
     return <EmptyState onCreate={onCreate} hasQuery={q.length > 0} q={q} />;
   }
-  return <ProjectsGridInner filtered={filtered} view={view} onDelete={onDelete} />;
+  return <ProjectsGridInner filtered={filtered} view={view} />;
 }
 
 function ProjectsGridInner({
-  filtered, view, onDelete,
+  filtered, view,
 }: {
   filtered: Project[];
   view: "grid" | "list";
-  onDelete: (id: string) => void;
 }) {
   const snapshots = useProjectSnapshots();
   const byId = new Map(snapshots.map((s) => [s.project.id, s]));
@@ -56,10 +54,10 @@ function ProjectsGridInner({
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {shown.map((s) => (
-          <ProjectCard key={s.project.id} snapshot={s} onDelete={() => onDelete(s.project.id)} />
+          <ProjectCard key={s.project.id} snapshot={s} />
         ))}
       </div>
     );
   }
-  return <ProjectsList snapshots={shown} onDelete={onDelete} />;
+  return <ProjectsList snapshots={shown} />;
 }

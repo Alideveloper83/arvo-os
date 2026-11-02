@@ -24,6 +24,21 @@ export function writeJSON(key: string, value: unknown): void {
   }
 }
 
+/**
+ * Same as `writeJSON`, but reports whether the write actually landed so
+ * callers can avoid claiming success when storage failed (quota, private
+ * mode). Used by domains that surface honest mutation feedback.
+ */
+export function writeJSONStrict(key: string, value: unknown): boolean {
+  if (!isBrowser()) return false;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function remove(key: string): void {
   if (!isBrowser()) return;
   try {

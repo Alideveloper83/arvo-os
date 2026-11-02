@@ -1,13 +1,12 @@
+import { useEffect } from "react";
 import { Switch } from "@/shared/ui/switch";
-import { useTheme } from "@/shared/components/theme-provider";
+import { useTheme, type ThemeMode } from "@/shared/components/theme-provider";
 import { Sun, Moon, Monitor, Check } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { storageKeys } from "@/infrastructure/persistence";
 import { SectionHeader } from "../SectionHeader";
 import { Row } from "../Row";
-
-type ThemeMode = "dark" | "light" | "system";
 
 const OPTIONS: { id: ThemeMode; label: string; Icon: typeof Sun }[] = [
   { id: "dark", label: "Dark", Icon: Moon },
@@ -16,17 +15,15 @@ const OPTIONS: { id: ThemeMode; label: string; Icon: typeof Sun }[] = [
 ];
 
 export function AppearanceSection() {
-  const { theme, toggle } = useTheme();
-  const [mode, setMode] = usePersistedState<ThemeMode>(storageKeys.settings.themeMode, "dark");
+  const { mode, setMode } = useTheme();
   const [reduceMotion, setReduceMotion] = usePersistedState(storageKeys.settings.reduceMotion, false);
   const [compact, setCompact] = usePersistedState(storageKeys.settings.compact, false);
 
-  const applyMode = (m: ThemeMode) => {
-    setMode(m);
-    const target = m === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m;
-    if (target !== theme) toggle();
-    toast(`Theme: ${m}`);
-  };
+  // The setting is authoritative: applied here live and pre-hydration by the
+  // boot script in routes/__root.tsx.
+  useEffect(() => {
+    document.documentElement.classList.toggle("reduce-motion", reduceMotion === true);
+  }, [reduceMotion]);
 
   return (
     <div className="space-y-1">
@@ -38,8 +35,8 @@ export function AppearanceSection() {
           {OPTIONS.map((o) => {
             const sel = mode === o.id;
             return (
-              <button key={o.id} onClick={() => applyMode(o.id)}
-                className={`flex flex-col items-center gap-1.5 rounded-lg border p-3 text-xs transition-colors ${sel ? "border-primary/60 bg-primary/5 text-foreground" : "border-border hover:bg-accent/50"}`}>
+              <button key={o.id} onClick={() => { setMode(o.id); toast(`Theme: ${o.label.toLowerCase()}`); }}
+                className={`flex flex-col items-center gap-1.5 rounded-lg border p-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${sel ? "border-primary/60 bg-primary/5 text-foreground" : "border-border hover:bg-accent/50"}`}>
                 <o.Icon className="h-4 w-4" />
                 {o.label}
                 {sel && <Check className="h-3 w-3 text-primary" />}
@@ -51,8 +48,8 @@ export function AppearanceSection() {
       <Row label="Reduce motion" description="Minimize animations across the app.">
         <Switch checked={reduceMotion} onCheckedChange={setReduceMotion} />
       </Row>
-      <Row label="Compact mode" description="Tighter spacing and smaller fonts.">
-        <Switch checked={compact} onCheckedChange={setCompact} />
+      <Row label="Compact mode" description="Tighter spacing and smaller fonts. Coming soon — not applied yet.">
+        <Switch checked={compact} onCheckedChange={setCompact} disabled />
       </Row>
     </div>
   );

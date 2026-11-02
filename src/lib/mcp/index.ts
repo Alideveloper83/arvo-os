@@ -8,6 +8,6 @@ export default defineMcp({
   title: "Arvo",
   version: "0.1.0",
   instructions:
-    "Arvo is a personal AI operating system for solo builders. Use `list_projects` and `get_project` to read the user's projects, stages, and current tasks. Use `create_note` to capture ideas into the inbox.",
+    "Arvo is a personal AI operating system for solo builders. `list_projects` and `get_project` return bundled demo fixtures — the server cannot read the user's browser-local data. `create_note` is unavailable in this build and always reports failure.",
   tools: [listProjectsTool, getProjectTool, createNoteTool],
 });

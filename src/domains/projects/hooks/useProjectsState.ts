@@ -1,39 +1,40 @@
 import { useMemo, useState } from "react";
 import type { Project } from "../types/project.types";
-import { getProjects, removeProject, saveProject } from "../state/project-store";
+import { useProjects } from "./useProjects";
+import { saveProject } from "../state/project-store";
 
-export type StatusFilter = "all" | Project["status"];
+export type StatusFilter = "all" | "archived" | Project["status"];
 
 export function useProjectsState() {
-  const [projects, setProjects] = useState<Project[]>(getProjects);
+  const projects = useProjects();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [openNew, setOpenNew] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
 
+  const nonArchived = useMemo(() => projects.filter((p) => !p.archived), [projects]);
+  const archived = useMemo(() => projects.filter((p) => p.archived), [projects]);
+
+  const scoped = status === "archived" ? archived : nonArchived;
+
   const filtered = useMemo(() => {
-    return projects.filter((p) =>
-      (status === "all" || p.status === status) &&
+    return scoped.filter((p) =>
+      (status === "all" || status === "archived" || p.status === status) &&
       p.name.toLowerCase().includes(q.toLowerCase())
     );
-  }, [projects, q, status]);
+  }, [scoped, status, q]);
 
   const counts = useMemo(() => ({
-    all: projects.length,
-    active: projects.filter((p) => p.status === "active").length,
-    planning: projects.filter((p) => p.status === "planning").length,
-    paused: projects.filter((p) => p.status === "paused").length,
-    shipped: projects.filter((p) => p.status === "shipped").length,
-  }), [projects]);
+    all: nonArchived.length,
+    active: nonArchived.filter((p) => p.status === "active").length,
+    planning: nonArchived.filter((p) => p.status === "planning").length,
+    paused: nonArchived.filter((p) => p.status === "paused").length,
+    shipped: nonArchived.filter((p) => p.status === "shipped").length,
+    archived: archived.length,
+    total: projects.length,
+  }), [projects, nonArchived, archived]);
 
-  const addProject = (p: Project) => {
-    setProjects((cur) => [p, ...cur.filter((project) => project.id !== p.id)]);
-    saveProject(p);
-  };
-  const remove = (id: string) => {
-    setProjects((cur) => cur.filter((p) => p.id !== id));
-    removeProject(id);
-  };
+  const addProject = (p: Project) => saveProject(p);
 
-  return { projects, q, setQ, status, setStatus, openNew, setOpenNew, view, setView, filtered, counts, addProject, remove };
+  return { q, setQ, status, setStatus, openNew, setOpenNew, view, setView, filtered, counts, addProject };
 }

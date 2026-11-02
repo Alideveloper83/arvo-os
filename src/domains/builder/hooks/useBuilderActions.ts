@@ -49,8 +49,8 @@ export function useBuilderActions(state: BuilderState) {
     const r = routeExplanation(prompt, selectedModel);
     setRouting(r);
     const now = nowTime();
-    setActivityState((p) => [{ time: now, agent: r.model, text: `Routed (demo): "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
-    toast.success(`Routed to ${r.model}`);
+    setActivityState((p) => [{ time: now, agent: r.model, text: `Demo route preview — no provider called: "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
+    toast(`Demo route preview for ${r.model} — no provider called`);
     setPrompt("");
   };
 
@@ -87,9 +87,9 @@ export function useBuilderActions(state: BuilderState) {
     const t = toolsState.find(x => x.name === name);
     const connected = t?.status === "connected";
     setToolsState(toolsState.map(x => x.name === name
-      ? { ...x, status: connected ? "disconnected" : "connected", meta: connected ? "Connect" : `Connected · just now` }
+      ? { ...x, status: connected ? "disconnected" : "connected", meta: `Demo · ${connected ? "disconnected" : "connected"} · no connection opened` }
       : x));
-    toast(connected ? `Disconnected ${name}` : `Connected ${name}`);
+    toast(`Demo: ${name} marked ${connected ? "disconnected" : "connected"} locally — no connection opened`);
   };
 
   const createBuild = (name: string) => {

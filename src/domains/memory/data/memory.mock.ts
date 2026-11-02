@@ -2,7 +2,8 @@ import type { MemoryItem } from "../types/memory.types";
 
 /**
  * Seed for the project-scoped memory system (one flat list; scoped by
- * projectId). `p4` is intentionally absent so the empty state stays reachable.
+ * projectId). Every row belongs to the single demo project, so a freshly
+ * created project still opens on the empty state.
  * Lifecycle fields cover every state: ACTIVE, a human-flagged NEEDS_REVIEW,
  * a review-due ACTIVE memory (past `reviewAfter`), and ARCHIVED history.
  */
@@ -87,50 +88,5 @@ export const seedMemory: MemoryItem[] = [
     tags: ["auth", "history"],
     createdAt: "2026-08-02T08:00:00Z", updatedAt: "2026-09-27T10:00:00Z",
     lastConfirmedAt: "2026-09-27T10:00:00Z",
-  },
-  {
-    id: "m8", projectId: "p2", type: "CONTEXT", importance: "HIGH", status: "ACTIVE", confidence: "HIGH",
-    pinned: true, source: "USER",
-    title: "Built for university students on campus wifi",
-    content: "Connections drop between lecture halls, so the app must stay usable offline and no personal finance data leaves the device unencrypted.",
-    tags: ["audience", "privacy"],
-    createdAt: "2026-10-02T09:00:00Z", updatedAt: "2026-10-05T08:00:00Z",
-    lastConfirmedAt: "2026-10-05T08:00:00Z",
-  },
-  {
-    id: "m9", projectId: "p2", type: "DECISION", importance: "MEDIUM", status: "ACTIVE", confidence: "MEDIUM",
-    pinned: false, source: "USER",
-    title: "Budget math runs on DuckDB-WASM",
-    content: "All aggregation (category totals, forecasts) happens in the browser. The backend only syncs encrypted snapshots, which keeps offline months consistent.",
-    tags: ["architecture", "privacy"],
-    createdAt: "2026-10-04T10:00:00Z", updatedAt: "2026-10-04T10:00:00Z",
-    lastConfirmedAt: "2026-10-04T10:00:00Z",
-  },
-  {
-    id: "m10", projectId: "p2", type: "LESSON", importance: "LOW", status: "ACTIVE", confidence: "HIGH",
-    pinned: false, source: "USER",
-    title: "Plaid sandbox links expire after 30 days",
-    content: "The sandbox connection used for the demo goes stale before demo week. Re-link the fixture account in advance or the connections screen shows an empty list.",
-    tags: ["payments", "integration"],
-    createdAt: "2026-10-05T09:15:00Z", updatedAt: "2026-10-05T09:15:00Z",
-    lastConfirmedAt: "2026-10-05T09:15:00Z",
-  },
-  {
-    id: "m11", projectId: "p3", type: "FACT", importance: "MEDIUM", status: "ACTIVE", confidence: "MEDIUM",
-    pinned: false, source: "USER",
-    title: "Streak mechanics roughly double D30 retention",
-    content: "Reference exam-prep apps retain 9-14% at D30; the ones with streaks sit near 1.8x that. Study-plan nudges outperform generic reminders about two to one.",
-    tags: ["growth"],
-    createdAt: "2026-10-01T08:00:00Z", updatedAt: "2026-10-01T08:00:00Z",
-    lastConfirmedAt: "2026-10-01T08:00:00Z",
-  },
-  {
-    id: "m12", projectId: "p3", type: "PREFERENCE", importance: "MEDIUM", status: "ACTIVE", confidence: "HIGH",
-    pinned: false, source: "USER",
-    title: "Ship Brazilian Portuguese first",
-    content: "Launch copy is written in PT-BR and English strings are added afterwards. Every new surface keeps translations in the same file as the copy.",
-    tags: ["localization", "content"],
-    createdAt: "2026-09-29T07:00:00Z", updatedAt: "2026-10-02T11:00:00Z",
-    lastConfirmedAt: "2026-10-02T11:00:00Z",
   },
 ];

@@ -1,14 +1,14 @@
 import { Badge } from "@/shared/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/shared/ui/context-menu";
-import { Eye, Copy, RefreshCw, Send, Download, GitBranch, Loader2, CircleDot, Check, FileText, Trash2 } from "lucide-react";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/shared/ui/context-menu";
+import { Eye, Copy, Loader2, CircleDot, Check } from "lucide-react";
 import type { Artifact, ArtifactAction } from "../types/artifact.types";
 
 function ArtifactBtn({ icon: Icon, label, onClick }: { icon: typeof Eye; label: string; onClick?: () => void }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button onClick={onClick} className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+        <button type="button" aria-label={label} onClick={onClick} className="h-6 w-6 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
           <Icon className="h-3 w-3" />
         </button>
       </TooltipTrigger>
@@ -38,31 +38,15 @@ export function ArtifactCard({
             </div>
             <Badge variant="outline" className="text-[9px] h-4 px-1.5 shrink-0">{status}</Badge>
           </div>
-          <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="mt-2.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100 transition-opacity">
             <ArtifactBtn icon={Eye} label="Preview" onClick={() => onAction?.("Preview")} />
             <ArtifactBtn icon={Copy} label="Copy" onClick={() => onAction?.("Copy")} />
-            <ArtifactBtn icon={RefreshCw} label="Regenerate" onClick={() => onAction?.("Regenerate")} />
-            <ArtifactBtn icon={Send} label="Send to AI" onClick={() => onAction?.("Send to AI")} />
-            <ArtifactBtn icon={Download} label="Export" onClick={() => onAction?.("Export")} />
-            <ArtifactBtn icon={GitBranch} label="History" onClick={() => onAction?.("History")} />
           </div>
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
         <ContextMenuItem onClick={() => onAction?.("Preview")}><Eye className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Open</span></ContextMenuItem>
-        <ContextMenuItem onClick={() => onAction?.("Edit")}><FileText className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Edit</span></ContextMenuItem>
         <ContextMenuItem onClick={() => onAction?.("Copy")}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Copy</span></ContextMenuItem>
-        <ContextMenuItem onClick={() => onAction?.("Duplicate")}><Copy className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Duplicate</span></ContextMenuItem>
-        <ContextMenuItem onClick={() => onAction?.("Export")}><Download className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Export</span></ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem onClick={() => onAction?.("Send to Lovable")}><Send className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Send to Lovable</span></ContextMenuItem>
-        <ContextMenuItem onClick={() => onAction?.("Send to v0")}><Send className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Send to v0</span></ContextMenuItem>
-        <ContextMenuItem onClick={() => onAction?.("Send to Cursor")}><Send className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Send to Cursor</span></ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem onClick={() => onAction?.("History")}><GitBranch className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Version history</span></ContextMenuItem>
-        <ContextMenuItem className="text-destructive focus:text-destructive" onClick={() => onAction?.("Delete")}>
-          <Trash2 className="mr-2 h-3.5 w-3.5" /><span className="text-xs">Delete</span>
-        </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   );

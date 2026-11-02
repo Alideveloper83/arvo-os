@@ -12,12 +12,13 @@ export type InboxTab = "all" | "unread" | "attention";
 
 const DOMAIN_ORDER: ActivityDomain[] = ["task", "knowledge", "memory", "agent", "project"];
 
-const domainSection: Record<ActivityDomain, string> = {
+/** `""` is the project Overview — it is the `/projects/$id` route, not a section. */
+const domainSection: Record<ActivityDomain, "tasks" | "knowledge" | "memory" | "agents" | ""> = {
   task: "tasks",
   knowledge: "knowledge",
   memory: "memory",
   agent: "agents",
-  project: "overview",
+  project: "",
 };
 
 const globalRoute: Record<ActivityDomain, "/tasks" | "/knowledge" | "/memory" | "/agents" | "/projects"> = {
@@ -77,7 +78,9 @@ export function useInboxState() {
   const openEvent = (a: ActivityItem) => {
     markRead(a.id);
     if (a.projectId && a.domain !== "agent") {
-      navigate({ to: "/projects/$id/$section", params: { id: a.projectId, section: domainSection[a.domain] } });
+      const section = domainSection[a.domain];
+      if (section) navigate({ to: "/projects/$id/$section", params: { id: a.projectId, section } });
+      else navigate({ to: "/projects/$id", params: { id: a.projectId } });
       return;
     }
     if (a.domain === "agent") {

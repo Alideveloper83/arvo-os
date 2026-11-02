@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Bot, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { timeAgo } from "@/shared/utils/time";
-import type { ActivityItem } from "@/app/read-models";
+import { agentIdentity, type ActivityItem } from "@/app/read-models";
 
 type Props = {
   events: ActivityItem[];
@@ -21,7 +21,7 @@ export function AgentActivity({ events, reviewed, toggleReviewed }: Props) {
           </div>
           <div className="min-w-0">
             <h3 className="truncate text-xs font-medium uppercase tracking-wider">Agent activity</h3>
-            <p className="truncate text-[10px] text-muted-foreground">What your agents did while you were away</p>
+            <p className="text-[10px] text-muted-foreground">Configuration activity only · no autonomous execution</p>
           </div>
         </div>
         <Button
@@ -42,10 +42,11 @@ export function AgentActivity({ events, reviewed, toggleReviewed }: Props) {
         <div className="divide-y divide-border/60">
           {events.map((e) => {
             const isReviewed = reviewed.includes(e.id);
+            const identity = agentIdentity(e.agentRole, e.agentIcon);
             return (
               <div key={e.id} className={`group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-accent/20 ${isReviewed ? "opacity-55" : ""}`}>
-                <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <Bot className="h-3.5 w-3.5" />
+                <div className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg ${identity.tile}`} aria-hidden="true">
+                  <identity.Icon className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -54,11 +55,12 @@ export function AgentActivity({ events, reviewed, toggleReviewed }: Props) {
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[9.5px] text-muted-foreground">
-                      <Bot className="h-2.5 w-2.5" /> {e.agent ?? e.target}
+                      <identity.Icon className={`h-2.5 w-2.5 ${identity.accent}`} aria-hidden="true" /> {e.agent ?? e.target}
+                      {e.agentRole && <span className="text-muted-foreground/70">· {e.agentRole}</span>}
                     </span>
                     {e.projectName && (
                       <button
-                        onClick={() => e.projectId && navigate({ to: "/projects/$id/$section", params: { id: e.projectId, section: "overview" } })}
+                        onClick={() => e.projectId && navigate({ to: "/projects/$id", params: { id: e.projectId } })}
                         className="inline-flex items-center rounded-full border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[9.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                       >
                         {e.projectName}

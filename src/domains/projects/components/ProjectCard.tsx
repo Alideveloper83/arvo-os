@@ -7,14 +7,14 @@ import { useProjectActions } from "../hooks/useProjectActions";
 import { healthMap } from "./ProjectBadges";
 import { ProjectContextMenu, ProjectMenuButton } from "./ProjectContextMenu";
 
-export function ProjectCard({ snapshot: s, onDelete }: { snapshot: ProjectSnapshot; onDelete?: () => void }) {
+export function ProjectCard({ snapshot: s }: { snapshot: ProjectSnapshot }) {
   const p = s.project;
-  const h = healthMap[p.health];
-  const actions = useProjectActions(p, onDelete);
+  const h = s.health ? healthMap[s.health] : null;
+  const actions = useProjectActions(p);
   const live = s.agentsActive > 0;
 
   return (
-    <ProjectContextMenu actions={actions} pinned={!!p.pinned}>
+    <ProjectContextMenu actions={actions} project={p}>
       <div
         onClick={actions.onOpen}
         className="group relative flex flex-col rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-elevated hover:-translate-y-0.5 transition-all cursor-pointer focus-within:ring-2 focus-within:ring-ring/40"
@@ -30,7 +30,7 @@ export function ProjectCard({ snapshot: s, onDelete }: { snapshot: ProjectSnapsh
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <h3 className="truncate text-sm font-medium leading-tight">{p.name}</h3>
-              <span className={`h-1.5 w-1.5 rounded-full ${h.dot} shrink-0`} aria-label={h.label} />
+              {h && <span className={`h-1.5 w-1.5 rounded-full ${h.dot} shrink-0`} aria-label={h.label} />}
               {p.pinned && <Pin className="h-2.5 w-2.5 shrink-0 text-muted-foreground/60" />}
             </div>
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{p.description}</p>
@@ -58,11 +58,11 @@ export function ProjectCard({ snapshot: s, onDelete }: { snapshot: ProjectSnapsh
         </div>
 
         <div className="mt-2 flex items-center gap-2 border-t border-border/60 bg-muted/20 px-4 py-2.5 min-w-0">
-          <Badge variant="secondary" className="h-5 px-1.5 text-[10px] capitalize font-normal shrink-0">{p.stage}</Badge>
+          <Badge variant="secondary" className="h-5 px-1.5 text-[10px] capitalize font-normal shrink-0">{s.stage}</Badge>
           <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono shrink-0">
             <Zap className="h-2.5 w-2.5" />{live ? `${s.agentsActive} active` : `${s.agentsTotal} idle`}
           </span>
-          <span className="ml-auto text-[10px] text-muted-foreground font-mono tabular-nums shrink-0 truncate">{p.updatedAt}</span>
+          <span className="ml-auto text-[10px] text-muted-foreground font-mono tabular-nums shrink-0 truncate">Updated {timeAgo(s.lastTouchedAt ?? "")}</span>
         </div>
       </div>
     </ProjectContextMenu>

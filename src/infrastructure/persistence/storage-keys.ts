@@ -41,9 +41,20 @@ export const storageKeys = {
   notifications: key("notifications"),
 
   projects: {
+    /** Unified registry v2: project records with entities embedded + globals + orphans. */
+    unified: key("project-registry"),
+    /** v1 project-meta registry — read-only migration bridge. */
+    registry: key("projects"),
+    /** Legacy pre-consolidation key, read only to migrate into the registry. */
     created: key("projects", "created"),
   },
 
+  conversations: {
+    /** Authoritative registry: seeded + created + every chat mutation. */
+    registry: key("conversations"),
+  },
+
+  /** Legacy flat entity keys — read only by the registry migration, never written. */
   tasks: {
     board: key("tasks"),
   },
@@ -68,7 +79,6 @@ export const storageKeys = {
   settings: {
     tab: key("settings", "tab"),
     timezone: key("settings", "tz"),
-    themeMode: key("settings", "themeMode"),
     reduceMotion: key("settings", "reduceMotion"),
     compact: key("settings", "compact"),
     defaultModel: key("settings", "defaultModel"),

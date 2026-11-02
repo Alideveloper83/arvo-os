@@ -1,8 +1,16 @@
 import { useMemo } from "react";
-import type { Project } from "@/domains/projects";
+import type { Project, ProjectHealth, ProjectStage } from "@/domains/projects";
+import {
+  deriveLastTouchedAt,
+  deriveProjectHealth,
+  deriveProjectStage,
+  deriveResumeAction,
+} from "@/domains/projects/state/project-signals";
+import { useProjects } from "@/domains/projects/hooks/useProjects";
 import { getProjects, findProject as findStoredProject } from "@/domains/projects/state/project-store";
 import type { Agent } from "@/domains/agents/types/agent.types";
 import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
+import { needsReview } from "@/domains/memory/state/memory-store";
 import type { MemoryItem } from "@/domains/memory/types/memory.types";
 import type { Task } from "@/domains/tasks/types/task.types";
 import {
@@ -37,11 +45,11 @@ export type ProjectStats = {
   pinned: Project[];
 };
 
-const active = () => getProjects().filter((p) => !p.archived);
+const active = (projects: Project[]) => projects.filter((p) => !p.archived);
 
-/** Shapes project data for the Home dashboard's two project rails. */
-export function getProjectSummaries(): ProjectSummaries {
-  const recent = active();
+/** Pure derivations shared by the non-hook getters and the reactive hooks. */
+function summariesFrom(projects: Project[]): ProjectSummaries {
+  const recent = active(projects);
   const pinned = recent.filter((p) => p.pinned);
   const continueWorking = (pinned.length ? pinned : recent).slice(0, 4);
   const recentlyOpened = [...recent]
@@ -50,9 +58,18 @@ export function getProjectSummaries(): ProjectSummaries {
   return { continueWorking, recentlyOpened };
 }
 
+function statsFrom(projects: Project[]): ProjectStats {
+  return { total: projects.length, pinned: active(projects).filter((p) => p.pinned) };
+}
+
+/** Shapes project data for the Home dashboard's two project rails. */
+export function getProjectSummaries(): ProjectSummaries {
+  return summariesFrom(getProjects());
+}
+
 /** Portfolio counts and pins, used by the Profile screen. */
 export function getProjectStats(): ProjectStats {
-  return { total: getProjects().length, pinned: active().filter((p) => p.pinned) };
+  return statsFrom(getProjects());
 }
 
 /**
@@ -70,11 +87,13 @@ export function findProject(id: string): Project | undefined {
 }
 
 export function useProjectSummaries(): ProjectSummaries {
-  return useMemo(() => getProjectSummaries(), []);
+  const projects = useProjects();
+  return useMemo(() => summariesFrom(projects), [projects]);
 }
 
 export function useProjectStats(): ProjectStats {
-  return useMemo(() => getProjectStats(), []);
+  const projects = useProjects();
+  return useMemo(() => statsFrom(projects), [projects]);
 }
 
 /**
@@ -99,6 +118,12 @@ export interface ProjectSnapshot {
   memoryNeedsReview: number;
   /** Latest agent configuration activity affecting this project (incl. universal agents). */
   lastAgentActivity?: { text: string; at: string; agent: string };
+  /** Assessment derived from the board; null when there is nothing to assess. */
+  health: ProjectHealth | null;
+  stage: ProjectStage;
+  resumeAction: string;
+  /** Newest timestamp the record really carries, or null when nothing is dated. */
+  lastTouchedAt: string | null;
 }
 
 function scopedAgentsFor(projectId: string, agents: Agent[]): Agent[] {
@@ -116,10 +141,17 @@ export function buildProjectSnapshot(
   const done = pt.filter((t) => t.status === "DONE").length;
   const inProgress = pt.find((t) => t.status === "IN_PROGRESS");
   const scoped = scopedAgentsFor(id, agents);
+  // Health assesses this board, so the universal agents that also serve it are
+  // left out — their paused state is not this project's problem.
+  const owned = agents.filter((a) => a.projectId === id);
   const events = scoped
     .flatMap((a) => a.activity.map((e) => ({ ...e, agent: a.name })))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const pm = memory.filter((m) => m.projectId === id);
+  const pk = knowledge.filter((k) => k.projectId === id);
+  // Every signal is scoped to this project: another project's document is not
+  // this project's newest change and must not move its verdict or its recency.
+  const signals = { tasks: pt, documents: pk, memories: pm, agents: owned };
   return {
     project,
     tasksTotal: pt.length,
@@ -129,10 +161,14 @@ export function buildProjectSnapshot(
     currentTask: inProgress?.title,
     agentsActive: scoped.filter((a) => a.status === "active").length,
     agentsTotal: scoped.length,
-    knowledgeCount: knowledge.filter((k) => k.projectId === id).length,
+    knowledgeCount: pk.length,
     memoryActive: pm.filter((m) => m.status !== "ARCHIVED").length,
-    memoryNeedsReview: pm.filter((m) => m.status === "NEEDS_REVIEW").length,
+    memoryNeedsReview: pm.filter(needsReview).length,
     lastAgentActivity: events[0],
+    health: deriveProjectHealth(project, signals),
+    stage: deriveProjectStage(project, pt),
+    resumeAction: deriveResumeAction(project, pt),
+    lastTouchedAt: deriveLastTouchedAt(project, signals),
   };
 }
 
@@ -147,14 +183,15 @@ export function projectSnapshotFor(project: Project): ProjectSnapshot {
 }
 
 export function useProjectSnapshots(): ProjectSnapshot[] {
+  const projects = useProjects();
   const [tasks] = useTasksStore();
   const [knowledge] = useKnowledgeStore();
   const [memory] = useMemoryStore();
   const [agents] = useAgentsStore();
 
   return useMemo(
-    () => getProjects().map((project) => buildProjectSnapshot(project, { tasks, knowledge, memory, agents })),
-    [tasks, knowledge, memory, agents],
+    () => projects.map((project) => buildProjectSnapshot(project, { tasks, knowledge, memory, agents })),
+    [projects, tasks, knowledge, memory, agents],
   );
 }
 

@@ -29,11 +29,20 @@ export function updateKnowledge(items: KnowledgeItem[], id: string, patch: Knowl
   return items.map((i) => (i.id === id ? updated : i));
 }
 
-export function deleteKnowledge(items: KnowledgeItem[], id: string): KnowledgeItem[] {
-  return items.filter((i) => i.id !== id);
+/**
+ * Reassign an item to another project: the recovery path for knowledge orphaned
+ * by a project delete. Kept separate from `updateKnowledge`, whose patch type
+ * deliberately cannot move items between projects.
+ */
+export function assignKnowledge(items: KnowledgeItem[], id: string, projectId: string): KnowledgeItem[] {
+  const target = items.find((i) => i.id === id);
+  if (!target || target.projectId === projectId) return items;
+  return items.map((i) => (i.id === id ? { ...i, projectId, updatedAt: new Date().toISOString() } : i));
 }
 
-export function togglePinned(items: KnowledgeItem[], id: string): KnowledgeItem[] {
+export function deleteKnowledge(items: KnowledgeItem[], id: string): KnowledgeItem[] {
+  return items.filter((i) => i.id !== id);
+}export function togglePinned(items: KnowledgeItem[], id: string): KnowledgeItem[] {
   return updateKnowledge(items, id, { pinned: !items.find((i) => i.id === id)?.pinned });
 }
 

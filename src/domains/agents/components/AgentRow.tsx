@@ -4,7 +4,8 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import type { Agent } from "../types/agent.types";
-import { roleMeta, timeAgo } from "../utils/format";
+import { agentIdentity } from "@/app/read-models/agent-identity";
+import { timeAgo } from "../utils/format";
 import { CapabilityChip, IdentityBlock, ScopeBadge, StatusChip } from "./AgentIdentity";
 
 export interface AgentWorkload {
@@ -43,7 +44,7 @@ export function AgentRow({ agent, workload, projectName, onOpen, onTogglePause, 
           <IdentityBlock agent={agent} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.14em]">
-              <span className={roleMeta[agent.role].accent}>{agent.role}</span>
+              <span className={agentIdentity(agent.role).accent}>{agent.role}</span>
               {agent.specialization && (
                 <span className="text-muted-foreground normal-case tracking-normal font-normal"> · {agent.specialization}</span>
               )}

@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/shared/ui/select";
-import { getProjectDirectory, pickById, type LinkedTask } from "@/app/read-models";
+import { pickById, type LinkedTask } from "@/app/read-models";
+import { useProjects } from "@/domains/projects";
 import { AGENT_ROLES, AGENT_STATUSES, type Agent, type AgentStatus } from "../types/agent.types";
 import { matchesAgent } from "../state/agent-store";
 import { AgentRow } from "./AgentRow";
@@ -13,6 +14,9 @@ type StatusFilter = "ALL" | AgentStatus;
 type ScopeFilter = "ALL" | "universal" | "project";
 
 const statusRank: Record<AgentStatus, number> = { active: 0, idle: 1, paused: 2, draft: 3 };
+
+/** Shared group key for project agents whose project no longer exists. */
+const UNASSIGNED_GROUP = "__unassigned__";
 
 function SectionLabel({ label, count }: { label: string; count: number }) {
   return (
@@ -46,9 +50,10 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
   const [projectFilter, setProjectFilter] = useState<string>("ALL");
 
+  const projects = useProjects();
   const projectNames = useMemo(
-    () => new Map(getProjectDirectory().map((p) => [p.id, p.name])),
-    [],
+    () => new Map(projects.map((p) => [p.id, p.name])),
+    [projects],
   );
   const workloadOf = useMemo(() => {
     return (agent: Agent) => {
@@ -64,6 +69,22 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
   const projectsWithAgents = useMemo(
     () => Array.from(new Set(agents.map((a) => a.projectId).filter((p): p is string => !!p))),
     [agents],
+  );
+
+  // Agents whose project was deleted share one "Unassigned" group instead of one
+  // group per dead id — an internal id must never surface as a heading.
+  const groupKeyOf = useCallback(
+    (agent: Agent) =>
+      agent.scope === "universal"
+        ? "universal"
+        : agent.projectId && projectNames.has(agent.projectId)
+          ? agent.projectId
+          : UNASSIGNED_GROUP,
+    [projectNames],
+  );
+  const groupOrder = useMemo(
+    () => Array.from(new Set(["universal", ...agents.map(groupKeyOf)])),
+    [agents, groupKeyOf],
   );
 
   const searching = query.trim() !== "";
@@ -99,7 +120,7 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
       key={agent.id}
       agent={agent}
       workload={workloadOf(agent)}
-      projectName={agent.scope === "project" ? projectNames.get(agent.projectId ?? "") ?? agent.projectId ?? null : null}
+      projectName={agent.scope === "project" ? projectNames.get(agent.projectId ?? "") ?? "Unassigned" : null}
       onOpen={onOpen}
       onEdit={onEdit}
       onTogglePause={onTogglePause}
@@ -175,8 +196,9 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All projects</SelectItem>
-                {projectsWithAgents.map((p) => (
-                  <SelectItem key={p} value={p}>{projectNames.get(p) ?? p}</SelectItem>
+                {/* Dead project ids are never offered as a filter — they only surface as "Unassigned". */}
+                {projectsWithAgents.filter((p) => projectNames.has(p)).map((p) => (
+                  <SelectItem key={p} value={p}>{projectNames.get(p)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -222,17 +244,15 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
         </div>
       ) : showGroups ? (
         <div className="space-y-5">
-          {(["universal", ...Array.from(new Set(agents.map((a) => a.projectId).filter((p): p is string => !!p)))]).map((key) => {
-            const groupAgents = key === "universal"
-              ? filtered.filter((a) => a.scope === "universal")
-              : filtered.filter((a) => a.projectId === key);
+          {groupOrder.map((key) => {
+            const groupAgents = filtered.filter((a) => groupKeyOf(a) === key);
             if (groupAgents.length === 0) return null;
+            const label = key === "universal"
+              ? "Universal agents"
+              : projectNames.get(key) ?? "Unassigned";
             return (
-              <section key={key} aria-label={key === "universal" ? "Universal agents" : `Agents for ${projectNames.get(key) ?? key}`}>
-                <SectionLabel
-                  label={key === "universal" ? "Universal agents" : projectNames.get(key) ?? key}
-                  count={groupAgents.length}
-                />
+              <section key={key} aria-label={key === "universal" ? "Universal agents" : `Agents for ${label}`}>
+                <SectionLabel label={label} count={groupAgents.length} />
                 <ul className="mt-1.5 divide-y divide-border/50">
                   {groupAgents.map(rowFor)}
                 </ul>
