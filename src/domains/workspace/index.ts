@@ -1,12 +1,21 @@
 /**
  * Public API for the Workspace domain.
  *
- * Only the screen is needed by the router. `initialConversations` and
- * `Conversation` are exported for `app/read-models/workspace.read-model.ts`,
- * which is how search surfaces reach conversations; the rest of the workspace
- * dataset, its types, hooks and panels stay internal.
+ * The screen is what the router needs; the two conversation actions below are
+ * what the Home composer and the command palette need — both start a real chat
+ * and hand the first reply over to the thread, so the contract has to cross the
+ * boundary. Nothing else does: search surfaces reach conversations through
+ * `app/read-models/workspace.read-model.ts`, which is backed by the domain's
+ * authoritative conversation store — `initialConversations` is deliberately not
+ * exported so no component can read the raw seed dataset.
  */
 export { WorkspaceScreen } from "./components/WorkspaceScreen";
 
-export { initialConversations } from "./data/workspace.mock";
+export {
+  createConversation,
+  stagePromptHandoff,
+  type NewConversationInput,
+  type PromptHandoff,
+} from "./state/conversation-store";
+
 export type { Conversation } from "./types/workspace.types";

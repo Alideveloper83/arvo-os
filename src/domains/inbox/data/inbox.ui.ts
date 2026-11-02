@@ -1,5 +1,5 @@
 import {
-  CheckSquare, FileText, FolderKanban, Bot, Brain,
+  CheckSquare, BookOpenText, FolderKanban, Bot, BrainCircuit,
 } from "lucide-react";
 import type { ActivityBucket, ActivityDomain } from "@/app/read-models";
 
@@ -12,8 +12,8 @@ export const bucketLabels: Record<ActivityBucket, string> = {
 
 export const feedIcons: Record<ActivityDomain, typeof Bot> = {
   task: CheckSquare,
-  knowledge: FileText,
-  memory: Brain,
+  knowledge: BookOpenText,
+  memory: BrainCircuit,
   agent: Bot,
   project: FolderKanban,
 };

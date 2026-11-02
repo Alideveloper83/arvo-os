@@ -58,7 +58,7 @@ function SignupPage() {
     setLoading(true);
     await sleep(900);
     auth.signUp(email, name);
-    toast.success("Account created", { description: "Check your email to verify." });
+    toast.success("Local demo account created", { description: "No email sent. Continue to simulate verification." });
     setLoading(false);
     navigate({ to: "/verify-email" });
   };
@@ -66,7 +66,7 @@ function SignupPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Start building with Arvo in seconds."
+      subtitle="Create a local demo account. No email will be sent; verification is simulated."
       footer={<>Already have one? <Link to="/login" className="text-foreground hover:underline">Sign in</Link></>}
     >
       <OAuthButtons disabled={loading} />
@@ -123,7 +123,7 @@ function SignupPage() {
         {errors.terms && <p className="text-[11px] text-destructive">{errors.terms}</p>}
 
         <Button type="submit" disabled={loading} className="w-full h-10 gap-2 mt-2">
-          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating account…</> : <>Create account <ArrowRight className="h-4 w-4" /></>}
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating local demo account…</> : <>Create local demo account <ArrowRight className="h-4 w-4" /></>}
         </Button>
       </form>
     </AuthShell>

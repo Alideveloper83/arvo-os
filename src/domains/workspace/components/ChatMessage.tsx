@@ -1,25 +1,37 @@
-import { useState } from "react";
 import {
   FileText, Code as CodeIcon, ListChecks, Table as TableIcon, ChevronRight,
-  Copy, RefreshCw, ThumbsUp, ThumbsDown, Share2, Download,
+  Copy, RefreshCw, ThumbsUp, ThumbsDown, Share2, Download, AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { copyText } from "@/shared/utils/clipboard";
 import { StructuredResponse } from "./StructuredResponse";
-import type { Artifact, Message } from "../types/workspace.types";
+import { downloadTextFile, slugify } from "../utils/message-io";
+import type { Artifact, Message, MessageFeedback } from "../types/workspace.types";
 
-function MsgAction({ icon: Icon, label, onClick, active }: { icon: typeof Copy; label: string; onClick: () => void; active?: boolean }) {
+function MsgAction({ icon: Icon, label, onClick, pressed }: {
+  icon: typeof Copy; label: string; onClick: () => void; pressed?: boolean;
+}) {
   return (
-    <button onClick={onClick} title={label} className={`h-7 w-7 grid place-items-center rounded hover:bg-accent transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
+    <button onClick={onClick} title={label} aria-pressed={pressed} className={`h-7 w-7 grid place-items-center rounded hover:bg-accent transition-colors ${pressed ? "text-primary" : "text-muted-foreground"}`}>
       <Icon className="h-3.5 w-3.5" />
     </button>
   );
 }
 
-export function ChatMessage({ message, onOpenArtifact, streaming, onRegenerate }: {
-  message: Message; onOpenArtifact: (a: Artifact) => void; streaming?: boolean; onRegenerate: () => void;
+export function ChatMessage({ message, onOpenArtifact, onShare, onFeedback, streaming, onRegenerate, onRetry }: {
+  message: Message; onOpenArtifact: (a: Artifact) => void; onShare: () => void; streaming?: boolean; onRegenerate?: () => void; onRetry?: () => void;
+  onFeedback?: (feedback: MessageFeedback | null) => boolean;
 }) {
-  const [feedback, setFeedback] = useState<"up" | "down" | null>(null);
+  const feedback = message.feedback ?? null;
+
+  // Only announce success once the rating is actually in the registry; a refused
+  // write is reported by the store hook and must not look like it stuck.
+  const rate = (next: MessageFeedback) => {
+    if (!onFeedback) return;
+    const clearing = feedback === next;
+    if (onFeedback(clearing ? null : next)) toast(clearing ? "Feedback removed" : "Thanks for the feedback");
+  };
 
   if (message.role === "user") {
     return (
@@ -51,6 +63,20 @@ export function ChatMessage({ message, onOpenArtifact, streaming, onRegenerate }
             (streaming && <span className="inline-flex gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" /><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:200ms]" /><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:400ms]" /></span>)}
           {streaming && message.content && <span className="inline-block w-1.5 h-3.5 bg-foreground ml-0.5 animate-pulse align-middle" />}
         </div>
+        {message.interrupted && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-[11px]">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warning" />
+            <span className="text-warning">{message.content ? "Interrupted — partial reply kept" : "Interrupted — stopped before any text"}</span>
+            {onRetry && (
+              <button
+                onClick={onRetry}
+                className="ml-auto rounded px-1.5 py-0.5 font-medium text-foreground hover:bg-warning/15 transition-colors"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
         {message.artifact && (
           <button onClick={() => onOpenArtifact(message.artifact!)} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40 hover:-translate-y-0.5 transition-all w-full max-w-md">
             <div className="grid h-9 w-9 place-items-center rounded-md bg-primary/15">
@@ -68,12 +94,20 @@ export function ChatMessage({ message, onOpenArtifact, streaming, onRegenerate }
         )}
         {!streaming && message.content && (
           <div className="flex items-center gap-0.5 -ml-1 opacity-70 hover:opacity-100 transition-opacity">
-            <MsgAction icon={Copy} label="Copy" onClick={() => { navigator.clipboard.writeText(message.content); toast("Copied to clipboard"); }} />
-            <MsgAction icon={RefreshCw} label="Regenerate" onClick={onRegenerate} />
-            <MsgAction icon={ThumbsUp} label="Like" active={feedback === "up"} onClick={() => { setFeedback("up"); toast("Thanks for the feedback"); }} />
-            <MsgAction icon={ThumbsDown} label="Dislike" active={feedback === "down"} onClick={() => { setFeedback("down"); toast("Thanks for the feedback"); }} />
-            <MsgAction icon={Share2} label="Share" onClick={() => toast("Share link copied")} />
-            <MsgAction icon={Download} label="Export" onClick={() => toast("Exported as markdown")} />
+            <MsgAction icon={Copy} label="Copy" onClick={() => { void copyText(message.content, "Copied to clipboard"); }} />
+            {onRegenerate && <MsgAction icon={RefreshCw} label="Regenerate" onClick={onRegenerate} />}
+            <MsgAction icon={ThumbsUp} label="Like" pressed={feedback === "up"} onClick={() => rate("up")} />
+            <MsgAction icon={ThumbsDown} label="Dislike" pressed={feedback === "down"} onClick={() => rate("down")} />
+            <MsgAction icon={Share2} label="Share" onClick={onShare} />
+            <MsgAction
+              icon={Download}
+              label="Export"
+              onClick={() => {
+                const filename = `${slugify(message.content.split("\n")[0], "arvo-reply")}.md`;
+                if (downloadTextFile(filename, message.content)) toast.success("Downloaded markdown file");
+                else toast.error("Couldn't download — the browser blocked the file.");
+              }}
+            />
           </div>
         )}
       </div>

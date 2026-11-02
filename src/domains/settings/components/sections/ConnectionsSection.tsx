@@ -14,15 +14,20 @@ const ITEMS: { key: keyof typeof CONN_DEFAULTS; name: string; desc: string }[] =
   { key: "figma", name: "Figma", desc: "Import designs into Forge." },
 ];
 
+/**
+ * Demo state only. Arvo has no real provider connections or OAuth flows yet;
+ * these switches record a local preference so the layout can be validated.
+ * Nothing here connects to GitHub, Vercel, Supabase or Figma.
+ */
 export function ConnectionsSection() {
   const [conn, setConn] = usePersistedState(storageKeys.settings.connections, CONN_DEFAULTS);
   const toggle = (k: keyof typeof CONN_DEFAULTS) => {
     setConn({ ...conn, [k]: !conn[k] });
-    toast(conn[k] ? `Disconnected ${k}` : `Connected ${k}`);
+    toast(conn[k] ? `Demo toggle off: ${k}` : `Demo toggle on: ${k}`);
   };
   return (
     <div className="space-y-3">
-      <SectionHeader title="Connections" description="Wire Arvo into the rest of your stack." />
+      <SectionHeader title="Connections" description="Demo only — no real provider is connected." />
       <div className="space-y-2">
         {ITEMS.map((i) => (
           <div key={i.key} className="flex items-center justify-between rounded-xl border border-border bg-card p-3">
@@ -31,13 +36,13 @@ export function ConnectionsSection() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-medium">{i.name}</p>
-                  {conn[i.key] && <Badge variant="secondary" className="text-[10px]"><Check className="h-2.5 w-2.5 mr-0.5 text-success" />Connected</Badge>}
+                  {conn[i.key] && <Badge variant="secondary" className="text-[10px]"><Check className="h-2.5 w-2.5 mr-0.5 text-success" />Enabled (demo)</Badge>}
                 </div>
                 <p className="text-[11px] text-muted-foreground truncate">{i.desc}</p>
               </div>
             </div>
             <Button variant={conn[i.key] ? "outline" : "default"} size="sm" className="h-7 text-xs shrink-0" onClick={() => toggle(i.key)}>
-              {conn[i.key] ? "Disconnect" : "Connect"}
+              {conn[i.key] ? "Disable" : "Enable (demo)"}
             </Button>
           </div>
         ))}

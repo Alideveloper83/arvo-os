@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { copyText } from "@/shared/utils/clipboard";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Copy } from "lucide-react";
@@ -17,7 +17,7 @@ export function ArtifactPreviewDialog({ artifact, onOpenChange }: { artifact: Ar
         </pre>
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={onOpenChange}>Close</Button>
-          <Button size="sm" onClick={() => { navigator.clipboard?.writeText(artifact?.body || ""); toast.success("Copied to clipboard"); }}>
+          <Button size="sm" onClick={() => { if (artifact) void copyText(artifact.body, "Copied to clipboard"); }}>
             <Copy className="h-3 w-3 mr-1.5" /> Copy
           </Button>
         </DialogFooter>

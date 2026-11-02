@@ -9,8 +9,8 @@ export function KeyboardSection() {
   const [enabled, setEnabled] = usePersistedState(storageKeys.settings.keyboardEnabled, true);
   return (
     <div className="space-y-3">
-      <SectionHeader title="Keyboard" description="Move through Arvo without touching your mouse." />
-      <Row label="Enable shortcuts" description="Global keybindings across the app.">
+      <SectionHeader title="Keyboard" description="Every shortcut registered in this build." />
+      <Row label="Enable shortcuts" description="Turns the global ⌘K command-palette shortcut on or off.">
         <Switch checked={enabled} onCheckedChange={setEnabled} />
       </Row>
       <div className="rounded-xl border border-border bg-card divide-y divide-border">

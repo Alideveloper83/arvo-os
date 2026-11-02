@@ -24,7 +24,7 @@ export function ProfilePinned({ pins }: ProfilePinnedProps) {
                 <p className="text-sm font-medium truncate">{p.name}</p>
                 <p className="text-[11px] text-muted-foreground truncate">{s?.currentTask ?? (s && s.tasksTotal === 0 ? "No tasks yet" : "Nothing in progress")}</p>
               </div>
-              <Badge variant="outline" className="text-[10px] shrink-0">{p.stage}</Badge>
+              <Badge variant="outline" className="text-[10px] shrink-0">{s?.stage}</Badge>
             </Link>
             );
           })}

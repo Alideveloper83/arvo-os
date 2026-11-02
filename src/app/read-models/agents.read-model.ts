@@ -1,17 +1,13 @@
 import { useMemo } from "react";
-import { storageKeys } from "@/infrastructure/persistence";
-import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { priorityLabel, seedTasks, statusDot as taskStatusDot, statusLabels } from "@/domains/tasks/data/tasks.mock";
+import { priorityLabel, statusDot as taskStatusDot, statusLabels } from "@/domains/tasks/data/tasks.mock";
 import type { Task } from "@/domains/tasks/types/task.types";
-import { seedKnowledge } from "@/domains/knowledge/data/knowledge.mock";
 import { typeMeta as knowledgeTypeMeta } from "@/domains/knowledge/utils/format";
 import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
-import { seedMemory } from "@/domains/memory/data/memory.mock";
 import { typeMeta as memoryTypeMeta } from "@/domains/memory/utils/format";
 import type { MemoryItem } from "@/domains/memory/types/memory.types";
-import { seedAgents } from "@/domains/agents/data/agents.mock";
 import type { Agent } from "@/domains/agents/types/agent.types";
 import { findProject } from "./projects.read-model";
+import { useAgentsStore, useKnowledgeStore, useMemoryStore, useTasksStore } from "./store-access";
 
 /**
  * Agent-facing read model.
@@ -20,6 +16,13 @@ import { findProject } from "./projects.read-model";
  * resolves those ids against the live persisted stores and hands the Agents
  * domain plain, already-labeled view objects — so `domains/agents` never
  * imports another domain, and no data is duplicated.
+ *
+ * Every collection here reads `arvo:project-registry`, the same canonical
+ * document the Agents, Tasks, Knowledge and Memory screens write to. The
+ * retired `arvo:tasks|knowledge|memory` flat keys are migration inputs only:
+ * reading them here would show ids the registry never held and, because a
+ * persisted hook writes what it hydrates, re-materialise those dead keys on
+ * every visit.
  */
 export interface LinkedTask {
   id: string;
@@ -44,17 +47,17 @@ export interface LinkedResource {
 const projectNameOf = (id?: string) => (id ? findProject(id)?.name ?? id : "");
 
 function useTasks(): Task[] {
-  const [tasks] = usePersistedState<Task[]>(storageKeys.tasks.board, seedTasks);
+  const [tasks] = useTasksStore();
   return tasks;
 }
 
 function useKnowledgeItems(): KnowledgeItem[] {
-  const [items] = usePersistedState<KnowledgeItem[]>(storageKeys.knowledge.items, seedKnowledge);
+  const [items] = useKnowledgeStore();
   return items;
 }
 
 function useMemoryItems(): MemoryItem[] {
-  const [items] = usePersistedState<MemoryItem[]>(storageKeys.memory.items, seedMemory);
+  const [items] = useMemoryStore();
   return items;
 }
 
@@ -117,8 +120,20 @@ export function pickById<T extends { id: string }>(items: T[], ids: string[]): T
  * The live agent roster for composition surfaces outside the Agents domain
  * (Forge's orchestra, Home). Read-only by contract — configuration writes
  * belong to `domains/agents`.
+ *
+ * Registry-backed: the roster is `arvo:project-registry`, never the retired
+ * `arvo:agents` flat key, so every surface lists the same agents the
+ * Agent Center does.
  */
 export function useAgentRoster(): Agent[] {
-  const [agents] = usePersistedState<Agent[]>(storageKeys.agents.roster, seedAgents);
+  const [agents] = useAgentsStore();
   return agents;
 }
+
+/**
+ * Agent identity is re-exported here so composition surfaces get the whole
+ * agents contract from one place. The map itself lives in `agent-identity.ts`,
+ * which imports no store.
+ */
+export { agentIdentity, AGENT_GLYPH_LIBRARY } from "./agent-identity";
+export type { AgentIdentityView, AgentRoleIdentity } from "./agent-identity";

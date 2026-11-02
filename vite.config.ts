@@ -14,6 +14,9 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [mcpPlugin()],
+    // trustForwardedHost would derive the advertised origin from X-Forwarded-Host,
+    // which is only safe behind a proxy that overwrites that header. We have no
+    // such validated trust boundary, so the generated routes omit the option.
+    plugins: [mcpPlugin({ trustForwardedHost: false })],
   },
 });

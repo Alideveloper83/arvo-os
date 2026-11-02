@@ -1,6 +1,26 @@
 /** Mock AI response generator — pure, deterministic, easy to swap for a real API. */
-import { BASE_AGENTS } from "../data/workspace.mock";
-import type { AiMode, Agent, AgentStatus } from "../types/workspace.types";
+import { timeAgo } from "@/shared/utils/time";
+import type { ConvBucket } from "../types/workspace.types";
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Recency bucket for an ISO `updatedAt`; used whenever live data is written. */
+export function bucketForUpdate(iso: string): ConvBucket {
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return "today";
+  const delta = Date.now() - then;
+  if (delta < DAY) return "today";
+  if (delta < 2 * DAY) return "yesterday";
+  if (delta < 7 * DAY) return "week";
+  return "older";
+}
+
+/** Live ISO timestamps render as relative labels; legacy seed strings ("2m ago") stay verbatim. */
+export function formatConversationTime(value: string): string {
+  if (!value.includes("T") || Number.isNaN(Date.parse(value))) return value;
+  return timeAgo(value);
+}
+
 export function mockAIReply(prompt: string): string {
   const p = prompt.toLowerCase();
   if (p.includes("prd")) return "Drafting a PRD now. I'll cover problem, users, goals, non-goals, and milestones — let me know if you want a specific template.";
@@ -8,40 +28,6 @@ export function mockAIReply(prompt: string): string {
   if (p.includes("research")) return "I'll pull the top 5 sources and synthesize. Want citations inline or as footnotes?";
   if (p.includes("design") || p.includes("ui")) return "I can spec the screens, components, and interaction states. Should I start with a flow diagram?";
   return "Got it. Here's how I'd approach this:\n\n1. Clarify the goal and constraints\n2. Break it into 3–5 milestones\n3. Identify the first concrete action\n\nWant me to expand any of these?";
-}
-
-export function agentsForMode(mode: AiMode, streaming: boolean): Agent[] {
-  if (!streaming) return BASE_AGENTS;
-  const map: Record<AiMode, Partial<Record<string, { status: AgentStatus; task: string }>>> = {
-    build:      { pm: { status: "done",    task: "Requirements captured" },
-                  ui: { status: "working", task: "Generating interface…" },
-                  fe: { status: "queued",  task: "Waiting on design" } },
-    research:   { rs: { status: "working", task: "Searching documentation…" },
-                  pm: { status: "thinking",task: "Framing questions" } },
-    plan:       { pm: { status: "working", task: "Structuring roadmap…" } },
-    design:     { ui: { status: "working", task: "Composing layout…" } },
-    debug:      { qa: { status: "working", task: "Isolating failure…" },
-                  fe: { status: "thinking",task: "Reviewing trace" } },
-    review:     { qa: { status: "working", task: "Auditing output…" } },
-    deploy:     { be: { status: "working", task: "Provisioning runtime…" },
-                  qa: { status: "queued",  task: "Preflight checks" } },
-    brainstorm: { pm: { status: "thinking",task: "Expanding ideas…" } },
-  };
-  const overlay = map[mode] ?? {};
-  return BASE_AGENTS.map((a) => (overlay[a.id] ? { ...a, ...overlay[a.id]! } : a));
-}
-
-export function suggestNextAction(mode: AiMode): { label: string; reason: string } {
-  switch (mode) {
-    case "build":      return { label: "Continue Dashboard Design",   reason: "Frontend engineer is generating components." };
-    case "research":   return { label: "Synthesize research findings", reason: "12 sources ready for review." };
-    case "plan":       return { label: "Turn milestones into tasks",   reason: "Roadmap is drafted, tasks are missing." };
-    case "design":     return { label: "Review UI Components",         reason: "Design brief completed 20 min ago." };
-    case "debug":      return { label: "Reproduce failing test",       reason: "QA isolated the failure path." };
-    case "review":     return { label: "Approve PRD v0.1",             reason: "Reviewer completed audit pass." };
-    case "deploy":     return { label: "Deploy Preview",               reason: "Preflight checks passed." };
-    case "brainstorm": return { label: "Pick a direction to prototype",reason: "8 ideas generated." };
-  }
 }
 
 export type ResponseBlock =

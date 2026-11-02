@@ -4,27 +4,34 @@ import { Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Input } from "@/shared/ui/input";
 import { Badge } from "@/shared/ui/badge";
-import { getProjectDirectory, getRecentConversations } from "@/app/read-models";
+import { useProjects } from "@/domains/projects";
+import { conversationWorkHash, conversationWorkPath, useRecentConversations } from "@/app/read-models";
 
 export function GlobalSearch() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  const projects = useProjects();
+  const chats = useRecentConversations();
 
   const results = useMemo(() => {
     if (!q.trim()) return [];
     const term = q.toLowerCase();
-    const r: { kind: string; label: string; path: string }[] = [];
-    getProjectDirectory().forEach((p) => {
-      if (p.name.toLowerCase().includes(term)) r.push({ kind: "Project", label: p.name, path: "/projects" });
+    const r: { kind: string; label: string; path: string; hash?: string }[] = [];
+    projects.forEach((p) => {
+      if (p.name.toLowerCase().includes(term)) r.push({ kind: "Project", label: p.name, path: `/projects/${p.id}` });
     });
-    getRecentConversations().forEach((c) => {
-      if (c.title.toLowerCase().includes(term)) r.push({ kind: "Chat", label: c.title, path: "/workspace" });
+    chats.forEach((c) => {
+      if (c.title.toLowerCase().includes(term)) r.push({ kind: "Chat", label: c.title, path: conversationWorkPath(c), hash: conversationWorkHash(c) });
     });
-    ["Settings", "Notifications", "Profile"].forEach((s) => {
-      if (s.toLowerCase().includes(term)) r.push({ kind: "Page", label: s, path: "/settings" });
+    [
+      { label: "Settings", path: "/settings" },
+      { label: "Notifications", path: "/notifications" },
+      { label: "Profile", path: "/profile" },
+    ].forEach((s) => {
+      if (s.label.toLowerCase().includes(term)) r.push({ kind: "Page", label: s.label, path: s.path });
     });
     return r.slice(0, 8);
-  }, [q]);
+  }, [q, projects, chats]);
 
   const navigate = useNavigate();
 
@@ -35,14 +42,12 @@ export function GlobalSearch() {
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search or jump to..."
+            aria-label="Search projects, chats and pages"
             value={q}
             onChange={(e) => { setQ(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
-            className="h-8 w-full border-border/60 bg-muted/40 pl-8 pr-14 text-xs"
+            className="h-8 w-full border-border/60 bg-muted/40 pl-8 pr-3 text-xs"
           />
-          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-            ⌘K
-          </kbd>
         </div>
       </PopoverTrigger>
       <PopoverContent className="w-[380px] p-1" align="start">
@@ -53,7 +58,7 @@ export function GlobalSearch() {
             {results.map((r, i) => (
               <button
                 key={i}
-                onClick={() => { navigate({ to: r.path }); setOpen(false); setQ(""); }}
+                onClick={() => { navigate(r.hash ? { to: r.path, hash: r.hash } : { to: r.path }); setOpen(false); setQ(""); }}
                 className="flex w-full items-center justify-between rounded px-2 py-2 text-left hover:bg-accent"
               >
                 <span className="text-xs">{r.label}</span>

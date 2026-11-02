@@ -2,12 +2,14 @@ import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/shared/ui/button";
+import { MoveToProjectMenu } from "@/shared/components/move-to-project-menu";
 import {
   Sheet, SheetContent, SheetDescription, SheetTitle,
 } from "@/shared/ui/sheet";
 import type { LinkedResource, LinkedTask } from "@/app/read-models";
+import { agentIdentity } from "@/app/read-models/agent-identity";
 import type { Agent } from "../types/agent.types";
-import { roleMeta, timeAgo, formatStamp } from "../utils/format";
+import { timeAgo, formatStamp } from "../utils/format";
 import { CapabilityChip, IdentityBlock, ScopeBadge, StatusChip } from "./AgentIdentity";
 
 function Section({ label, children }: { label: string; children: ReactNode }) {
@@ -38,19 +40,23 @@ function ResourceRow({ item }: { item: LinkedResource }) {
 }
 
 /** Agent reader drawer — identity, capability declaration, live references, config history. */
-export function AgentDetailSheet({ agent, projectName, tasks, knowledge, memory, onClose, onEdit, onTogglePause, onDelete }: {
+export function AgentDetailSheet({ agent, projectName, projects, tasks, knowledge, memory, onClose, onEdit, onMove, onTogglePause, onDelete }: {
   agent: Agent | null;
   projectName: string | null;
+  /** Live projects offered when this agent's project no longer exists. */
+  projects: readonly { id: string; name: string }[];
   /** Assigned tasks resolved through the agents read model (id order). */
   tasks: LinkedTask[];
   knowledge: LinkedResource[];
   memory: LinkedResource[];
   onClose: () => void;
   onEdit: () => void;
+  /** Reassign an orphaned agent into a live project. */
+  onMove: (projectId: string) => void;
   onTogglePause: () => void;
   onDelete: () => void;
 }) {
-  const role = roleMeta[agent?.role ?? "Management"];
+  const role = agentIdentity(agent?.role);
   const running = agent?.status === "active";
 
   return (
@@ -90,7 +96,19 @@ export function AgentDetailSheet({ agent, projectName, tasks, knowledge, memory,
                 </p>
                 <div className="mt-3 space-y-0.5">
                   <DetailRow label="Status" value={<StatusChip status={agent.status} />} />
-                  <DetailRow label="Scope" value={<ScopeBadge label={agent.scope === "universal" ? "Universal" : projectName ?? agent.projectId ?? "Project"} />} />
+                  <DetailRow
+                    label="Scope"
+                    value={agent.scope === "universal" ? (
+                      <ScopeBadge label="Universal" />
+                    ) : (
+                      <span className="flex items-center justify-end gap-2">
+                        <ScopeBadge label={projectName ?? "Unassigned"} />
+                        {!projectName && (
+                          <MoveToProjectMenu projects={projects} itemName={agent.name} onMove={onMove} />
+                        )}
+                      </span>
+                    )}
+                  />
                   <DetailRow label="Last active" value={agent.lastActiveAt ? formatStamp(agent.lastActiveAt) : "Not started"} />
                 </div>
               </Section>

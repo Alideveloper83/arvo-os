@@ -33,7 +33,7 @@ export type {
   ProjectSnapshot,
 } from "./projects.read-model";
 
-export { getRecentConversations, useRecentConversations } from "./workspace.read-model";
+export { conversationWorkHash, conversationWorkPath, formatConversationTime, useProjectChatCount, useRecentConversations } from "./workspace.read-model";
 export type { Conversation } from "./workspace.read-model";
 
 export { useSystemActivity, bucketActivity, lastActivityAgo } from "./activity.read-model";
@@ -48,8 +48,10 @@ export {
   useLinkedMemory,
   pickById,
   useAgentRoster,
+  agentIdentity,
+  AGENT_GLYPH_LIBRARY,
 } from "./agents.read-model";
-export type { LinkedTask, LinkedResource } from "./agents.read-model";
+export type { LinkedTask, LinkedResource, AgentIdentityView } from "./agents.read-model";
 
 export { useInboxAttention, useInboxReadState, useInboxProjects } from "./inbox.read-model";
 export type { AttentionItem, InboxTarget } from "./inbox.read-model";

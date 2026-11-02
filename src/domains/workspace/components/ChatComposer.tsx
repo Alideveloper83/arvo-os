@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, Paperclip, Mic, FileText, X } from "lucide-react";
+import { Send, Square, Paperclip, Mic, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import { AI_MODES, SLASH_COMMANDS } from "../data/workspace.mock";
 import type { AiMode, Message } from "../types/workspace.types";
 
-export function ChatComposer({ mode, onSend, input, setInput }: {
+export function ChatComposer({ mode, onSend, input, setInput, attachments, setAttachments, streaming, onStop }: {
   mode: AiMode;
   onSend: (text: string, attachments?: Message["attachments"]) => void;
   input: string;
   setInput: (v: string) => void;
+  attachments: Message["attachments"];
+  setAttachments: (v: Message["attachments"]) => void;
+  streaming: boolean;
+  onStop: () => void;
 }) {
-  const [attachments, setAttachments] = useState<Message["attachments"]>([]);
   const [showSlash, setShowSlash] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -27,17 +30,20 @@ export function ChatComposer({ mode, onSend, input, setInput }: {
   }, [input]);
 
   const submit = () => {
-    if (!input.trim() && (!attachments || attachments.length === 0)) return;
-    onSend(input.trim() || "Uploaded file", attachments);
+    if (streaming) return;
+    const hasFiles = !!attachments && attachments.length > 0;
+    if (!input.trim() && !hasFiles) return;
+    // An attachment with no text is exactly that: no prompt is invented for it.
+    onSend(input.trim(), hasFiles ? attachments : undefined);
     setInput("");
-    setAttachments([]);
+    setAttachments(undefined);
     setShowSlash(false);
   };
 
   const onFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const next = Array.from(files).map((f) => ({ name: f.name, size: `${(f.size / 1024).toFixed(1)} KB`, type: f.type || "file" }));
-    setAttachments((a) => [...(a || []), ...next]);
+    setAttachments([...(attachments ?? []), ...next]);
     toast.success(`${next.length} file${next.length > 1 ? "s" : ""} attached`);
   };
 
@@ -99,13 +105,25 @@ export function ChatComposer({ mode, onSend, input, setInput }: {
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowSlash((v) => !v)} title="Slash commands">
                 <span className="text-[11px] font-mono text-muted-foreground">/</span>
               </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast("Voice input coming soon")} title="Voice"><Mic className="h-3.5 w-3.5" /></Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7" disabled title="Voice input is not available in demo mode">
+                <Mic className="h-3.5 w-3.5" />
+              </Button>
             </div>
             <div className="flex items-center gap-2">
-              <kbd className="hidden sm:inline-flex h-5 items-center rounded border border-border bg-background/60 px-1.5 text-[9px] font-mono text-muted-foreground">↵ Send</kbd>
-              <Button size="icon" className="h-7 w-7" onClick={submit} disabled={!input.trim() && (!attachments || attachments.length === 0)}>
-                <Send className="h-3.5 w-3.5" />
-              </Button>
+              {streaming ? (
+                <span className="text-[10px] font-medium text-muted-foreground">Generating</span>
+              ) : (
+                <kbd className="hidden sm:inline-flex h-5 items-center rounded border border-border bg-background/60 px-1.5 text-[9px] font-mono text-muted-foreground">↵ Send</kbd>
+              )}
+              {streaming ? (
+                <Button size="icon" variant="outline" className="h-7 w-7" onClick={onStop} aria-label="Stop generating" title="Stop generating">
+                  <Square className="h-2.5 w-2.5 fill-current" />
+                </Button>
+              ) : (
+                <Button size="icon" className="h-7 w-7" onClick={submit} disabled={!input.trim() && (!attachments || attachments.length === 0)}>
+                  <Send className="h-3.5 w-3.5" />
+                </Button>
+              )}
             </div>
           </div>
         </div>

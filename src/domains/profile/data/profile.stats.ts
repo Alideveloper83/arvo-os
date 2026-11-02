@@ -1,4 +1,4 @@
-import { FolderKanban, CheckSquare, FileText, Brain } from "lucide-react";
+import { FolderKanban, CheckSquare, FileText, BrainCircuit } from "lucide-react";
 import type { ProfileStat } from "../types/profile.types";
 
 export interface ProfileStatSources {
@@ -14,6 +14,6 @@ export function buildProfileStats(sources: ProfileStatSources): ProfileStat[] {
     { label: "Projects", value: sources.projectCount, Icon: FolderKanban },
     { label: "Tasks done", value: sources.tasksDone, Icon: CheckSquare },
     { label: "Knowledge", value: sources.knowledgeCount, Icon: FileText },
-    { label: "Memories", value: sources.memoryActive, Icon: Brain },
+    { label: "Memories", value: sources.memoryActive, Icon: BrainCircuit },
   ];
 }

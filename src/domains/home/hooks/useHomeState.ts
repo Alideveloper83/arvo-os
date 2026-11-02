@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { auth } from "@/infrastructure/auth";
-import { storageKeys } from "@/infrastructure/persistence";
+import { readJSON, storageKeys } from "@/infrastructure/persistence";
+import { useIdentity } from "@/shared/hooks/use-identity";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { useHomeComposition, useProjectSnapshots } from "@/app/read-models";
+import { createConversation, stagePromptHandoff } from "@/domains/workspace";
 import type { InsightItem } from "../types/home.types";
 
 /**
@@ -12,12 +13,14 @@ import type { InsightItem } from "../types/home.types";
  *
  * Home owns no dataset: every widget below comes from the composition read
  * models over the persisted Task/Agents/Knowledge/Memory stores. The only
- * Home-owned persisted state is the "reviewed" mark on agent events.
+ * Home-owned persisted state is the "reviewed" mark on agent events. The
+ * composer writes into the Workspace conversation store (a real new chat) and
+ * hands the reply over to the Workspace thread.
  */
 export function useHomeState() {
   const navigate = useNavigate();
-  const user = auth.get();
-  const name = user?.name?.split(" ")[0] || "Alex";
+  const { name: fullName } = useIdentity();
+  const name = fullName.split(" ")[0] || "Alex";
 
   const [prompt, setPrompt] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -103,9 +106,30 @@ export function useHomeState() {
   const recentActivity = useMemo(() => home.activity.slice(0, 4), [home.activity]);
 
   const submit = () => {
-    if (!prompt.trim()) return;
+    const text = prompt.trim();
+    if (!text) return;
+    // Real handoff: the prompt becomes a persisted user message in a new chat and
+    // the Workspace thread takes it from here — nothing is left on this screen.
+    const created = createConversation({
+      title: text.length > 48 ? `${text.slice(0, 47).trimEnd()}…` : text,
+      model: readJSON(storageKeys.settings.defaultModel, "Claude Sonnet 4"),
+      messages: [
+        {
+          id: crypto.randomUUID(),
+          role: "user",
+          content: text,
+          createdAt: new Date().toISOString(),
+          attachments: files.length ? files.map((name) => ({ name, size: "", type: "file" })) : undefined,
+        },
+      ],
+    });
+    if (!created) {
+      toast.error("Couldn't save — browser storage is full or blocked.");
+      return;
+    }
+    stagePromptHandoff({ conversationId: created.id, text });
     toast.success("Conversation started");
-    navigate({ to: "/workspace" });
+    navigate({ to: "/workspace", hash: created.id });
   };
 
   const applyQuickAction = (p: string) => {

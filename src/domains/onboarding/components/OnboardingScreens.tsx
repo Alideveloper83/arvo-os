@@ -82,9 +82,12 @@ export function ProjectScreen() {
   const updateProject = (patch: Partial<typeof state.project>) => setState((current) => ({ ...current, project: { ...current.project, ...patch } }));
   const createFirstProject = () => {
     if (state.project.name.trim().length < 2) { setError("Enter a project name with at least two characters."); return; }
-    const projectId = state.project.id ?? `p-${Date.now()}`;
-    const project: Project = { id: projectId, name: state.project.name.trim(), description: state.project.description.trim() || "No description yet.", progress: 0, status: "planning", health: "healthy", updatedAt: "just now", lastOpened: "just now", lastAiActivity: "Arvo is preparing your project...", aiActive: false, tasks: { total: 0, done: 0 }, icon: state.project.icon || selectedTemplate.icon, category: state.roles[0] ?? "personal", velocity: 0, stage: "Discovery", currentTask: "Define scope", resumeAction: "Continue setup" };
-    addProject(project);
+    const projectId = state.project.id ?? crypto.randomUUID();
+    const project: Project = { id: projectId, name: state.project.name.trim(), description: state.project.description.trim() || "No description yet.", progress: 0, status: "planning", health: "healthy", updatedAt: "just now", lastOpened: "just now", lastAiActivity: "Arvo is preparing your project...", aiActive: false, icon: state.project.icon || selectedTemplate.icon, category: state.roles[0] ?? "personal", velocity: 0, stage: "Discovery", currentTask: "Define scope", resumeAction: "Continue setup" };
+    if (!addProject(project)) {
+      setError("Couldn't save — browser storage is full or blocked. Try again.");
+      return;
+    }
     updateProject({ id: projectId });
     setError("");
     navigate({ to: "/onboarding/ai-setup" });

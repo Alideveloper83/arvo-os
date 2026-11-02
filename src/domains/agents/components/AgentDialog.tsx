@@ -11,11 +11,12 @@ import {
 } from "@/shared/ui/select";
 import { Textarea } from "@/shared/ui/textarea";
 import type { LinkedResource } from "@/app/read-models";
+import { AGENT_GLYPH_LIBRARY, agentIdentity } from "@/app/read-models/agent-identity";
 import {
-  AGENT_ICON_KEYS, AGENT_ROLES, AGENT_STATUSES,
+  AGENT_ROLES, AGENT_STATUSES,
   type Agent, type AgentDraft, type AgentIconKey, type AgentRole, type AgentScope, type AgentStatus,
 } from "../types/agent.types";
-import { agentIcons, CAPABILITY_LIBRARY, roleMeta, SKILL_LIBRARY } from "../utils/format";
+import { CAPABILITY_LIBRARY, SKILL_LIBRARY } from "../utils/format";
 
 interface ProjectOption {
   id: string;
@@ -84,7 +85,7 @@ export function AgentDialog({ open, agent, defaultProjectId, projects, knowledge
     setDescription(agent?.description ?? "");
     setRole(agent?.role ?? "Management");
     setSpecialization(agent?.specialization ?? "");
-    setIcon(agent?.icon ?? roleMeta[agent?.role ?? "Management"].defaultIcon);
+    setIcon(agent?.icon ?? agentIdentity(agent?.role ?? "Management").defaultIcon);
     setScope(initialScope);
     setProjectId(agent?.projectId ?? defaultProjectId ?? projects[0]?.id ?? "");
     setStatus(agent?.status ?? "draft");
@@ -164,8 +165,7 @@ export function AgentDialog({ open, agent, defaultProjectId, projects, knowledge
 
           <Field label="Identity glyph">
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Identity glyph">
-              {AGENT_ICON_KEYS.map((key) => {
-                const { Icon, label } = agentIcons[key];
+              {AGENT_GLYPH_LIBRARY.map(({ key, Icon, label }) => {
                 const active = icon === key;
                 return (
                   <button
@@ -178,7 +178,7 @@ export function AgentDialog({ open, agent, defaultProjectId, projects, knowledge
                       active ? "border-primary/50 bg-accent" : "border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-foreground"
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? roleMeta[role].accent : ""}`} aria-hidden="true" />
+                    <Icon className={`h-4 w-4 ${active ? agentIdentity(role).accent : ""}`} aria-hidden="true" />
                   </button>
                 );
               })}

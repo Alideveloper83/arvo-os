@@ -73,7 +73,7 @@ export function TaskColumn({ column, draggingId, showProject, subtasksOf, onDrop
           <Plus className="h-3.5 w-3.5" />
         </Button>
       </div>
-      <div className="min-h-0 space-y-1.5 overflow-y-auto px-1.5 pb-2 [scrollbar-width:thin] [scrollbar-color:var(--color-input)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--color-input)]">
+      <div className="min-h-0 space-y-1.5 overflow-y-auto px-1.5 pb-2 [scrollbar-width:thin] [scrollbar-color:var(--scrollbar-thumb)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--scrollbar-thumb)]">
         {tasks.map((task, i) => (
           <div
             key={task.id}

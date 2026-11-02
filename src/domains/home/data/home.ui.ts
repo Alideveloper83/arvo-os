@@ -1,6 +1,6 @@
 import {
   Hammer, Search, FileSignature, GitFork, Bot,
-  CheckSquare, FileText, FolderKanban, Brain,
+  CheckSquare, BookOpenText, FolderKanban, BrainCircuit,
 } from "lucide-react";
 import type { ActivityBucket, ActivityDomain } from "@/app/read-models";
 import type { InsightTone } from "../types/home.types";
@@ -28,8 +28,8 @@ export const bucketLabels: Record<ActivityBucket, string> = {
 
 export const timelineIcons: Record<ActivityDomain, typeof Bot> = {
   task: CheckSquare,
-  knowledge: FileText,
-  memory: Brain,
+  knowledge: BookOpenText,
+  memory: BrainCircuit,
   agent: Bot,
   project: FolderKanban,
 };

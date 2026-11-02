@@ -1,5 +1,5 @@
 import { useRouterState, useNavigate } from "@tanstack/react-router";
-import { Plus, ChevronDown, FolderKanban, Upload, Settings as SettingsIcon } from "lucide-react";
+import { Plus, ChevronDown, FolderKanban, Settings as SettingsIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   Sidebar as SidebarRoot, SidebarContent, SidebarGroup, SidebarGroupContent,
@@ -13,6 +13,8 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/shared/ui/dropdown-menu";
 import { Link } from "@tanstack/react-router";
+import { newProjectDraft, saveProject } from "@/domains/projects";
+import type { Project } from "@/domains/projects";
 import { SidebarNav } from "./SidebarNav";
 import { ProjectGroups } from "./ProjectGroups";
 import { ProfileMenu } from "./ProfileMenu";
@@ -49,14 +51,18 @@ export function AppSidebar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Create</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => { toast.success("Project created"); navigate({ to: "/projects" }); }}>
+              <DropdownMenuItem
+                onClick={() => {
+                  const project = newProjectDraft();
+                  if (saveProject(project)) {
+                    toast.success("Project created");
+                    navigate({ to: "/projects" });
+                  } else {
+                    toast.error("Couldn't save — browser storage is full or blocked.");
+                  }
+                }}
+              >
                 <FolderKanban className="mr-2 h-4 w-4" /> <span className="text-xs">New project</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => toast.success("Workspace created")}>
-                <Plus className="mr-2 h-4 w-4" /> <span className="text-xs">New workspace</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => toast("Upload dialog opening…")}>
-                <Upload className="mr-2 h-4 w-4" /> <span className="text-xs">Upload document</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="text-[10px] text-muted-foreground font-normal">

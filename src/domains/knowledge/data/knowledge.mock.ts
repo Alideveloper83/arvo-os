@@ -44,25 +44,4 @@ export const seedKnowledge: KnowledgeItem[] = [
     tags: ["meetings"], pinned: false,
     createdAt: "2026-10-05T10:00:00Z", updatedAt: "2026-10-05T10:58:00Z",
   },
-  {
-    id: "k7", projectId: "p2", type: "DECISION", title: "Budget math stays client-side",
-    description: "Context: offline-first usage on campus wifi; no PII leaves the device.",
-    content: "All aggregation (category totals, forecasts) runs in the browser with DuckDB-WASM. The backend only syncs encrypted snapshots.",
-    tags: ["architecture", "privacy"], pinned: true,
-    createdAt: "2026-09-25T15:30:00Z", updatedAt: "2026-10-04T09:10:00Z",
-  },
-  {
-    id: "k8", projectId: "p2", type: "RESEARCH", title: "Plaid sandbox limits",
-    description: "Rate limits and fixture accounts for the sandbox we wire next.",
-    content: "Sandbox: 500 req/h, no real institutions, deterministic link events. Connections expire after 30 days — refresh job needed before demo week.",
-    tags: ["payments", "integration"], pinned: false, source: "https://plaid.com/docs/sandbox",
-    createdAt: "2026-10-01T10:20:00Z", updatedAt: "2026-10-03T17:40:00Z",
-  },
-  {
-    id: "k9", projectId: "p3", type: "RESEARCH", title: "Retention benchmarks for exam prep",
-    description: "D7/D30 numbers across the four reference apps.",
-    content: "D7 22–31%, D30 9–14%. Apps with streak mechanics retain ~1.8x at D30. Study-plan nudges beat generic reminders 2:1.",
-    tags: ["growth"], pinned: false, source: "Competitor telemetry report",
-    createdAt: "2026-09-29T09:00:00Z", updatedAt: "2026-09-30T12:00:00Z",
-  },
 ];

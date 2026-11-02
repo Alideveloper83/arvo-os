@@ -13,8 +13,8 @@ export function AISection() {
 
   return (
     <div className="space-y-1">
-      <SectionHeader title="AI" description="Default agent behavior." />
-      <Row label="Default model" description="Used for new chats unless overridden.">
+      <SectionHeader title="AI" description="Defaults recorded on new chats. Arvo's AI surfaces are demo-only — no real model calls happen yet." />
+      <Row label="Default model" description="Recorded on chats you create.">
         <Select value={model} onValueChange={setModel}>
           <SelectTrigger className="h-8 w-52 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>

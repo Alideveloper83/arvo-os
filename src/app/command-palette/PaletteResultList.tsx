@@ -9,7 +9,7 @@ function EmptyState({ q }: { q: string }) {
         <Search className="h-5 w-5 text-muted-foreground" />
       </div>
       <p className="text-sm font-medium">No results for "{q}"</p>
-      <p className="mt-1 text-[11px] text-muted-foreground">Try a project name, a page, or a command like "deploy"</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">Try a project name, a page, or a command like "New chat"</p>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Separator } from "@/shared/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { toast } from "sonner";
@@ -30,7 +29,7 @@ export function GeneralSection() {
             Upload avatar
           </label>
           {avatar && (
-            <Button variant="ghost" size="sm" className="ml-2 h-8 text-xs text-muted-foreground" onClick={() => { setAvatar(null); toast("Avatar removed"); }}>
+            <Button variant="ghost" size="sm" className="ml-2 h-8 text-xs text-muted-foreground" onClick={() => { if (setAvatar(null)) toast("Avatar removed"); }}>
               Remove
             </Button>
           )}
@@ -56,10 +55,7 @@ export function GeneralSection() {
         </div>
       </div>
 
-      <Separator />
-      <div className="flex justify-end">
-        <Button size="sm" onClick={() => toast.success("Preferences saved")}>Save changes</Button>
-      </div>
+      <p className="text-[11px] text-muted-foreground">Changes save instantly — no confirmation needed.</p>
     </div>
   );
 }

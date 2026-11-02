@@ -8,7 +8,7 @@ import { sleep } from "@/infrastructure/auth";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 
 export const Route = createFileRoute("/forgot-password")({
-  head: () => ({ meta: [{ title: "Reset password — Arvo" }] }),
+  head: () => ({ meta: [{ title: "Demo password reset — Arvo" }] }),
   component: ForgotPage,
 });
 
@@ -28,22 +28,22 @@ function ForgotPage() {
 
   if (sent) {
     return (
-      <AuthShell title="Check your inbox" subtitle={`We sent a reset link to ${email}.`}
+      <AuthShell title="Demo reset simulation complete" subtitle="Local demo only. No email sent and no account password changed."
         footer={<Link to="/login" className="inline-flex items-center gap-1 text-foreground hover:underline"><ArrowLeft className="h-3 w-3" /> Back to sign in</Link>}>
         <div className="rounded-xl border border-border bg-card/50 p-6 text-center">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success/10 text-success">
             <MailCheck className="h-6 w-6" />
           </div>
-          <p className="mt-4 text-sm">Reset link sent.</p>
-          <p className="mt-1 text-xs text-muted-foreground">Didn't receive it? Check spam or try again in 60 seconds.</p>
-          <Button variant="outline" size="sm" className="mt-5 h-9" onClick={() => setSent(false)}>Resend email</Button>
+          <p className="mt-4 text-sm">Local reset flow simulated.</p>
+          <p className="mt-1 text-xs text-muted-foreground">No reset email was sent. No account password was changed.</p>
+          <Button variant="outline" size="sm" className="mt-5 h-9" onClick={() => setSent(false)}>Try again</Button>
         </div>
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell title="Forgot password?" subtitle="Enter your email and we'll send a reset link."
+    <AuthShell title="Forgot password?" subtitle="Local demo: enter an email to simulate the reset flow. No email will be sent and no account password will change."
       footer={<Link to="/login" className="inline-flex items-center gap-1 text-foreground hover:underline"><ArrowLeft className="h-3 w-3" /> Back to sign in</Link>}>
       <form onSubmit={submit} className="space-y-3.5" noValidate>
         <div className="space-y-1.5">
@@ -52,7 +52,7 @@ function ForgotPage() {
           {err && <p className="text-[11px] text-destructive">{err}</p>}
         </div>
         <Button type="submit" disabled={loading} className="w-full h-10 gap-2">
-          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : "Send reset link"}
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Simulating reset…</> : "Simulate reset"}
         </Button>
       </form>
     </AuthShell>

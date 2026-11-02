@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
-import { storageKeys } from "@/infrastructure/persistence";
-import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { seedTasks } from "../data/tasks.mock";
+import { useTasksCollection } from "@/domains/projects";
 import {
   columnTasks,
   createTask,
@@ -29,7 +27,7 @@ export interface TaskBoard {
 }
 
 export function useTaskBoard(projectId?: string): TaskBoard {
-  const [tasks, setTasks] = usePersistedState<Task[]>(storageKeys.tasks.board, seedTasks);
+  const [tasks, setTasks] = useTasksCollection();
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const scoped = useMemo(

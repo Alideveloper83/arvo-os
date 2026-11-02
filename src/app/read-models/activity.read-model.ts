@@ -37,6 +37,9 @@ export interface ActivityItem {
   projectName?: string;
   /** Agent name when `origin` is "agent". */
   agent?: string;
+  /** Agent role + glyph key, so feeds render the same identity tile as the directory. */
+  agentRole?: string;
+  agentIcon?: string;
   /** ISO timestamp of the underlying change. */
   at: string;
 }
@@ -119,15 +122,20 @@ export function useSystemActivity(projectId?: string): ActivityItem[] {
           projectId: a.projectId,
           projectName: a.projectId ? projectName(a.projectId) : undefined,
           agent: a.name,
+          agentRole: a.role,
+          agentIcon: a.icon,
           at: e.at,
         });
       }
     }
 
     events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-    // Universal agent events stay visible in every project; entity events are scoped.
+    // A universal agent belongs to no project, so its own events legitimately
+    // appear in every project. Records (tasks, knowledge, memory) are scoped:
+    // an unprojected or dead-project record must not surface as if it were this
+    // project's activity, and callers that want the whole feed pass no project.
     const scoped = projectId
-      ? events.filter((e) => !e.projectId || e.projectId === projectId)
+      ? events.filter((e) => (e.domain === "agent" && !e.projectId) || e.projectId === projectId)
       : events;
     return scoped.slice(0, 80);
   }, [tasks, knowledge, memory, agents, projectId]);

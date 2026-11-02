@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { toggleDone } from "@/domains/tasks/state/task-store";
-import { getProjects } from "@/domains/projects/state/project-store";
+import { useProjects } from "@/domains/projects/hooks/useProjects";
+import { needsReview } from "@/domains/memory/state/memory-store";
 import type { Task, TaskPriority, TaskStatus } from "@/domains/tasks/types/task.types";
 import {
   useAgentsStore,
@@ -8,7 +9,6 @@ import {
   useMemoryStore,
   useTasksStore,
 } from "./store-access";
-import { findProject } from "./projects.read-model";
 import type { ActivityItem } from "./activity.read-model";
 import { useSystemActivity } from "./activity.read-model";
 
@@ -60,6 +60,7 @@ export function useHomeComposition(): HomeComposition {
   const [knowledge] = useKnowledgeStore();
   const [memory] = useMemoryStore();
   const [agents] = useAgentsStore();
+  const projects = useProjects();
   const activity = useSystemActivity();
 
   return useMemo(() => {
@@ -76,7 +77,7 @@ export function useHomeComposition(): HomeComposition {
         id: t.id,
         title: t.title,
         projectId: t.projectId,
-        projectName: findProject(t.projectId)?.name,
+        projectName: projects.find((p) => p.id === t.projectId)?.name,
         status: t.status,
         priority: t.priority,
         dueDate: t.dueDate,
@@ -90,9 +91,9 @@ export function useHomeComposition(): HomeComposition {
       activeAgents: agents.filter((a) => a.status === "active").length,
       idleAgents: agents.filter((a) => a.status === "idle").length,
       agentsTotal: agents.length,
-      memoriesNeedsReview: memory.filter((m) => m.status === "NEEDS_REVIEW").length,
+      memoriesNeedsReview: memory.filter(needsReview).length,
       knowledgeAddedThisWeek: knowledge.filter((k) => Date.parse(k.createdAt) >= weekAgo).length,
-      projectsActive: getProjects().filter((p) => !p.archived && p.status === "active").length,
+      projectsActive: projects.filter((p) => !p.archived && p.status === "active").length,
     };
 
     const agentEvents = activity.filter((e) => e.origin === "agent").slice(0, 5);
@@ -104,5 +105,5 @@ export function useHomeComposition(): HomeComposition {
       activity,
       completeFocusTask: (id: string) => setTasks((prev) => toggleDone(prev, id)),
     };
-  }, [tasks, knowledge, memory, agents, activity, setTasks]);
+  }, [tasks, knowledge, memory, agents, projects, activity, setTasks]);
 }

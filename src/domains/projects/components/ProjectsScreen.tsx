@@ -8,11 +8,11 @@ import { NewProjectDialog } from "./NewProjectDialog";
 export function ProjectsScreen() {
   const {
     q, setQ, status, setStatus, openNew, setOpenNew, view, setView,
-    filtered, counts, addProject, remove,
+    filtered, counts, addProject,
   } = useProjectsState();
 
   const metrics = [
-    { label: "Total", value: counts.all, Icon: FolderKanban, tone: "text-foreground" },
+    { label: "Total", value: counts.total, Icon: FolderKanban, tone: "text-foreground" },
     { label: "Active", value: counts.active, Icon: Activity, tone: "text-primary" },
     { label: "Planning", value: counts.planning, Icon: Clock, tone: "text-warning" },
     { label: "Paused", value: counts.paused, Icon: Pause, tone: "text-muted-foreground" },
@@ -51,7 +51,7 @@ export function ProjectsScreen() {
       <ProjectsToolbar q={q} setQ={setQ} status={status} setStatus={setStatus} counts={counts} view={view} setView={setView} />
 
       <div className="mx-auto w-full max-w-[1400px] p-4 sm:p-6">
-        <ProjectsGrid filtered={filtered} view={view} q={q} onCreate={() => setOpenNew(true)} onDelete={remove} />
+        <ProjectsGrid filtered={filtered} view={view} q={q} onCreate={() => setOpenNew(true)} />
       </div>
 
       <NewProjectDialog open={openNew} onOpenChange={setOpenNew} onCreate={addProject} />

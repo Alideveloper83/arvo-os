@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { readJSON, storageKeys } from "@/infrastructure/persistence";
 import { useTheme } from "@/shared/components/theme-provider";
+import { useRecentConversations } from "@/app/read-models";
+import { createConversation } from "@/domains/workspace";
+import { newProjectDraft, saveProject } from "@/domains/projects";
+import { useProjects } from "@/domains/projects";
 import { type PaletteItem, type Recent } from "../types";
+import { OPEN_COMMAND_PALETTE_EVENT } from "../events";
 import { loadHistory, loadRecents, pushRecent, pushHistory } from "../utils/storage";
 import { score } from "../utils/fuzzy";
 import { buildPaletteItems } from "../data/palette-actions";
@@ -19,11 +25,18 @@ export function useCommandPalette() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        // Read fresh each press so the Keyboard settings toggle applies live.
+        if (!readJSON(storageKeys.settings.keyboardEnabled, true)) return;
         e.preventDefault(); setOpen((o) => !o);
       }
     };
+    const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -35,12 +48,20 @@ export function useCommandPalette() {
   }, [open]);
 
   const close = () => setOpen(false);
-  const goto = (path: string, r?: Recent) => { if (r) pushRecent(r); close(); navigate({ to: path }); };
+  const goto = (path: string, r?: Recent, hash?: string) => { if (r) pushRecent(r); close(); navigate(hash ? { to: path, hash } : { to: path }); };
+  const recentChats = useRecentConversations();
+  const projects = useProjects();
+  const newChat = () =>
+    createConversation({ title: "New chat", model: readJSON(storageKeys.settings.defaultModel, "Claude Sonnet 4") }) !== null;
+  const newProject = () => {
+    const draft = newProjectDraft();
+    return saveProject(draft) ? draft : null;
+  };
 
   const items: PaletteItem[] = useMemo(
-    () => buildPaletteItems({ theme, toggle, navigate, close, goto }),
+    () => buildPaletteItems({ theme, toggle, navigate, close, goto, chats: recentChats, createChat: newChat, projects, createProject: newProject }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme],
+    [theme, recentChats, projects],
   );
 
   const filtered = useMemo(() => {

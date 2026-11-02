@@ -1,41 +1,82 @@
+import { useEffect, useState } from "react";
 import { useWorkspaceState } from "../hooks/useWorkspaceState";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { WorkspaceHeader } from "./WorkspaceHeader";
 import { ChatThread } from "./ChatThread";
+import { ChatRenameDialog } from "./ChatRenameDialog";
 import { ArtifactPanel } from "./ArtifactPanel";
 import { ContextPanel } from "./ContextPanel";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
+import type { Conversation } from "../types/workspace.types";
 
-export function WorkspaceScreen() {
+/**
+ * One screen, two contexts: mounted without `projectId` it is the global
+ * Workspace (all chats, project chats clearly labelled); mounted with one it
+ * is that project's Workspace (only its chats, new chats carry the id).
+ * Both read the same authoritative conversation store.
+ */
+export function WorkspaceScreen({ projectId }: { projectId?: string }) {
   const {
-    conversations, activeId, setActiveId, active, sendMessage,
+    conversations, archivedChats, active, activeId, setActiveId, sendMessage, projectName, scopeProjectId,
+    retryReply, stopStream,
+    draft, setDraftText, setDraftAttachments,
     artifact, setArtifact, fullscreen, setFullscreen,
     leftOpen, setLeftOpen, rightOpen, setRightOpen,
     model, setModel, mode, setMode,
-    isStreaming, activeAgents,
-    newChat, renameChat, deleteChat, duplicateChat, archiveChat, copyChatLink, togglePin, continueChat,
-  } = useWorkspaceState();
+    isStreaming, rateReply,
+    newChat, renameChat, deleteChat, duplicateChat, archiveChat, copyChatLink, toggleChatPin, continueChat,
+  } = useWorkspaceState(projectId);
+  const [renameId, setRenameId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  // The sidebar advertises the shortcut, so it has to work everywhere in the screen.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        newChat();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [newChat]);
+
+  // Empty scope: a draft keeps header/thread/composer rendering, and the first
+  // send materialises it into a persisted conversation via the store.
+  const draftChat: Conversation = {
+    id: "", title: "New chat", pinned: false, updatedAt: "", bucket: "today",
+    model, projectId, project: projectName, messages: [],
+  };
+  const current = active ?? draftChat;
+  const renameChatTarget = [...conversations, ...archivedChats].find((c) => c.id === renameId) ?? null;
+  const deleteTarget = [...conversations, ...archivedChats].find((c) => c.id === deleteId) ?? null;
 
   const ConvListContent = (
     <ConversationSidebar
       conversations={conversations}
+      archived={archivedChats}
       activeId={activeId}
       onSelect={setActiveId}
       onNew={newChat}
       onContinue={continueChat}
-      onRename={renameChat}
-      onDelete={deleteChat}
-      onTogglePin={togglePin}
+      onRename={setRenameId}
+      onDelete={setDeleteId}
+      onTogglePin={toggleChatPin}
       onDuplicate={duplicateChat}
       onArchive={archiveChat}
       onCopyLink={copyChatLink}
+      emptyHint={projectId ? "No conversations in this project yet." : undefined}
     />
   );
 
   const ContextContent = (
     <ContextPanel
-      project={active.project}
+      projectId={scopeProjectId}
+      projectName={projectName}
       model={model}
-      agents={activeAgents}
       mode={mode}
     />
   );
@@ -50,7 +91,7 @@ export function WorkspaceScreen() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <WorkspaceHeader
-          conversation={active}
+          conversation={current}
           model={model}
           onModelChange={setModel}
           mode={mode}
@@ -63,12 +104,18 @@ export function WorkspaceScreen() {
           mobileRight={ContextContent}
         />
         <ChatThread
-          conversation={active}
+          conversation={current}
           mode={mode}
+          draft={draft}
+          onDraftText={setDraftText}
+          onDraftAttachments={setDraftAttachments}
           onSend={sendMessage}
+          onShare={() => copyChatLink(current.id)}
           onOpenArtifact={setArtifact}
-          activeAgents={activeAgents}
+          onFeedback={rateReply}
           streaming={isStreaming}
+          onStop={stopStream}
+          onRetry={retryReply}
         />
       </div>
 
@@ -99,6 +146,37 @@ export function WorkspaceScreen() {
           />
         </div>
       )}
+
+      <ChatRenameDialog
+        key={renameChatTarget?.id ?? "rename"}
+        chat={renameChatTarget}
+        open={!!renameChatTarget}
+        onOpenChange={(v) => { if (!v) setRenameId(null); }}
+        onSave={renameChat}
+      />
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteId(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete &quot;{deleteTarget?.title ?? "this chat"}&quot;?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget && deleteTarget.messages.length > 0
+                ? `This chat and its ${deleteTarget.messages.length} message${deleteTarget.messages.length === 1 ? " is" : "s are"} removed permanently from this browser.`
+                : "This chat is removed permanently from this browser."}{" "}
+              This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (deleteTarget) deleteChat(deleteTarget.id); }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

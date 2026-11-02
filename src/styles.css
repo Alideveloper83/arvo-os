@@ -28,6 +28,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-plum: var(--plum);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -40,9 +42,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --shadow-glow: 0 0 60px -10px color-mix(in oklab, var(--primary) 45%, transparent);
   --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 6%) inset, 0 8px 30px -8px oklch(0 0 0 / 50%);
@@ -69,6 +71,10 @@
   --destructive-foreground: oklch(0.99 0 0);
   --success: oklch(0.7 0.17 155);
   --warning: oklch(0.78 0.16 75);
+  /* Two extra hues so the six agent roles stay distinguishable — see
+     `agentIdentity` in `app/read-models/agent-identity.ts`. */
+  --info: oklch(0.58 0.14 232);
+  --plum: oklch(0.55 0.19 322);
   --border: oklch(0.92 0.005 270);
   --input: oklch(0.92 0.005 270);
   --ring: oklch(0.55 0.22 265);
@@ -81,6 +87,11 @@
   --sidebar-accent-foreground: oklch(0.22 0.01 270);
   --sidebar-border: oklch(0.92 0.005 270);
   --sidebar-ring: oklch(0.55 0.22 265);
+
+  /* Thumb tint for native + WebKit scrollbars — see the base layer. */
+  --scrollbar-thumb: color-mix(in oklab, var(--foreground) 26%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--foreground) 40%, transparent);
+  color-scheme: light;
 }
 
 .dark {
@@ -102,6 +113,8 @@
   --destructive-foreground: oklch(0.99 0 0);
   --success: oklch(0.74 0.17 155);
   --warning: oklch(0.82 0.16 75);
+  --info: oklch(0.78 0.13 232);
+  --plum: oklch(0.76 0.16 322);
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.72 0.18 265);
@@ -114,6 +127,10 @@
   --sidebar-accent-foreground: oklch(0.97 0.005 270);
   --sidebar-border: oklch(1 0 0 / 6%);
   --sidebar-ring: oklch(0.72 0.18 265);
+
+  --scrollbar-thumb: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--foreground) 34%, transparent);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -126,6 +143,35 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01", "ss03";
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Theme-aware scrollbars. `color-scheme` (set per theme above) corrects the
+     native UI of the page, dialogs, drawers and form controls; the rules below
+     keep the thumbs and tracks on-token in WebKit and Firefox for every scroll
+     area — sidebar, main, workspace panes and nested lists. Utilities layers
+     still win, so surfaces with their own thin rails keep their width. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
 }
 
@@ -168,3 +214,14 @@
 
 @utility animate-fade-up { animation: fade-up 0.5s ease-out both; }
 @utility animate-float { animation: float-slow 6s ease-in-out infinite; }
+
+/* Settings ▸ Appearance ▸ Reduce motion — class on <html>, also applied
+   pre-hydration by the boot script in routes/__root.tsx. */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

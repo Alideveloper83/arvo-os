@@ -67,6 +67,17 @@ export function updateMemory(items: MemoryItem[], id: string, patch: MemoryPatch
   return items.map((i) => (i.id === id ? updated : i));
 }
 
+/**
+ * Reassign a memory to another project: the recovery path for memories orphaned
+ * by a project delete. Kept separate from `updateMemory`, whose patch type
+ * deliberately cannot move items between projects.
+ */
+export function assignMemory(items: MemoryItem[], id: string, projectId: string): MemoryItem[] {
+  const target = items.find((i) => i.id === id);
+  if (!target || target.projectId === projectId) return items;
+  return items.map((i) => (i.id === id ? { ...i, projectId, updatedAt: new Date().toISOString() } : i));
+}
+
 export function deleteMemory(items: MemoryItem[], id: string): MemoryItem[] {
   return items.filter((i) => i.id !== id);
 }

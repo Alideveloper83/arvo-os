@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { storageKeys } from "@/infrastructure/persistence";
-import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { seedKnowledge } from "../data/knowledge.mock";
+import { useDocumentsCollection } from "@/domains/projects";
 import {
   createKnowledge,
   deleteKnowledge,
@@ -20,7 +18,7 @@ export interface KnowledgeBoard {
 }
 
 export function useKnowledge(projectId: string): KnowledgeBoard {
-  const [items, setItems] = usePersistedState<KnowledgeItem[]>(storageKeys.knowledge.items, seedKnowledge);
+  const [items, setItems] = useDocumentsCollection();
 
   const scoped = useMemo(
     () =>
@@ -37,10 +35,4 @@ export function useKnowledge(projectId: string): KnowledgeBoard {
     remove: (id: string) => setItems((prev) => deleteKnowledge(prev, id)),
     togglePin: (id: string) => setItems((prev) => togglePinned(prev, id)),
   }), [scoped, setItems]);
-}
-
-/** Every persisted knowledge item across all projects — the global center's read surface. */
-export function useAllKnowledge(): KnowledgeItem[] {
-  const [items] = usePersistedState<KnowledgeItem[]>(storageKeys.knowledge.items, seedKnowledge);
-  return items;
 }

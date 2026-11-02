@@ -1,13 +1,13 @@
 import { Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { Button } from "@/shared/ui/button";
-import { findProject } from "../state/project-store";
+import { useProjectRegistry } from "../hooks/useProjectRegistry";
 import { ProjectOverview } from "./ProjectOverview";
 import { ProjectShell } from "./ProjectShell";
 
 export function ProjectDetailScreen({ id }: { id: string }) {
   const navigate = useNavigate();
   const { section } = useParams({ strict: false }) as { section?: string };
-  const project = findProject(id);
+  const project = useProjectRegistry(id);
 
   if (!project) {
     return (
