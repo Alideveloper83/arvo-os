@@ -450,10 +450,13 @@ try {
     `projects=${projBefore}->${projAfter} step="${newProjectStep === true ? "ok" : newProjectStep}"`);
 
   const newChatStep = await shellItem("New chat");
-  const chatsGrew = await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:conversations')||'[]')).length>${chatsBefore})()`, 6000).catch(() => false);
+  // Contract change (Workspace V1): the shell entry reaches the draft through the
+  // address instead of writing a record on the user's behalf, so the registry is
+  // asserted unchanged and the fragment is asserted to be the reserved token.
+  const draftLanded = await s.wait(`(()=>location.pathname==='/workspace'&&location.hash==='#new')()`, 6000).catch(() => false);
   const chatsAfter = await s.ev(`(()=>(JSON.parse(localStorage.getItem('arvo:conversations')||'[]')).length)()`);
-  ok("L8b the shell menu's New chat writes a conversation", !!chatsGrew,
-    `chats=${chatsBefore}->${chatsAfter} step="${newChatStep === true ? "ok" : newChatStep}"`);
+  ok("L8b the shell menu's New chat opens the draft and writes no conversation", !!draftLanded && chatsAfter === chatsBefore,
+    `chats=${chatsBefore}->${chatsAfter} workspace#new=${!!draftLanded} step="${newChatStep === true ? "ok" : newChatStep}"`);
 
   // A refresh entry either reloads the document or must not pretend it did.
   await s.ev(`window.__qaMark = 1; true`);
@@ -570,7 +573,13 @@ try {
   blockedBaseline = await toastSet();
   await shellItem('New chat');
   const blockedChatToast = (await freshToasts(blockedBaseline)).join(' | ');
-  ok("L8o failed shell chat write neither navigates nor reports creation", (await s.ev(`location.pathname`)) === '/projects' && (await s.ev(`localStorage.getItem('arvo:conversations')`)) === conversationsBeforeBlock && /couldn|failed|blocked/i.test(blockedChatToast) && !/created/i.test(blockedChatToast), blockedChatToast);
+  const blockedDraft = await s.wait(`(()=>location.hash==='#new')()`, 6000).catch(() => false);
+  // The draft path costs no write, so a blocked store cannot make it fail: the
+  // honest behaviour to prove is that it navigates, leaves the document byte
+  // identical and claims nothing was saved.
+  ok("L8o the shell chat path writes nothing and claims nothing while storage is blocked", !!blockedDraft
+    && (await s.ev(`localStorage.getItem('arvo:conversations')`)) === conversationsBeforeBlock
+    && !/created|saved/i.test(blockedChatToast), `hash=${blockedDraft ? '#new' : 'other'} toast="${blockedChatToast}"`);
 
   await seedFixture();
   await s.goto(`${BASE}/projects`);
@@ -595,8 +604,8 @@ try {
   await s.ev(`window.__qa.setInput(document.querySelector('[role=dialog] input'),'New chat')`);
   await key('Enter','Enter',13);
   await settle();
-  const newChatTarget = await s.ev(`(()=>{const chats=JSON.parse(localStorage.getItem('arvo:conversations'));return {id:chats[0]?.id,hash:location.hash,path:location.pathname}})()`);
-  ok("L9e palette New chat opens the newly created conversation", newChatTarget.path === '/workspace' && newChatTarget.hash === '#'+newChatTarget.id, JSON.stringify(newChatTarget));
+  const newChatTarget = await s.ev(`(()=>({hash:location.hash,path:location.pathname}))()`);
+  ok("L9e palette New chat opens the draft instead of a record", newChatTarget.path === '/workspace' && newChatTarget.hash === '#new', JSON.stringify(newChatTarget));
   await s.ev(`localStorage.setItem('arvo:settings:keyboard:enabled','false'); true`);
   await s.goto(`${BASE}/projects`);
   await key('k','KeyK',75,2);

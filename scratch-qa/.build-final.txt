@@ -1,0 +1,560 @@
+
+> build
+> vite build
+
+[36mvite v7.3.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 3313 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m.output/public/[22m[35massets/styles-BTL_u0b5.css                      [39m[1m[2m152.60 kB[22m[1m[22m[2m │ gzip:  22.24 kB[22m
+[2m.output/public/[22m[36massets/index-AGIg_-Xm.js                        [39m[1m[2m  0.11 kB[22m[1m[22m[2m │ gzip:   0.12 kB[22m
+[2m.output/public/[22m[36massets/check-DUT7aljP.js                        [39m[1m[2m  0.12 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2m.output/public/[22m[36massets/chevron-down-BLHAYKW8.js                 [39m[1m[2m  0.13 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2m.output/public/[22m[36massets/chevron-left-DnXDgplh.js                 [39m[1m[2m  0.13 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+[2m.output/public/[22m[36massets/loader-circle-Dh6jbUCS.js                [39m[1m[2m  0.14 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+[2m.output/public/[22m[36massets/index-D17hSi50.js                        [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+[2m.output/public/[22m[36massets/plus-CIdLTv4b.js                         [39m[1m[2m  0.16 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+[2m.output/public/[22m[36massets/arrow-up-VPW1Jk35.js                     [39m[1m[2m  0.16 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+[2m.output/public/[22m[36massets/code-BM3XK5fu.js                         [39m[1m[2m  0.16 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+[2m.output/public/[22m[36massets/clock-BcsF8Fyg.js                        [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/arrow-right-DarqQuiP.js                  [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+[2m.output/public/[22m[36massets/arrow-left-BTH4iGzB.js                   [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+[2m.output/public/[22m[36massets/search-Ccof054C.js                       [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/circle-check-DgFMXXaD.js                 [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/check-check-3vVDw-vV.js                  [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/trending-up-BDpzDSLO.js                  [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/circle-dot-D-2J_15R.js                   [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+[2m.output/public/[22m[36massets/command-Co1iKmYa.js                      [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/_app.projects_._id-CuxtI4NS.js           [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/play-DvpuzSXD.js                         [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+[2m.output/public/[22m[36massets/info-ePeUfO1C.js                         [39m[1m[2m  0.20 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+[2m.output/public/[22m[36massets/pause-DjKnfEN4.js                        [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+[2m.output/public/[22m[36massets/_app.connections-CWMSWci7.js             [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+[2m.output/public/[22m[36massets/_app.deployments-CaipSFfY.js             [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+[2m.output/public/[22m[36massets/ellipsis-iVkKvD4y.js                     [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+[2m.output/public/[22m[36massets/target-CMbhEcAq.js                       [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+[2m.output/public/[22m[36massets/square-check-big-miTyuTNU.js             [39m[1m[2m  0.23 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+[2m.output/public/[22m[36massets/log-out-Bpnn2IST.js                      [39m[1m[2m  0.23 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+[2m.output/public/[22m[36massets/copy-YiJdFrr_.js                         [39m[1m[2m  0.23 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+[2m.output/public/[22m[36massets/message-square-DXSoyXk2.js               [39m[1m[2m  0.24 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+[2m.output/public/[22m[36massets/activity-CDlS2QUL.js                     [39m[1m[2m  0.24 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+[2m.output/public/[22m[36massets/link-2-CwvuENOf.js                       [39m[1m[2m  0.24 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+[2m.output/public/[22m[36massets/circle-alert-D1VhAdq5.js                 [39m[1m[2m  0.25 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+[2m.output/public/[22m[36massets/eye-BUfAd0dx.js                          [39m[1m[2m  0.25 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+[2m.output/public/[22m[36massets/zap-volOEnrm.js                          [39m[1m[2m  0.26 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+[2m.output/public/[22m[36massets/triangle-alert-J9y0BTkE.js               [39m[1m[2m  0.27 kB[22m[1m[22m[2m │ gzip:   0.22 kB[22m
+[2m.output/public/[22m[36massets/index-C4TEisUn.js                        [39m[1m[2m  0.27 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/list-checks-BB8dOLpk.js                  [39m[1m[2m  0.28 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+[2m.output/public/[22m[36massets/pencil-BKsNCg9u.js                       [39m[1m[2m  0.28 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/pen-line-D3obeUlx.js                     [39m[1m[2m  0.28 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/lightbulb-HRFI7D36.js                    [39m[1m[2m  0.28 kB[22m[1m[22m[2m │ gzip:   0.22 kB[22m
+[2m.output/public/[22m[36massets/inbox-YOXJWDj1.js                        [39m[1m[2m  0.29 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/plug-CyVWjIZ2.js                         [39m[1m[2m  0.29 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+[2m.output/public/[22m[36massets/send-1p5Sgv6H.js                         [39m[1m[2m  0.29 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/use-persisted-state-GIXmkrXF.js          [39m[1m[2m  0.31 kB[22m[1m[22m[2m │ gzip:   0.24 kB[22m
+[2m.output/public/[22m[36massets/folder-plus-ltJsgH8n.js                  [39m[1m[2m  0.31 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/shield-check-B7v_nzHj.js                 [39m[1m[2m  0.32 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2m.output/public/[22m[36massets/refresh-cw-DlbQ6oOb.js                   [39m[1m[2m  0.32 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/bot-Cx_xC5Jy.js                          [39m[1m[2m  0.33 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+[2m.output/public/[22m[36massets/trash-2-ryT0fftR.js                      [39m[1m[2m  0.33 kB[22m[1m[22m[2m │ gzip:   0.22 kB[22m
+[2m.output/public/[22m[36massets/pin-off-Cc50qSR7.js                      [39m[1m[2m  0.34 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2m.output/public/[22m[36massets/pin-B3qWD39k.js                          [39m[1m[2m  0.35 kB[22m[1m[22m[2m │ gzip:   0.24 kB[22m
+[2m.output/public/[22m[36massets/folder-kanban-CGuF86F9.js                [39m[1m[2m  0.35 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2m.output/public/[22m[36massets/surface-placeholder-BXfH8Vgu.js          [39m[1m[2m  0.37 kB[22m[1m[22m[2m │ gzip:   0.24 kB[22m
+[2m.output/public/[22m[36massets/file-text-Dsb1civ2.js                    [39m[1m[2m  0.39 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2m.output/public/[22m[36massets/hammer-YxRh4m0c.js                       [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+[2m.output/public/[22m[36massets/github-Bi62awbp.js                       [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:   0.29 kB[22m
+[2m.output/public/[22m[36massets/clipboard-list-BqE_SDDx.js               [39m[1m[2m  0.41 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+[2m.output/public/[22m[36massets/book-open-text-BjSPqZKp.js               [39m[1m[2m  0.43 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+[2m.output/public/[22m[36massets/eye-off-CAGF2hIp.js                      [39m[1m[2m  0.43 kB[22m[1m[22m[2m │ gzip:   0.27 kB[22m
+[2m.output/public/[22m[36massets/clipboard-DZrKcd1-.js                    [39m[1m[2m  0.45 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+[2m.output/public/[22m[36massets/ProjectBadges-CHopZqdH.js                [39m[1m[2m  0.45 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2m.output/public/[22m[36massets/index-BL9jl_o5.js                        [39m[1m[2m  0.46 kB[22m[1m[22m[2m │ gzip:   0.35 kB[22m
+[2m.output/public/[22m[36massets/figma-AmuV_jR_.js                        [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2m.output/public/[22m[36massets/folder-BfPUjraO.js                       [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.29 kB[22m
+[2m.output/public/[22m[36massets/settings-BEDdrxC_.js                     [39m[1m[2m  0.48 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+[2m.output/public/[22m[36massets/textarea-CzJ0hI83.js                     [39m[1m[2m  0.49 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+[2m.output/public/[22m[36massets/sparkles-BmD1_Z9P.js                     [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+[2m.output/public/[22m[36massets/palette-BaJBC-X4.js                      [39m[1m[2m  0.51 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+[2m.output/public/[22m[36massets/page-header-DQHIXHls.js                  [39m[1m[2m  0.55 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2m.output/public/[22m[36massets/brain-Dy_GhYuB.js                        [39m[1m[2m  0.58 kB[22m[1m[22m[2m │ gzip:   0.31 kB[22m
+[2m.output/public/[22m[36massets/xos-logo-BJhzH2M4.js                     [39m[1m[2m  0.58 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2m.output/public/[22m[36massets/input-Bv-OLwdq.js                        [39m[1m[2m  0.59 kB[22m[1m[22m[2m │ gzip:   0.37 kB[22m
+[2m.output/public/[22m[36massets/onboarding-CQf3LxUC.js                   [39m[1m[2m  0.61 kB[22m[1m[22m[2m │ gzip:   0.35 kB[22m
+[2m.output/public/[22m[36massets/rocket-D74h2c0Y.js                       [39m[1m[2m  0.61 kB[22m[1m[22m[2m │ gzip:   0.37 kB[22m
+[2m.output/public/[22m[36massets/index-Du2UVAOQ.js                        [39m[1m[2m  0.63 kB[22m[1m[22m[2m │ gzip:   0.45 kB[22m
+[2m.output/public/[22m[36massets/index-5y2JT7tC.js                        [39m[1m[2m  0.63 kB[22m[1m[22m[2m │ gzip:   0.41 kB[22m
+[2m.output/public/[22m[36massets/cpu-CzQP8tbv.js                          [39m[1m[2m  0.64 kB[22m[1m[22m[2m │ gzip:   0.29 kB[22m
+[2m.output/public/[22m[36massets/label-ZcGCfPxE.js                        [39m[1m[2m  0.66 kB[22m[1m[22m[2m │ gzip:   0.44 kB[22m
+[2m.output/public/[22m[36massets/time-CIBVo8aa.js                         [39m[1m[2m  0.67 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+[2m.output/public/[22m[36massets/badge-mB12XTgZ.js                        [39m[1m[2m  0.76 kB[22m[1m[22m[2m │ gzip:   0.39 kB[22m
+[2m.output/public/[22m[36massets/user-fl0ru3PO.js                         [39m[1m[2m  0.79 kB[22m[1m[22m[2m │ gzip:   0.41 kB[22m
+[2m.output/public/[22m[36massets/brain-circuit-sV3Q4XT1.js                [39m[1m[2m  0.80 kB[22m[1m[22m[2m │ gzip:   0.40 kB[22m
+[2m.output/public/[22m[36massets/useProjectsState-eVxcSd8k.js             [39m[1m[2m  0.81 kB[22m[1m[22m[2m │ gzip:   0.41 kB[22m
+[2m.output/public/[22m[36massets/separator-0QELPK0Q.js                    [39m[1m[2m  0.82 kB[22m[1m[22m[2m │ gzip:   0.49 kB[22m
+[2m.output/public/[22m[36massets/ai-setup-DhhkL3tc.js                     [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/complete-DfRxaizs.js                     [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/connect-tools-B7OovI53.js                [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/goals-hgmD6Mu_.js                        [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/project-CJnUOnJM.js                      [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/role-BBfvdgu_.js                         [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/welcome-g5qUW5Kt.js                      [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2m.output/public/[22m[36massets/move-to-project-menu-DfrsWI9x.js         [39m[1m[2m  0.88 kB[22m[1m[22m[2m │ gzip:   0.51 kB[22m
+[2m.output/public/[22m[36massets/notification-prefs-CiTIFptg.js           [39m[1m[2m  1.04 kB[22m[1m[22m[2m │ gzip:   0.64 kB[22m
+[2m.output/public/[22m[36massets/_app.tasks-RPHOBiga.js                   [39m[1m[2m  1.13 kB[22m[1m[22m[2m │ gzip:   0.54 kB[22m
+[2m.output/public/[22m[36massets/use-identity-BCvEXccp.js                 [39m[1m[2m  1.18 kB[22m[1m[22m[2m │ gzip:   0.67 kB[22m
+[2m.output/public/[22m[36massets/_app.knowledge-DDtOWbwt.js               [39m[1m[2m  1.32 kB[22m[1m[22m[2m │ gzip:   0.61 kB[22m
+[2m.output/public/[22m[36massets/_app.workspace-BV9u0E8Z.js               [39m[1m[2m  1.60 kB[22m[1m[22m[2m │ gzip:   0.74 kB[22m
+[2m.output/public/[22m[36massets/_app.agents-DzQxmgRS.js                  [39m[1m[2m  1.61 kB[22m[1m[22m[2m │ gzip:   0.78 kB[22m
+[2m.output/public/[22m[36massets/agent-identity-BMGFn04i.js               [39m[1m[2m  1.61 kB[22m[1m[22m[2m │ gzip:   0.73 kB[22m
+[2m.output/public/[22m[36massets/auth-Db6CP8Aq.js                         [39m[1m[2m  1.71 kB[22m[1m[22m[2m │ gzip:   0.78 kB[22m
+[2m.output/public/[22m[36massets/activity.read-model-BJD8SwSX.js          [39m[1m[2m  1.74 kB[22m[1m[22m[2m │ gzip:   0.79 kB[22m
+[2m.output/public/[22m[36massets/index-D2psmDAV.js                        [39m[1m[2m  1.77 kB[22m[1m[22m[2m │ gzip:   0.77 kB[22m
+[2m.output/public/[22m[36massets/task-store-PMbpJW_F.js                   [39m[1m[2m  1.85 kB[22m[1m[22m[2m │ gzip:   0.79 kB[22m
+[2m.output/public/[22m[36massets/format-B0nigVSd.js                       [39m[1m[2m  2.09 kB[22m[1m[22m[2m │ gzip:   1.04 kB[22m
+[2m.output/public/[22m[36massets/_app.forge-Bbgjle95.js                   [39m[1m[2m  2.12 kB[22m[1m[22m[2m │ gzip:   0.95 kB[22m
+[2m.output/public/[22m[36massets/dialog-CkqZIPPK.js                       [39m[1m[2m  2.12 kB[22m[1m[22m[2m │ gzip:   0.88 kB[22m
+[2m.output/public/[22m[36massets/_app.forge_._id-umVxCW0l.js              [39m[1m[2m  2.20 kB[22m[1m[22m[2m │ gzip:   1.01 kB[22m
+[2m.output/public/[22m[36massets/progress-geZgrELQ.js                     [39m[1m[2m  2.26 kB[22m[1m[22m[2m │ gzip:   1.10 kB[22m
+[2m.output/public/[22m[36massets/sheet-BNvEoe9_.js                        [39m[1m[2m  2.30 kB[22m[1m[22m[2m │ gzip:   0.91 kB[22m
+[2m.output/public/[22m[36massets/avatar-DyGqW0H7.js                       [39m[1m[2m  2.59 kB[22m[1m[22m[2m │ gzip:   1.13 kB[22m
+[2m.output/public/[22m[36massets/verify-email-IxDaHTFe.js                 [39m[1m[2m  2.65 kB[22m[1m[22m[2m │ gzip:   1.16 kB[22m
+[2m.output/public/[22m[36massets/forgot-password-Bop54mFY.js              [39m[1m[2m  2.66 kB[22m[1m[22m[2m │ gzip:   1.23 kB[22m
+[2m.output/public/[22m[36massets/ProjectContextMenu-CrBfLBik.js           [39m[1m[2m  3.21 kB[22m[1m[22m[2m │ gzip:   1.37 kB[22m
+[2m.output/public/[22m[36massets/_app.memory-BO0UhCFu.js                  [39m[1m[2m  3.38 kB[22m[1m[22m[2m │ gzip:   1.50 kB[22m
+[2m.output/public/[22m[36massets/alert-dialog-69C4TI-V.js                 [39m[1m[2m  3.66 kB[22m[1m[22m[2m │ gzip:   1.24 kB[22m
+[2m.output/public/[22m[36massets/collapsible-Bm92aeH6.js                  [39m[1m[2m  3.68 kB[22m[1m[22m[2m │ gzip:   1.74 kB[22m
+[2m.output/public/[22m[36massets/index-CtE77-Hz.js                        [39m[1m[2m  3.69 kB[22m[1m[22m[2m │ gzip:   1.45 kB[22m
+[2m.output/public/[22m[36massets/auth-shell-CqfDCzPR.js                   [39m[1m[2m  3.86 kB[22m[1m[22m[2m │ gzip:   1.68 kB[22m
+[2m.output/public/[22m[36massets/login-B93dd0kF.js                        [39m[1m[2m  3.93 kB[22m[1m[22m[2m │ gzip:   1.66 kB[22m
+[2m.output/public/[22m[36massets/switch-Dxe6e1IU.js                       [39m[1m[2m  4.32 kB[22m[1m[22m[2m │ gzip:   1.85 kB[22m
+[2m.output/public/[22m[36massets/checkbox-D9f73C0t.js                     [39m[1m[2m  4.51 kB[22m[1m[22m[2m │ gzip:   1.94 kB[22m
+[2m.output/public/[22m[36massets/useProjectActions-CPZYP4tN.js            [39m[1m[2m  4.76 kB[22m[1m[22m[2m │ gzip:   2.11 kB[22m
+[2m.output/public/[22m[36massets/index-DgWx3iJA.js                        [39m[1m[2m  4.86 kB[22m[1m[22m[2m │ gzip:   1.74 kB[22m
+[2m.output/public/[22m[36massets/landing-DcFvO-Dp.js                      [39m[1m[2m  5.00 kB[22m[1m[22m[2m │ gzip:   1.88 kB[22m
+[2m.output/public/[22m[36massets/agents.read-model-CHT9XEjn.js            [39m[1m[2m  5.13 kB[22m[1m[22m[2m │ gzip:   2.06 kB[22m
+[2m.output/public/[22m[36massets/_app.skills-CiwaPgG0.js                  [39m[1m[2m  5.15 kB[22m[1m[22m[2m │ gzip:   1.80 kB[22m
+[2m.output/public/[22m[36massets/signup-CVrdOu6X.js                       [39m[1m[2m  5.18 kB[22m[1m[22m[2m │ gzip:   1.98 kB[22m
+[2m.output/public/[22m[36massets/popover-BN2iIzbh.js                      [39m[1m[2m  5.21 kB[22m[1m[22m[2m │ gzip:   2.00 kB[22m
+[2m.output/public/[22m[36massets/_app.profile-DzUnk2D0.js                 [39m[1m[2m  5.34 kB[22m[1m[22m[2m │ gzip:   2.09 kB[22m
+[2m.output/public/[22m[36massets/index-S8MR3Tap.js                        [39m[1m[2m  5.42 kB[22m[1m[22m[2m │ gzip:   2.19 kB[22m
+[2m.output/public/[22m[36massets/_app.notifications-CYxvfkWQ.js           [39m[1m[2m  5.50 kB[22m[1m[22m[2m │ gzip:   2.10 kB[22m
+[2m.output/public/[22m[36massets/severity-styles-nv8Airk3.js              [39m[1m[2m  5.62 kB[22m[1m[22m[2m │ gzip:   2.19 kB[22m
+[2m.output/public/[22m[36massets/_app.assistant-rjWa9R7z.js               [39m[1m[2m  7.17 kB[22m[1m[22m[2m │ gzip:   2.47 kB[22m
+[2m.output/public/[22m[36massets/dropdown-menu-wOOhnDrP.js                [39m[1m[2m  7.91 kB[22m[1m[22m[2m │ gzip:   2.18 kB[22m
+[2m.output/public/[22m[36massets/context-menu-D1K_B68N.js                 [39m[1m[2m  8.20 kB[22m[1m[22m[2m │ gzip:   2.29 kB[22m
+[2m.output/public/[22m[36massets/tooltip-m-loyQkz.js                      [39m[1m[2m  8.93 kB[22m[1m[22m[2m │ gzip:   3.38 kB[22m
+[2m.output/public/[22m[36massets/slider-DkCeErY-.js                       [39m[1m[2m 10.46 kB[22m[1m[22m[2m │ gzip:   4.14 kB[22m
+[2m.output/public/[22m[36massets/conversation-query-CkvRng91.js           [39m[1m[2m 11.10 kB[22m[1m[22m[2m │ gzip:   4.40 kB[22m
+[2m.output/public/[22m[36massets/complete-LG0qo6D3.js                     [39m[1m[2m 12.70 kB[22m[1m[22m[2m │ gzip:   5.20 kB[22m
+[2m.output/public/[22m[36massets/_app.inbox-a5f_hRlx.js                   [39m[1m[2m 13.79 kB[22m[1m[22m[2m │ gzip:   4.53 kB[22m
+[2m.output/public/[22m[36massets/scroll-area-Du9V9lTs.js                  [39m[1m[2m 13.88 kB[22m[1m[22m[2m │ gzip:   4.36 kB[22m
+[2m.output/public/[22m[36massets/OnboardingLayout-DKh8Xpft.js             [39m[1m[2m 14.33 kB[22m[1m[22m[2m │ gzip:   5.82 kB[22m
+[2m.output/public/[22m[36massets/OnboardingScreens-fxp-7WrE.js            [39m[1m[2m 14.86 kB[22m[1m[22m[2m │ gzip:   4.48 kB[22m
+[2m.output/public/[22m[36massets/_app.settings-BBZneWCo.js                [39m[1m[2m 15.23 kB[22m[1m[22m[2m │ gzip:   5.11 kB[22m
+[2m.output/public/[22m[36massets/index-BCaXwpD0.js                        [39m[1m[2m 17.25 kB[22m[1m[22m[2m │ gzip:   5.92 kB[22m
+[2m.output/public/[22m[36massets/_app.projects_._id-dVU2ctq3.js           [39m[1m[2m 21.72 kB[22m[1m[22m[2m │ gzip:   6.32 kB[22m
+[2m.output/public/[22m[36massets/select-C_92r5TN.js                       [39m[1m[2m 22.43 kB[22m[1m[22m[2m │ gzip:   7.73 kB[22m
+[2m.output/public/[22m[36massets/index-D84ohZqG.js                        [39m[1m[2m 23.52 kB[22m[1m[22m[2m │ gzip:   8.46 kB[22m
+[2m.output/public/[22m[36massets/_app.projects-ABZz-805.js                [39m[1m[2m 27.46 kB[22m[1m[22m[2m │ gzip:   8.33 kB[22m
+[2m.output/public/[22m[36massets/AgentWorkspace-Dr8bTM-K.js               [39m[1m[2m 31.99 kB[22m[1m[22m[2m │ gzip:   8.79 kB[22m
+[2m.output/public/[22m[36massets/_app.home-BaGWN4qg.js                    [39m[1m[2m 33.44 kB[22m[1m[22m[2m │ gzip:   9.75 kB[22m
+[2m.output/public/[22m[36massets/button-BeO_6hH_.js                       [39m[1m[2m 33.57 kB[22m[1m[22m[2m │ gzip:  11.14 kB[22m
+[2m.output/public/[22m[36massets/index-CS0WGnBl.js                        [39m[1m[2m 34.12 kB[22m[1m[22m[2m │ gzip:  12.87 kB[22m
+[2m.output/public/[22m[36massets/KnowledgeScreen-r8nwrQsJ.js              [39m[1m[2m 38.73 kB[22m[1m[22m[2m │ gzip:  10.86 kB[22m
+[2m.output/public/[22m[36massets/_app.projects_._id._section-DKQJXB_D.js  [39m[1m[2m 46.83 kB[22m[1m[22m[2m │ gzip:  12.26 kB[22m
+[2m.output/public/[22m[36massets/WorkspaceScreen-BkaX1u69.js              [39m[1m[2m 48.07 kB[22m[1m[22m[2m │ gzip:  14.78 kB[22m
+[2m.output/public/[22m[36massets/_app-Ds7GGrOU.js                         [39m[1m[2m 50.01 kB[22m[1m[22m[2m │ gzip:  13.88 kB[22m
+[2m.output/public/[22m[36massets/BuilderScreen-DmNmY3k1.js                [39m[1m[2m 50.29 kB[22m[1m[22m[2m │ gzip:  14.20 kB[22m
+[2m.output/public/[22m[36massets/TasksScreen-CAkck5bm.js                  [39m[1m[2m 96.38 kB[22m[1m[22m[2m │ gzip:  28.20 kB[22m
+[2m.output/public/[22m[36massets/index-eC8ur6gd.js                        [39m[1m[2m438.16 kB[22m[1m[22m[2m │ gzip: 138.82 kB[22m
+[32m✓ built in 56.07s[39m
+[36mvite v7.3.6 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+[33m"createRequestHandler", "defineHandlerCallback", "transformPipeableStreamWithRouter" and "transformReadableStreamWithRouter" are imported from external module "@tanstack/router-core/ssr/server" but never used in "node_modules/@tanstack/start-server-core/dist/esm/index.js".[39m
+[33m"RawStream" is imported from external module "@tanstack/router-core" but never used in "node_modules/@tanstack/start-client-core/dist/esm/index.js".[39m
+[33m"defaultSerovalDeserializerPlugins", "hydrate" and "json" are imported from external module "@tanstack/router-core/ssr/client" but never used in "node_modules/@tanstack/start-client-core/dist/esm/index.js".[39m
+[32m✓[39m 433 modules transformed.
+rendering chunks...
+[2mnode_modules/.nitro/vite/services/ssr/[22m[35massets/styles-BTL_u0b5.css                      [39m[1m[2m152.60 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/empty-plugin-adapters-BFgPZ6_d.js        [39m[1m[2m  0.13 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.projects_._id-CJ9okAYp.js           [39m[1m[2m  0.26 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.connections-DTz8QvFI.js             [39m[1m[2m  0.31 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.deployments-DVureHBd.js             [39m[1m[2m  0.32 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/clipboard-DOehLPJ5.js                    [39m[1m[2m  0.33 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/ProjectBadges-CG1qiCf7.js                [39m[1m[2m  0.49 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/surface-placeholder-DvY3xkLi.js          [39m[1m[2m  0.53 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/label-Brw405F4.js                        [39m[1m[2m  0.60 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/onboarding-BZoUJcWM.js                   [39m[1m[2m  0.62 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/separator-Ua-e7Y8i.js                    [39m[1m[2m  0.65 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/use-persisted-state-CDadP-Er.js          [39m[1m[2m  0.66 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/textarea-BBisE2jS.js                     [39m[1m[2m  0.70 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/progress-D3GtpSk9.js                     [39m[1m[2m  0.75 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/xos-logo-CmjsWGx2.js                     [39m[1m[2m  0.75 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/page-header-KsPLx-Hr.js                  [39m[1m[2m  0.76 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/input-DwaGuH4D.js                        [39m[1m[2m  0.80 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/role-7RUtLKDB.js                         [39m[1m[2m  0.82 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/goals-Dh-bQfN4.js                        [39m[1m[2m  0.82 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/ai-setup-ByQo-MOD.js                     [39m[1m[2m  0.83 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/project-D6JdAyB7.js                      [39m[1m[2m  0.83 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/welcome-2XXgdCWQ.js                      [39m[1m[2m  0.83 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/connect-tools-BCsKVy8Q.js                [39m[1m[2m  0.84 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/complete-Dp3qO0x0.js                     [39m[1m[2m  0.85 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/time-BaBJXKVv.js                         [39m[1m[2m  0.97 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/badge-B-q03HH0.js                        [39m[1m[2m  0.99 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/checkbox-BZriyKV4.js                     [39m[1m[2m  1.00 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/slider-BI7wLbVs.js                       [39m[1m[2m  1.04 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.knowledge-bvGxA6Sq.js               [39m[1m[2m  1.06 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/switch-DDHih_sy.js                       [39m[1m[2m  1.14 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/avatar-BrjmIP-x.js                       [39m[1m[2m  1.16 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/tooltip-Dj52lK14.js                      [39m[1m[2m  1.21 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/popover-Dk_0VkVk.js                      [39m[1m[2m  1.22 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.tasks-CCr0Ix9_.js                   [39m[1m[2m  1.24 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.agents-BazyynkR.js                  [39m[1m[2m  1.33 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.forge-DMLvIyn9.js                   [39m[1m[2m  1.38 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/collapsible-CnE2X0LE.js                  [39m[1m[2m  1.44 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.workspace-BfXqT7eK.js               [39m[1m[2m  1.44 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/useProjectsState-Nb0r93mX.js             [39m[1m[2m  1.45 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/move-to-project-menu-BFhJQcvk.js         [39m[1m[2m  1.47 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.forge_._id-DnTqD5at.js              [39m[1m[2m  1.51 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/scroll-area-vI-EXRz2.js                  [39m[1m[2m  1.54 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/start-CJKKjXdv.js                        [39m[1m[2m  1.71 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/notification-prefs-DqUrTt56.js           [39m[1m[2m  1.71 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/agent-identity-CzDu75Wn.js               [39m[1m[2m  1.74 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/button-BXrfXN_b.js                       [39m[1m[2m  1.84 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/format-DCoUnzsq.js                       [39m[1m[2m  1.85 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/use-identity-DyAiKN95.js                 [39m[1m[2m  2.50 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/complete-irn7dGSK.js                     [39m[1m[2m  2.94 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/auth-BzOnI-Qr.js                         [39m[1m[2m  2.98 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/activity.read-model-DzMajlLJ.js          [39m[1m[2m  3.17 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/dialog-CpEa2JKM.js                       [39m[1m[2m  3.22 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/task-store-1djw87F_.js                   [39m[1m[2m  3.34 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/sheet-KC7lFAf1.js                        [39m[1m[2m  3.47 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/alert-dialog-DpCH8EKh.js                 [39m[1m[2m  3.50 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/forgot-password-ix4TsoRl.js              [39m[1m[2m  3.58 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/verify-email-DpBEQZxt.js                 [39m[1m[2m  3.67 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36mindex.js                                        [39m[1m[2m  4.25 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/ProjectContextMenu-Cj_41rWR.js           [39m[1m[2m  4.77 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/auth-shell-CX2oqSO1.js                   [39m[1m[2m  4.89 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/index-BWKY54Lm.js                        [39m[1m[2m  4.93 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/select-Dn_c42EA.js                       [39m[1m[2m  4.97 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.memory-HwA0cdup.js                  [39m[1m[2m  5.13 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/dropdown-menu-IlWUHGwh.js                [39m[1m[2m  5.88 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/login-CXeItOaA.js                        [39m[1m[2m  5.94 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/context-menu-Dx_l39MA.js                 [39m[1m[2m  6.04 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/agents.read-model-Di9aY1sZ.js            [39m[1m[2m  6.62 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/landing-VKjdSdxz.js                      [39m[1m[2m  6.64 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.skills-9NWVPQmc.js                  [39m[1m[2m  7.05 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.profile-A8D_NYym.js                 [39m[1m[2m  7.75 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/signup-Xn97K9US.js                       [39m[1m[2m  7.94 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.notifications-Dw-z0dGm.js           [39m[1m[2m  8.09 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/useProjectActions--9KsOacr.js            [39m[1m[2m  9.06 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/severity-styles-CbcX8w8d.js              [39m[1m[2m  9.27 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.assistant-DTP-NUp1.js               [39m[1m[2m  9.33 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/OnboardingLayout-DtJxmyHu.js             [39m[1m[2m 13.25 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/conversation-query-N2cwEbHE.js           [39m[1m[2m 19.54 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.inbox-BocbQ8H6.js                   [39m[1m[2m 21.16 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/OnboardingScreens-Dp6bb4dt.js            [39m[1m[2m 21.63 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_tanstack-start-manifest_v-BQFu7Y8N.js   [39m[1m[2m 21.74 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.settings-B2atcESy.js                [39m[1m[2m 21.82 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.projects-D_h0q4Jx.js                [39m[1m[2m 32.12 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.projects_._id-C4pYkPL3.js           [39m[1m[2m 34.23 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.home-C0txJgKI.js                    [39m[1m[2m 48.21 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/TasksScreen-BoVP_k4l.js                  [39m[1m[2m 48.23 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/AgentWorkspace-4Hdxk4ba.js               [39m[1m[2m 52.79 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/KnowledgeScreen-bQBlCfaU.js              [39m[1m[2m 65.00 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/BuilderScreen-5QjldTL4.js                [39m[1m[2m 68.69 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/server-oddmz98r.js                       [39m[1m[2m 68.70 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app.projects_._id._section-eZJnyCUj.js  [39m[1m[2m 76.28 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/_app-Bdj9P7D9.js                         [39m[1m[2m 79.52 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/WorkspaceScreen-CSurAyAO.js              [39m[1m[2m 80.55 kB[22m[1m[22m
+[2mnode_modules/.nitro/vite/services/ssr/[22m[36massets/router-uDwUgKYf.js                       [39m[1m[2m 90.04 kB[22m[1m[22m
+[32m✓ built in 18.94s[39m
+
+[90m[[90mnitro[90m][39m [35m◐[39m Building [[35mNitro[39m] [2m(preset: [36mcloudflare-module[39m, compatibility: [36m2026-11-04[39m)[22m
+[90m[[90mnitro[90m][39m [32m✔[39m Generated public [36m.output/public[39m
+[36mvite v7.3.6 [32mbuilding nitro environment for production...[36m[39m
+[33mUnknown input options: platform. Allowed options: cache, context, experimentalCacheExpiry, experimentalLogSideEffects, external, fs, input, jsx, logLevel, makeAbsoluteExternalsRelative, maxParallelFileOps, moduleContext, onLog, onwarn, perf, plugins, preserveEntrySignatures, preserveSymlinks, shimMissingExports, strictDeprecations, treeshake, watch[39m
+transforming...
+[33mnode_modules/@tanstack/react-router/dist/esm/index.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/index.js" was ignored.[39m
+[33mnode_modules/sonner/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/sonner/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/utils.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/utils.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/ClientOnly.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/ClientOnly.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/useNavigate.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/useNavigate.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/RouterProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/RouterProvider.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/useBlocker.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/useBlocker.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/useRouterState.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouterState.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/useLocation.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/useLocation.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/HeadContent.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/HeadContent.js" was ignored.[39m
+[33mnode_modules/@radix-ui/react-dropdown-menu/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-label/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-label/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-dialog/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-dialog/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-select/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-select/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-alert-dialog/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-alert-dialog/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-progress/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-progress/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-context-menu/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-context-menu/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-avatar/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-avatar/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-switch/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-switch/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-slider/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-slider/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-checkbox/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-checkbox/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-collapsible/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-collapsible/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-tooltip/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-popover/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-popover/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-scroll-area/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-scroll-area/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/useRouter.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouter.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/link.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/link.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/Match.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/Match.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/Asset.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/Asset.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/useMatch.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/useMatch.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/CatchBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/Matches.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/Matches.js" was ignored.[39m
+[33mnode_modules/@radix-ui/react-radio-group/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-radio-group/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useQueries.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useQueries.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useQuery.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/QueryClientProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/HydrationBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useIsFetching.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useIsFetching.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useMutationState.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useMutationState.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useMutation.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useMutation.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/routerContext.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/routerContext.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js" was ignored.[39m
+[33mnode_modules/@radix-ui/react-dismissable-layer/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-portal/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-direction/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-direction/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-menu/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-menu/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-focus-scope/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-focus-guards/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-focus-guards/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-presence/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-collection/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-collection/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@radix-ui/react-popper/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/matchContext.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/matchContext.js" was ignored.[39m
+[33mnode_modules/@radix-ui/react-roving-focus/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@radix-ui/react-roving-focus/dist/index.mjs" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js" was ignored.[39m
+[33mnode_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.[39m
+[33mnode_modules/@tanstack/react-router/dist/esm/Transitioner.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-router/dist/esm/Transitioner.js" was ignored.[39m
+[33mnode_modules/@tanstack/react-query/build/modern/useBaseQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tanstack/react-query/build/modern/useBaseQuery.js" was ignored.[39m
+[33mnode_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.[39m
+[32m✓[39m 3465 modules transformed.
+rendering chunks...
+[2m.output/server/[22m[36m_libs/unstorage.mjs                                     [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/use-sync-external-store.mjs                       [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/detect-node-es.mjs                                [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/croner.mjs                                        [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ufo.mjs                                           [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ohash.mjs                                         [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ocache.mjs                                        [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__store.mjs                               [39m[1m[2m  0.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__react-store.mjs                         [39m[1m[2m  0.02 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-arrow.mjs                         [39m[1m[2m  0.02 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/crossws.mjs                                       [39m[1m[2m  0.03 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/empty-plugin-adapters-BFgPZ6_d.mjs                 [39m[1m[2m  0.13 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/get-nonce.mjs                                     [39m[1m[2m  0.16 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-use-layout-effect+[...].mjs       [39m[1m[2m  0.17 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/srvx.mjs                                          [39m[1m[2m  0.20 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__number.mjs                              [39m[1m[2m  0.26 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.projects_._id-CJ9okAYp.mjs                         [39m[1m[2m  0.30 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/clipboard-DOehLPJ5.mjs                             [39m[1m[2m  0.34 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.connections-DTz8QvFI.mjs                           [39m[1m[2m  0.36 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.deployments-DVureHBd.mjs                           [39m[1m[2m  0.36 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/rou3.mjs                                          [39m[1m[2m  0.40 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-direction.mjs                     [39m[1m[2m  0.45 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__react-query.mjs                         [39m[1m[2m  0.46 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-use-callback-ref+[...].mjs        [39m[1m[2m  0.51 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/clsx.mjs                                          [39m[1m[2m  0.51 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/ProjectBadges-CG1qiCf7.mjs                         [39m[1m[2m  0.51 kB[22m[1m[22m
+[2m.output/server/[22m[36m_chunks/ssr-renderer.mjs                                [39m[1m[2m  0.53 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-use-previous.mjs                  [39m[1m[2m  0.55 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/surface-placeholder-DvY3xkLi.mjs                   [39m[1m[2m  0.61 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/label-Brw405F4.mjs                                 [39m[1m[2m  0.63 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/separator-Ua-e7Y8i.mjs                             [39m[1m[2m  0.65 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-id.mjs                            [39m[1m[2m  0.69 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/textarea-BBisE2jS.mjs                              [39m[1m[2m  0.73 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/use-persisted-state-CDadP-Er.mjs                   [39m[1m[2m  0.74 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/progress-D3GtpSk9.mjs                              [39m[1m[2m  0.77 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/input-DwaGuH4D.mjs                                 [39m[1m[2m  0.83 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/xos-logo-CmjsWGx2.mjs                              [39m[1m[2m  0.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-label.mjs                         [39m[1m[2m  0.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/page-header-KsPLx-Hr.mjs                           [39m[1m[2m  0.87 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/time-BaBJXKVv.mjs                                  [39m[1m[2m  0.97 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-use-is-hydrated+[...].mjs         [39m[1m[2m  0.99 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-portal.mjs                        [39m[1m[2m  0.99 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-visually-hidden+[...].mjs         [39m[1m[2m  1.04 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-use-effect-event+[...].mjs        [39m[1m[2m  1.04 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/badge-B-q03HH0.mjs                                 [39m[1m[2m  1.04 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/checkbox-BZriyKV4.mjs                              [39m[1m[2m  1.09 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/slider-BI7wLbVs.mjs                                [39m[1m[2m  1.13 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-compose-refs.mjs                  [39m[1m[2m  1.17 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/hookable.mjs                                      [39m[1m[2m  1.18 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/switch-DDHih_sy.mjs                                [39m[1m[2m  1.19 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/tooltip-Dj52lK14.mjs                               [39m[1m[2m  1.22 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/popover-Dk_0VkVk.mjs                               [39m[1m[2m  1.23 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/avatar-BrjmIP-x.mjs                                [39m[1m[2m  1.24 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-separator.mjs                     [39m[1m[2m  1.29 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-primitive.mjs                     [39m[1m[2m  1.32 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tslib.mjs                                         [39m[1m[2m  1.34 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/fast-deep-equal.mjs                               [39m[1m[2m  1.35 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/onboarding-BZoUJcWM.mjs                            [39m[1m[2m  1.37 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-focus-guards.mjs                  [39m[1m[2m  1.41 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-use-size.mjs                      [39m[1m[2m  1.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/collapsible-CnE2X0LE.mjs                           [39m[1m[2m  1.43 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/cookie-es.mjs                                     [39m[1m[2m  1.46 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/useProjectsState-Nb0r93mX.mjs                      [39m[1m[2m  1.57 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/scroll-area-vI-EXRz2.mjs                           [39m[1m[2m  1.60 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/role-7RUtLKDB.mjs                                  [39m[1m[2m  1.64 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/goals-Dh-bQfN4.mjs                                 [39m[1m[2m  1.64 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/ai-setup-ByQo-MOD.mjs                              [39m[1m[2m  1.64 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/project-D6JdAyB7.mjs                               [39m[1m[2m  1.64 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/welcome-2XXgdCWQ.mjs                               [39m[1m[2m  1.64 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/move-to-project-menu-BFhJQcvk.mjs                  [39m[1m[2m  1.65 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/connect-tools-BCsKVy8Q.mjs                         [39m[1m[2m  1.65 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/complete-Dp3qO0x0.mjs                              [39m[1m[2m  1.67 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-style-singleton.mjs                         [39m[1m[2m  1.67 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/notification-prefs-DqUrTt56.mjs                    [39m[1m[2m  1.74 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/use-callback-ref.mjs                              [39m[1m[2m  1.75 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/agent-identity-CzDu75Wn.mjs                        [39m[1m[2m  1.80 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/start-CJKKjXdv.mjs                                 [39m[1m[2m  1.84 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__primitive.mjs                           [39m[1m[2m  1.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/format-DCoUnzsq.mjs                                [39m[1m[2m  1.89 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/button-BXrfXN_b.mjs                                [39m[1m[2m  1.94 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__history.mjs                             [39m[1m[2m  2.04 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/class-variance-authority.mjs                      [39m[1m[2m  2.14 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/use-identity-DyAiKN95.mjs                          [39m[1m[2m  2.54 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/use-sidecar.mjs                                   [39m[1m[2m  2.66 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/json-schema-traverse.mjs                          [39m[1m[2m  2.85 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/isbot.mjs                                         [39m[1m[2m  2.85 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/seroval-plugins.mjs                               [39m[1m[2m  2.96 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/auth-BzOnI-Qr.mjs                                  [39m[1m[2m  2.98 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/activity.read-model-DzMajlLJ.mjs                   [39m[1m[2m  3.21 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/task-store-1djw87F_.mjs                            [39m[1m[2m  3.34 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/dialog-CpEa2JKM.mjs                                [39m[1m[2m  3.50 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/alert-dialog-DpCH8EKh.mjs                          [39m[1m[2m  3.54 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.knowledge-bvGxA6Sq.mjs                             [39m[1m[2m  3.55 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/complete-irn7dGSK.mjs                              [39m[1m[2m  3.69 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/sheet-KC7lFAf1.mjs                                 [39m[1m[2m  3.73 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-use-controllable-state+[...].mjs  [39m[1m[2m  3.76 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.tasks-CCr0Ix9_.mjs                                 [39m[1m[2m  3.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.agents-BazyynkR.mjs                                [39m[1m[2m  3.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.workspace-BfXqT7eK.mjs                             [39m[1m[2m  3.91 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.forge-DMLvIyn9.mjs                                 [39m[1m[2m  3.94 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-remove-scroll-bar.mjs                       [39m[1m[2m  3.96 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/aria-hidden.mjs                                   [39m[1m[2m  4.06 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.forge_._id-DnTqD5at.mjs                            [39m[1m[2m  4.11 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-progress.mjs                      [39m[1m[2m  4.18 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/index.mjs                                          [39m[1m[2m  4.28 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-context.mjs                       [39m[1m[2m  4.30 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/forgot-password-ix4TsoRl.mjs                       [39m[1m[2m  4.51 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/verify-email-DpBEQZxt.mjs                          [39m[1m[2m  4.82 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-avatar.mjs                        [39m[1m[2m  5.16 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/ProjectContextMenu-Cj_41rWR.mjs                    [39m[1m[2m  5.24 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/auth-shell-CX2oqSO1.mjs                            [39m[1m[2m  5.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/select-Dn_c42EA.mjs                                [39m[1m[2m  5.51 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-alert-dialog.mjs                  [39m[1m[2m  5.69 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/index-BWKY54Lm.mjs                                 [39m[1m[2m  5.90 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/dropdown-menu-IlWUHGwh.mjs                         [39m[1m[2m  6.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-collapsible.mjs                   [39m[1m[2m  6.06 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/context-menu-Dx_l39MA.mjs                          [39m[1m[2m  6.19 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-slot.mjs                          [39m[1m[2m  6.23 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-presence.mjs                      [39m[1m[2m  6.56 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/unenv.mjs                                         [39m[1m[2m  6.66 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/agents.read-model-Di9aY1sZ.mjs                     [39m[1m[2m  6.73 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.memory-HwA0cdup.mjs                                [39m[1m[2m  7.83 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/login-CXeItOaA.mjs                                 [39m[1m[2m  7.88 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/landing-VKjdSdxz.mjs                               [39m[1m[2m  7.96 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.skills-9NWVPQmc.mjs                                [39m[1m[2m  8.19 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/floating-ui__react-dom.mjs                        [39m[1m[2m  8.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-switch.mjs                        [39m[1m[2m  9.17 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-focus-scope.mjs                   [39m[1m[2m  9.27 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/severity-styles-CbcX8w8d.mjs                       [39m[1m[2m  9.38 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.profile-A8D_NYym.mjs                               [39m[1m[2m  9.57 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/useProjectActions--9KsOacr.mjs                     [39m[1m[2m  9.66 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/floating-ui__utils.mjs                            [39m[1m[2m  9.73 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/h3-v2.mjs                                         [39m[1m[2m 10.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/signup-Xn97K9US.mjs                                [39m[1m[2m 10.16 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-checkbox.mjs                      [39m[1m[2m 10.17 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/date-fns__tz.mjs                                  [39m[1m[2m 10.22 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-roving-focus.mjs                  [39m[1m[2m 10.56 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.assistant-DTP-NUp1.mjs                             [39m[1m[2m 10.88 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-dropdown-menu.mjs                 [39m[1m[2m 10.88 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.notifications-Dw-z0dGm.mjs                         [39m[1m[2m 10.88 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-popover.mjs                       [39m[1m[2m 11.33 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-context-menu.mjs                  [39m[1m[2m 11.58 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-popper.mjs                        [39m[1m[2m 11.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-dialog.mjs                        [39m[1m[2m 13.28 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-remove-scroll.mjs                           [39m[1m[2m 13.39 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/OnboardingLayout-DtJxmyHu.mjs                      [39m[1m[2m 13.94 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/@radix-ui/react-dismissable-layer+[...].mjs       [39m[1m[2m 14.28 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-radio-group.mjs                   [39m[1m[2m 14.87 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/h3.mjs                                            [39m[1m[2m 16.77 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ajv-formats.mjs                                   [39m[1m[2m 17.44 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-collection.mjs                    [39m[1m[2m 18.81 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/conversation-query-N2cwEbHE.mjs                    [39m[1m[2m 19.58 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react.mjs                                         [39m[1m[2m 20.03 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-tooltip.mjs                       [39m[1m[2m 20.55 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/floating-ui__dom.mjs                              [39m[1m[2m 20.85 kB[22m[1m[22m
+[2m.output/server/[22m[36m_tanstack-start-manifest_v-BQFu7Y8N.mjs                 [39m[1m[2m 21.74 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/canvas-confetti.mjs                               [39m[1m[2m 23.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/floating-ui__core.mjs                             [39m[1m[2m 23.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.inbox-BocbQ8H6.mjs                                 [39m[1m[2m 23.47 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/OnboardingScreens-Dp6bb4dt.mjs                     [39m[1m[2m 23.82 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-slider.mjs                        [39m[1m[2m 26.08 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.settings-B2atcESy.mjs                              [39m[1m[2m 26.72 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/fast-uri.mjs                                      [39m[1m[2m 26.74 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/jose.mjs                                          [39m[1m[2m 28.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-scroll-area.mjs                   [39m[1m[2m 33.27 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-menu.mjs                          [39m[1m[2m 35.25 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__react-router.mjs                        [39m[1m[2m 36.34 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.projects-D_h0q4Jx.mjs                              [39m[1m[2m 38.24 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/zod-to-json-schema.mjs                            [39m[1m[2m 39.39 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.projects_._id-C4pYkPL3.mjs                         [39m[1m[2m 40.15 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/lovable.dev__mcp-js.mjs                           [39m[1m[2m 47.46 kB[22m[1m[22m
+[2m.output/server/[22m[36mindex.mjs                                               [39m[1m[2m 49.33 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/date-fns.mjs                                      [39m[1m[2m 51.49 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/TasksScreen-BoVP_k4l.mjs                           [39m[1m[2m 52.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/radix-ui__react-select.mjs                        [39m[1m[2m 53.42 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/lucide-react.mjs                                  [39m[1m[2m 54.52 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.home-C0txJgKI.mjs                                  [39m[1m[2m 54.88 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__query-core.mjs                          [39m[1m[2m 55.06 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/sonner.mjs                                        [39m[1m[2m 57.96 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/AgentWorkspace-4Hdxk4ba.mjs                        [39m[1m[2m 58.11 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/server-oddmz98r.mjs                                [39m[1m[2m 68.31 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/KnowledgeScreen-bQBlCfaU.mjs                       [39m[1m[2m 70.72 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/BuilderScreen-5QjldTL4.mjs                         [39m[1m[2m 75.97 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app.projects_._id._section-eZJnyCUj.mjs                [39m[1m[2m 86.99 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/WorkspaceScreen-CSurAyAO.mjs                       [39m[1m[2m 87.51 kB[22m[1m[22m
+[2m.output/server/[22m[36m_app-Bdj9P7D9.mjs                                       [39m[1m[2m 89.25 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/router-uDwUgKYf.mjs                                [39m[1m[2m 90.85 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-day-picker.mjs                              [39m[1m[2m 93.31 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tailwind-merge.mjs                                [39m[1m[2m 99.21 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/seroval.mjs                                       [39m[1m[2m 99.86 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/modelcontextprotocol__sdk.mjs                     [39m[1m[2m175.75 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__router-core.mjs                         [39m[1m[2m180.22 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ajv.mjs                                           [39m[1m[2m210.60 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/zod.mjs                                           [39m[1m[2m305.85 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-dom.mjs                                     [39m[1m[2m499.25 kB[22m[1m[22m
+[32m✓ built in 1m 3s[39m
+[90m[[90mnitro[90m][39m [36mℹ[39m Using auto generated worker name: [36malideveloper83-arvo-os[39m
+[36mℹ[39m Generated [36m.output/server/wrangler.json[39m
+[36mℹ[39m Generated [36m.wrangler/deploy/config.json[39m
+[36mℹ[39m Generated [36m.output/public/_headers[39m
+[36mℹ[39m Generated [36m.output/nitro.json[39m
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can preview this build using [36mnpx vite preview[39m
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+exit=0

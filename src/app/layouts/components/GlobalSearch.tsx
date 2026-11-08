@@ -5,7 +5,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Input } from "@/shared/ui/input";
 import { Badge } from "@/shared/ui/badge";
 import { useProjects } from "@/domains/projects";
-import { conversationWorkHash, conversationWorkPath, useRecentConversations } from "@/app/read-models";
+import {
+  conversationWorkHash,
+  conversationWorkPath,
+  searchConversations,
+  useRecentConversations,
+} from "@/app/read-models";
 
 export function GlobalSearch() {
   const [q, setQ] = useState("");
@@ -16,12 +21,19 @@ export function GlobalSearch() {
   const results = useMemo(() => {
     if (!q.trim()) return [];
     const term = q.toLowerCase();
-    const r: { kind: string; label: string; path: string; hash?: string }[] = [];
+    const r: { kind: string; label: string; path: string; hash?: string; hint?: string }[] = [];
     projects.forEach((p) => {
       if (p.name.toLowerCase().includes(term)) r.push({ kind: "Project", label: p.name, path: `/projects/${p.id}` });
     });
-    chats.forEach((c) => {
-      if (c.title.toLowerCase().includes(term)) r.push({ kind: "Chat", label: c.title, path: conversationWorkPath(c), hash: conversationWorkHash(c) });
+    // Same matcher as the rail: title or any message body, in rail order.
+    searchConversations(chats, q).forEach(({ conversation: c, snippet }) => {
+      r.push({
+        kind: "Chat",
+        label: c.title,
+        path: conversationWorkPath(c),
+        hash: conversationWorkHash(c),
+        hint: snippet,
+      });
     });
     [
       { label: "Settings", path: "/settings" },
@@ -59,10 +71,19 @@ export function GlobalSearch() {
               <button
                 key={i}
                 onClick={() => { navigate(r.hash ? { to: r.path, hash: r.hash } : { to: r.path }); setOpen(false); setQ(""); }}
-                className="flex w-full items-center justify-between rounded px-2 py-2 text-left hover:bg-accent"
+                className="flex w-full items-center justify-between gap-3 rounded px-2 py-2 text-left hover:bg-accent"
               >
-                <span className="text-xs">{r.label}</span>
-                <Badge variant="secondary" className="text-[10px] h-4 px-1.5">{r.kind}</Badge>
+                <span className="min-w-0">
+                  <span className="block truncate text-xs">{r.label}</span>
+                  {r.hint && (
+                    <span className="block truncate text-[10px] text-muted-foreground">
+                      {r.hint}
+                    </span>
+                  )}
+                </span>
+                <Badge variant="secondary" className="shrink-0 h-4 px-1.5 text-[10px]">
+                  {r.kind}
+                </Badge>
               </button>
             ))}
           </div>

@@ -1,0 +1,77 @@
+[
+ {
+  "name": "A1 unified key created on first load",
+  "pass": true
+ },
+ {
+  "name": "A2 v1 metas adopted (2 projects)",
+  "pass": true
+ },
+ {
+  "name": "A3 legacy tasks meta stripped; Task[] embedded",
+  "pass": true
+ },
+ {
+  "name": "A4 dangling projectId task → orphans bag",
+  "pass": true
+ },
+ {
+  "name": "A5 knowledge routed to p2",
+  "pass": true
+ },
+ {
+  "name": "A6 memory routed to p1",
+  "pass": true
+ },
+ {
+  "name": "A7 project agent embedded; universal agent pooled",
+  "pass": true
+ },
+ {
+  "name": "A8 legacy keys kept untouched (read bridge)",
+  "pass": true
+ },
+ {
+  "name": "A9 migrated projects visible in grid",
+  "pass": true
+ },
+ {
+  "name": "B1 reload does not duplicate projects",
+  "pass": true
+ },
+ {
+  "name": "B2 reload does not duplicate entities",
+  "pass": true
+ },
+ {
+  "name": "B3 entity counts identical after reload",
+  "pass": true
+ },
+ {
+  "name": "B4a context menu shows grouped sections incl. Danger Zone",
+  "pass": true
+ },
+ {
+  "name": "B4 delete confirmation reachable via UI",
+  "pass": true
+ },
+ {
+  "name": "B5 impact text mentions the orphaned knowledge item",
+  "pass": true,
+  "info": "Delete QA Legacy Two?\n\nThis will remove the project from ArVO. Its name disappears from lists and search immediately and it will not come back on refresh. What's inside is kept, not destroyed: 1 knowl"
+ },
+ {
+  "name": "B6 deleted project NOT resurrected on reload",
+  "pass": true
+ },
+ {
+  "name": "B7 deleted project's entities preserved as orphans",
+  "pass": true
+ },
+ {
+  "name": "B8 zero app console errors",
+  "pass": true,
+  "info": ""
+ }
+]
+SUITE-A: 18/18 pass

@@ -1,0 +1,42 @@
+PASS  M1a consecutive lines group into one paragraph
+PASS  M1b a blank line splits paragraphs
+PASS  M1c repeated blank lines collapse
+PASS  M1d a whitespace-only line counts as blank
+PASS  M1e empty input yields no blocks
+PASS  M1f whitespace-only input yields no blocks
+PASS  M2a h1
+PASS  M2b h2
+PASS  M2c h3
+PASS  M2d h4 is out of subset and stays a paragraph
+PASS  M2e hash without a space is not a heading
+PASS  M3a bullets group into one unordered list
+PASS  M3b numbered lines group as ordered
+PASS  M3c star and plus are unordered too
+PASS  M3d switching kind splits the list
+PASS  M3e a blank line splits two lists
+PASS  M3f a bullet right after prose still starts a list
+PASS  M3g items keep their inline markup for the tokeniser
+PASS  M3h a bare number without a delimiter is prose
+PASS  M4a info string becomes the language
+PASS  M4b inner text is exact, indentation and blank lines included
+PASS  M4c an unclosed fence still renders as code
+PASS  M4d fence padding around the info string is trimmed
+PASS  M4e extra info after the language is ignored
+PASS  M4f code content is never tokenised
+PASS  M4g prose resumes after a closed fence
+PASS  M5a a canned reply parses as prose, an ordered list, prose
+PASS  T1a bold
+PASS  T1b bold inside a sentence keeps the surrounding text
+PASS  T1c inline code
+PASS  T1d a code span beats bold inside it
+PASS  T1e a bare url becomes a link
+PASS  T1f trailing punctuation is not swallowed into the url
+PASS  T1g plain text is one verbatim token
+PASS  T1h html survives as inert text
+PASS  T1i an unterminated bold stays literal
+PASS  T1j an unbalanced backtick stays literal
+PASS  T1k empty line yields no tokens
+PASS  T1l a javascript: url is never a link
+PASS  T1m code spans are scanned before bold, so order is left to right
+
+40/40 assertions passed

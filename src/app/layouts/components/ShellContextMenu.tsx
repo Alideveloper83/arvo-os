@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { newProjectDraft, saveProject } from "@/domains/projects";
-import { createConversation } from "@/domains/workspace";
-import { readJSON, storageKeys } from "@/infrastructure/persistence";
+import { DRAFT_CHAT_ID } from "@/app/read-models";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/app/command-palette/events";
 import {
   FolderKanban, MessageSquare, Settings as SettingsIcon, Search, Command as CommandIcon,
@@ -33,18 +32,7 @@ export function ShellContextMenu({ children }: { children: ReactNode }) {
         }}>
           <FolderKanban className="mr-2 h-3.5 w-3.5" /> New project
         </ContextMenuItem>
-        <ContextMenuItem onSelect={() => {
-          const created = createConversation({
-            title: "New chat",
-            model: readJSON(storageKeys.settings.defaultModel, "Claude Sonnet 4"),
-          });
-          if (created) {
-            toast.success("New chat created");
-            navigate({ to: "/workspace", hash: created.id });
-          } else {
-            toast.error("Couldn't save — browser storage is full or blocked.");
-          }
-        }}>
+        <ContextMenuItem onSelect={() => navigate({ to: "/workspace", hash: DRAFT_CHAT_ID })}>
           <MessageSquare className="mr-2 h-3.5 w-3.5" /> New chat
         </ContextMenuItem>
         <ContextMenuSeparator />

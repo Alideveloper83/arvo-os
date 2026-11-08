@@ -1,0 +1,16 @@
+import { Session } from "./cdp.mjs";
+const BASE = "http://127.0.0.1:8080";
+const CONV = "arvo:conversations";
+const s = await Session.create(`${BASE}/workspace`);
+await s.injectHelpers();
+const settle = (ms = 1000) => new Promise((r) => setTimeout(r, ms));
+console.log("innerWidth:", await s.ev("window.innerWidth + 'x' + window.innerHeight"));
+console.log("search input exists:", await s.ev(`!!document.querySelector('input[placeholder="Search conversations"]')`));
+console.log("search rect:", await s.ev(`(()=>{const i=document.querySelector('input[placeholder="Search conversations"]');if(!i)return null;const r=i.getBoundingClientRect();return {w:r.width,h:r.height,x:r.x,y:r.y};})()`));
+console.log("rail root:", await s.ev(`(()=>{const i=document.querySelector('input[placeholder="Search conversations"]');const r=i?.closest('div.flex.h-full.w-full.flex-col');return r?{w:r.getBoundingClientRect().width,cls:r.className.slice(0,60)}:null;})()`));
+console.log("sidebar column:", await s.ev(`(()=>{const el=document.querySelector('div.hidden.md\\\\:flex');return el?el.className:'none';})()`));
+console.log("header titles:", await s.ev(`[...document.querySelectorAll('button[title]')].map(b=>b.title)`));
+console.log("workspace root:", await s.ev(`(()=>{const r=document.querySelector('[data-slot="workspace-root"]');return r?r.getBoundingClientRect().width:null;})()`));
+console.log("url:", await s.ev("location.href"));
+console.log("convs stored:", await s.ev(`(()=>{const v=localStorage.getItem(${JSON.stringify(CONV)});return v?v.slice(0,60):null;})()`));
+await s.close();

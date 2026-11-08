@@ -1,0 +1,58 @@
+PASS  S1a fixture chat alpha exists — c8929add-7edf-46fe-839e-b767712a9fda
+PASS  S1b fixture chat beta exists — e690dd0e-9d0f-4044-b80e-7bc122fa7c9a
+PASS  S1c a draft typed in alpha never reaches beta — got "" want ""
+PASS  S1d alpha's own draft is restored on return — got "unsent note that belongs to alpha" want "unsent note that belongs to alpha"
+PASS  S1e the draft survives a reload in the same tab — got "unsent note that belongs to alpha" want "unsent note that belongs to alpha"
+PASS  S1f the draft lives in sessionStorage, never the registry — stored={"c8929add-7edf-46fe-839e-b767712a9fda":{"text":
+PASS  S1g the second tab opens the same chat with an empty composer — tabTwo=""
+PASS  S1h the second tab holds no copy of the draft map — null
+PASS  S2a a refused send keeps the text in the composer — got "unsent note that belongs to alpha" want "unsent note that belongs to alpha"
+PASS  S2b a refused send adds no message to the chat — got 2 want 2
+PASS  S2c a successful send clears the composer — got "" want ""
+PASS  S2d and clears that chat's stored draft — {"e690dd0e-9d0f-4044-b80e-7bc122fa7c9a":
+PASS  S2e the message itself did land
+PASS  S2f and leaves the other chat's draft alone
+PASS  S2g no app console error — got [] want []
+PASS  S3a New chat persists no conversation — got 4 want 4
+PASS  S3b the draft is addressed by the reserved fragment — got "#new" want "#new"
+PASS  S3c the draft composer starts empty — got "" want ""
+PASS  S3d no record is announced, because none was made
+PASS  S3e the first send persists exactly one conversation — got 5 want 5
+PASS  S3f and the draft is the chat that received it — 97e14dd4-e574-4f50-9c33-4baceba016a3
+PASS  S3g its title is derived from that message — title(48)="Draft-first lifecycle probe prompt that is deli…"
+PASS  S3h the reserved fragment gives way to the real chat id — got "#97e14dd4-e574-4f50-9c33-4baceba016a3" want "#97e14dd4-e574-4f50-9c33-4baceba016a3"
+PASS  S3i a refused create reports the storage failure — Couldn't save — browser storage is full or blocked.
+PASS  S3j a refused create leaves the registry document untouched — got "[{\"id\":\"97e14dd4-e574-4f50-9c33-4baceba016a3\",\"title\":\"Draft-first lifecycle probe prompt that is deli…\",\"pinned\":false,\"archived\":false,\"updatedAt\":\"2026-11-04T00:44:47.898Z\",\"createdAt\":\"2026-11-04T00:44:47.898Z\",
+PASS  S3k and keeps the prompt for a retry — got "A prompt that cannot be stored" want "A prompt that cannot be stored"
+PASS  S3l a cold #new stays on the draft instead of selecting a chat — got "#new" want "#new"
+PASS  S3m #new shows the draft's own unsent text — got "A prompt that cannot be stored" want "A prompt that cannot be stored"
+PASS  S3n and the cold arrival itself persists nothing — got 5 want 5
+PASS  S3o sending it now creates the one missing conversation — got 6 want 6
+PASS  S3p with the prompt as its title — A prompt that cannot be stored
+PASS  S3q no app console error — got [] want []
+PASS  S4a the rail buckets pinned-first in the shared order — got ["Pinned","Today","Yesterday","This Week","Older","Archived · 2"] want ["Pinned","Today","Yesterday","This Week","Older","Archived · 2"]
+PASS  S4b rows sort by updatedAt inside the buckets — got ["QA Rail Pinned Thread","QA Rail Today Thread","QA Rail Yesterday Thread","QA Rail Week Thread","QA Rail Older Thread","QA Rail Archived One","QA Rail Archived Two"] want ["QA Rail Pinned Thread","QA Rail Today Thread","QA Rail Yesterd
+PASS  S4c a phrase only a message body holds still finds the chat — got ["QA Rail Today Thread"] want ["QA Rail Today Thread"]
+PASS  S4d the Archived header counts the rows it filtered to — ["Archived · 1"]
+PASS  S5a Tab from the rail search lands on a conversation row button — {"tag":"BUTTON","label":"","text":"QA Rail Pinned ThreadSep 25","current":"true","inRail":true}
+PASS  S5d Tab reaches the row's own action control — {"tag":"BUTTON","label":"Chat actions for QA Rail Pinned Thread","text":"","current":null,"inRail":true}
+PASS  S5e the action control is revealed by focus, not only by hover — opacity=1
+PASS  S5k Tab continues into the next row — {"tag":"BUTTON","label":"","text":"QA Rail Today Threadjust now","current":null,"inRail":true}
+PASS  S5l the row about to be opened is not the current one — marked=1 current="QA Rail Pinned ThreadSep 25"
+PASS  S5b Enter opens that chat — got "#qa-rail-today" want "#qa-rail-today"
+PASS  S5c the opened row is marked with aria-current — {"tag":"BUTTON","label":"","text":"QA Rail Today Threadjust now","current":"true","inRail":true}
+PASS  S5m exactly one rail row is current, and it is the opened one — ["QA Rail Today Threadjust now"]
+PASS  S5n Shift+Tab returns to an action control — {"tag":"BUTTON","label":"Chat actions for QA Rail Pinned Thread","text":"","current":null,"inRail":true}
+PASS  S5f the action control opens with the keyboard
+PASS  S5g every row action is reachable from the keyboard menu — Rename|Duplicate|Unpin|Copy link|Archive|Delete want-pin=Unpin storedPinned=true
+PASS  S5h arrow keys carry a visible highlight — highlighted="Rename"
+PASS  S5i Enter runs the highlighted action (rename dialog opens) — Rename
+PASS  S5j Escape leaves no menu or dialog behind
+PASS  S6a with no chats the rail says so and keeps New chat as the way out — none="No conversations yet" archived="Nothing archived yet — archive a chat from its actions to keep it out of this list without deleting it."
+PASS  S6b the archived view stays reachable and states its own empty condition — rail="CONVERSATIONS PINNED 1 QA Rail Pinned Thread Sep 25 TODAY 1 QA Rail Today Thread just now YESTERDAY 1 QA Rail Yesterday Thread 12h ago THIS WEEK 1 QA Rail Week "
+PASS  S6c a filter with no hits reads differently from having nothing at all — none="No conversations yet" nomatch="No chats match “zzqqxxnone”" archived="Nothing archived yet — archive a chat from its actions to keep it out of this list without deleting it."
+PASS  S6d the no-results state carries the action that resolves it — got 5 want 5
+PASS  S6e archiving replaces the archived empty state with the archived row — headers=["Pinned","Today","Yesterday","This Week","Archived · 1"]
+PASS  S6f no app console error across the rail passes — got [] want []
+
+SUITE-S: 56/56 pass

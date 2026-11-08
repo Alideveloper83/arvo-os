@@ -25,19 +25,19 @@ export type Message = {
   interrupted?: boolean;
   feedback?: MessageFeedback;
   artifact?: Artifact;
-  attachments?: { name: string; size: string; type: string }[];
 };
 
 export type Conversation = {
   id: string;
   title: string;
   pinned: boolean;
-  /** Relative labels ("2m ago") for seeds; ISO timestamps for live data. */
+  /** ISO timestamp of the chat's last change; grouping is derived at read time. */
   updatedAt: string;
   /** ISO timestamp when the conversation was created (live data only). */
   createdAt?: string;
   archived?: boolean;
   bucket?: ConvBucket;
+  /** Settings' stored preference, copied in at creation. Never a claim that a model ran. */
   model?: string;
   /** Canonical project scope; undefined = global Workspace conversation. */
   projectId?: string;
@@ -46,17 +46,3 @@ export type Conversation = {
   preview?: string;
   messages: Message[];
 };
-
-export type AiMode =
-  | "build" | "research" | "plan" | "design" | "debug" | "review" | "deploy" | "brainstorm";
-
-export type AiModeConfig = {
-  id: AiMode;
-  label: string;
-  hint: string;
-  icon: import("lucide-react").LucideIcon;
-  tone: string;
-  placeholder: string;
-};
-
-export type SlashCommand = { cmd: string; label: string };

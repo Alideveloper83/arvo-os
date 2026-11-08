@@ -230,19 +230,31 @@ try {
   ok("R9c one interrupted record is what remains", !!r9?.msg && r9.msg.pending !== true && r9.msg.interrupted === true, `len=${r9?.msg?.content?.length ?? -1}`);
 
   /* ============ R10 switching chats mid-stream corrupts nothing ============ */
+  // A fresh chat is the virtual draft: it exists as a selection, not a record, so
+  // the corruption this case guards against is now checked as "the switch writes no
+  // second conversation anywhere, and chat A's stream still lands in chat A".
   await newChat();
   await send(P_SWITCH);
-  const before = new Set((await convs()).map((c) => c.id));
+  const registryBefore = await convs();
+  const before = new Set(registryBefore.map((c) => c.id));
+  const beforeCounts = new Map(registryBefore.map((c) => [c.id, (c.messages ?? []).length]));
   ok("R10a chat A's reply is observably streaming", await W.wait(streamingVisible(), 15000).catch(() => false), `A=${String((await chatByPrompt(P_SWITCH))?.id).slice(0, 8)}`);
   await newChat();
-  const bChat = (await convs()).find((c) => !before.has(c.id));
-  ok("R10b switching to a fresh chat leaves chat A's stream alone", !!bChat && bChat.messages.length === 0 && ((await chatByPrompt(P_SWITCH))?.messages.length ?? 0) === 2, `B=${String(bChat?.id).slice(0, 8)}`);
+  const createdOnSwitch = (await convs()).filter((c) => !before.has(c.id));
+  ok("R10b switching to a fresh chat persists no record and leaves chat A intact",
+    createdOnSwitch.length === 0 && ((await chatByPrompt(P_SWITCH))?.messages.length ?? 0) === 2,
+    `created=${JSON.stringify(createdOnSwitch.map((c) => c.title.slice(0, 20)))}`);
   ok("R10c chat A still runs to completion", await waitCompleted(P_SWITCH));
   const a10 = await chatByPrompt(P_SWITCH);
   const aReply = a10?.messages?.[1];
   ok("R10d chat A completes cleanly, not interrupted", aReply?.content === full && aReply?.interrupted !== true && aReply?.pending !== true && a10?.messages?.length === 2, `len=${aReply?.content?.length ?? -1} flags=${JSON.stringify((a10?.messages ?? []).map((m) => m.role + (m.interrupted ? "!" : "")))}`);
-  ok("R10e chat B was never written to", ((await convs()).find((c) => c.id === bChat?.id)?.messages ?? []).length === 0);
-  await tryClick(`(()=>[...document.querySelectorAll('div[class*="cursor-pointer"]')].find(d=>d.textContent.includes(${lit(P_SWITCH)})))()`, "chat A row");
+  const after10 = await convs();
+  const touched = after10
+    .filter((c) => c.id !== a10?.id)
+    .filter((c) => !before.has(c.id) || (c.messages ?? []).length !== beforeCounts.get(c.id));
+  ok("R10e no other conversation gained a message from that stream",
+    touched.length === 0, JSON.stringify(touched.map((c) => `${c.title.slice(0, 18)}=${(c.messages ?? []).length}`)));
+  await tryClick(`(()=>[...document.querySelectorAll('button')].find(b=>b.getBoundingClientRect().width>0&&(b.textContent||'').includes(${lit(P_SWITCH.slice(0, 20))})))()`, "chat A row");
   ok("R10f returning to chat A renders the persisted reply", await W.wait(`(()=>{const m=document.querySelector('main')||document.body;return m.innerText.includes(${lit(full.split("\n")[0])});})()`, 10000).catch(() => false));
   ok("R10g no chat is left with a phantom in-flight reply", await W.ev(`(()=>{try{return !JSON.parse(localStorage.getItem('arvo:conversations')||'[]').some(c=>(c.messages||[]).some(m=>m.pending===true));}catch(e){return false;}})()`));
 

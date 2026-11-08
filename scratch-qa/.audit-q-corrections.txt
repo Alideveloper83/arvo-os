@@ -1,0 +1,64 @@
+PASS Q1a the demo seed ships exactly one project, Arvo Platform — seeded ids: p1
+PASS Q1b every other demo project is recorded as retired, with its name for old records — RETIRED_DEMO_SEEDS = { projectIds: ["p2", "p3", "p4"], projectNames: ["Student Budget Tracker", "ExamReady", "GradeMate"], 
+PASS Q1c a created project gets a generated uuid, so an id-listed prune can never reach it — newProjectDraft() assigns crypto.randomUUID()
+PASS Q1d the running session starts from one seeded demo project and no retired id — seed=p1 total=1 chats=2
+PASS Q1e a persisted document that still carries the retired demo project is pruned on load — injected=[p1,p2,qa-q-user-keep] after=[p1,qa-q-user-keep]
+PASS Q1f the retired record's embedded entities go with it and Arvo Platform's are untouched — p1 entities {"tasks":7,"documents":6,"memories":9,"agents":3} (was {"tasks":7,"documents":6,"memories":9,"agents":3}), orphan owners=qa-q-user-keep
+PASS Q1g a project the user created survives the prune, with its own orphan intact — kept=qa-q-user-keep orphans kept=1
+PASS Q1h chats seeded for a retired demo project are pruned, by id and by unresolved name — byId=0 byName=0
+PASS Q1i a created project's chat is never caught by the retired-name match, and no earlier chat is lost — kept 3 of 5 seeded plus fixture chats
+PASS Q1j pinned state follows the prune: nothing still pinned points at a retired seed — pinned=p1,qa-q-user-keep
+PASS Q1k the prune is idempotent: a second load rewrites nothing, so removed seeds cannot return — stored bytes 17243+2875 -> 17243+2875
+PASS Q1l no screen still lists a retired demo project or deep-links into one — ghosts=none deadLinks=none Arvo=true created=true
+PASS Q1m the fixture leaves no residue behind, registry and chats back to the pre-test document — ids=p1 chats=2
+PASS Q4a0 one scrollbar tint token drives every rail — Radix thumb line: <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-[var(--scrollbar-thumb)] group-hover/scrollbar:bg-[var(--scrollbar-thumb-hover)]" />
+PASS Q4b the document declares a color-scheme per theme — dark=true color-scheme=dark
+PASS Q4c the thumb comes from the theme token, not the browser default — scrollbar-color=oklab(0.969998 -0.00000965595 -0.00497711 / 0.22) rgba(0, 0, 0, 0) width=thin painted={"r":246,"g":246,"b":250,"a":0.2196078431372549}
+PASS Q4d the tint has the right polarity for its theme (no white rail in dark) — dark painted thumb rgb=(246,246,250) luminance=246
+PASS Q4e0 the shell's scrolling region is a real, on-token rail — <main> width=thin colour=oklab(0.969998 -0.00000965595 -0.00497711 / 0. of 1 overflowing rail(s) on /home
+PASS Q4e every scroll area paints the same tint and width — 1 on-token (main)
+PASS Q4f WebKit pseudo-rules paint the same token — 13 rules (1 sheet(s) unreadable: https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap: SecurityError); thumb: ::-webkit-scrollbar-thumb {background-color: var(--scrollbar-th
+PASS Q4g the theme flips without a reload — dark -> light; page marker survived=true
+PASS Q4h the thumb re-tints with the theme — oklab(0.179999 -0.00000198185 -0.00999528 / 0.26) rgba(0, 0, 0, 0) painted={"r":15,"g":15,"b":23,"a":0.25882352941176473}
+PASS Q4i every scroll area re-tints too — 1 scrollers all thin
+PASS Q4j the command palette scroll area is themed — dialog open, 1 scrollers, first=oklab(0.179999 -0.00000198185 -0.00999528 / 0.26) rgba(0, 0, 0, 0)/thin
+PASS Q4k an open dialog is themed — "New Task" 0 scrollers first=-
+PASS Q4l the detail drawer is themed — "Draft public API spec" 0 scrollers first=-
+PASS Q4p the notifications drawer's own rail paints the token — 1/1 rail(s): rgba(15,15,23,0.25882352941176473) state=visible vs token rgba(15,15,23,0.25882352941176473)
+PASS Q4m the workspace panes are themed — 1 scrollers, off-token: none
+PASS Q4r0 the fixture leaves at least two scroll areas with real overflow — 18 chat(s) loaded; overflowing viewports: #0 room=492px | #1 room=200px
+PASS Q4r the workspace provokes real Radix rails into view — 2/2 overflowing rail(s) mounted: state=visible @543,294 room=492px | state=visible @1088,256 room=200px; token=rgba(15,15,23,0.25882352941176473)
+PASS Q4r2 every Radix thumb paints the theme's scrollbar token — thumbs=rgba(15,15,23,0.25882352941176473) vs token=rgba(15,15,23,0.25882352941176473)
+PASS Q4r3 no thumb is painted with the border token (the white rail in dark mode) — border token paints rgba(227,228,232,1) (alpha 1) vs thumb rgba(15,15,23,0.25882352941176473)
+PASS Q4r4 the disposable chat fixture is removed again — {"n":2,"fixture":0}
+PASS Q4n wheel scrolling still works on the themed rail — scrollTop 0 -> 260
+PASS Q4o focus moves an off-screen row into view (keyboard never strands) — {"belowFold":true,"inside":true,"focused":true}
+PASS Q5a the Current Mission card renders an Owner column — "Build sidebar nav component" -> OwnerFrontend DeveloperDevelopmentactive
+PASS Q5b on desktop the owner sits in a right-hand column — left x=301 w=856 | owner x=1173 w=212
+PASS Q5c the owner column is aligned with the mission content, not floated below — owner y=374 vs mission y=374
+PASS Q5d title, progress, next task and primary actions all stay on the left — buttons=Wire up project routes/Open Workspace/Task board/Open Forge progress=true
+PASS Q5e no horizontal overflow at 1440 — scrollWidth-clientWidth=0
+PASS Q5f at 390px the owner stacks below the mission instead of squeezing — owner y=694 after mission bottom=678; x 37 -> 37
+PASS Q5g the stacked card clips nothing and the page never scrolls sideways — overflow=0 clipped=none
+PASS Q7a0 the registry seeds one demo project with a role-diverse roster — projects=[Arvo Platform] agents=9 roles=Management,Development,Research,Writing,Design,QA
+PASS Q7b the directory paints an identity tile for the whole registry — 9 rows for 9 registry agents, 8 distinct names
+PASS Q7c the project Overview roster reads the same map as the directory — 3 rows agree: Frontend Developer=lucide-code-xml, Developer Agent=lucide-code-xml, Project Manager=lucide-clipboard-list
+PASS Q7d the mission owner tile is one of the shared role identities — "OwnerFrontend DeveloperDevelopmentactive" tile=bg-info/12 text-info map=bg-info/12 text-info | bg-primary/10 text-primary | bg-success/12 text-success | bg-warning/15 text-warning | bg-plum/12 text-plum | bg-destructive/12 text-destructive
+PASS Q7e Home's agent activity centre uses the same identity per agent — 4 feed rows match: Frontend Developer, Platform PM, Research Agent, Project Manager
+PASS Q7f the agent detail sheet shows the directory's identity for the same agent — Developer Agent: sheet lucide-code-xml/bg-info/12 text-info | dir lucide-code-xml/bg-info/12 text-info
+PASS Q7g each of the roles gets its own tint — Management=bg-primary/10 text-primary | Development=bg-info/12 text-info | Research=bg-success/12 text-success | Writing=bg-plum/12 text-plum | Design=bg-warning/15 text-warning | QA=bg-destructive/12 text-destructive
+PASS Q7h each of the roles gets its own glyph — Management=lucide-clipboard-list | Development=lucide-code-xml | Research=lucide-search | Writing=lucide-pen-line | Design=lucide-palette | QA=lucide-shield-check
+PASS Q7i identity is role-only: same role with different status keeps the same tint and only the dot moves — Research: 2 agents, tints=1, dots=absolute rounded-full ring-2 ring-background h-2 w-2 -bottom-0.5 -right-0.5 bg-success block h-full w-full animate-pulse rounded-full bg-success motion-reduce:animate-none / absolute rounded-full ring-2 rin
+PASS Q7j status is carried by a word as well as a hue (colour is never the only signal) — 9/9 rows name their status
+PASS Q7k status vocabulary matches the agent model — 9 rows: active,idle,paused
+PASS Q7l an unmapped role and icon fall back to the neutral mark, never a guess — QA Unknown Role Agent, Astronaut: active: glyph=lucide-clipboard-list tile=bg-muted text-muted-foreground | role tiles in map=bg-info/12 text-info / bg-primary/10 text-primary / bg-success/12 text-success / bg-warning/15 text-warning / bg-p
+PASS Q7m the identity fixture is removed again, roster back to the seeded one — fixture gone, agent count restored
+PASS Q8a the 390px page header stacks instead of squeezing — "Tasks" children=6 stacked=true overlaps=0 vw=390
+PASS Q8b nothing in the header is cut off and the page does not scroll sideways at 390px — overflow=0 clipped=none h1 width=225
+PASS Q8c the mobile chat-sheet trigger carries an accessible name — aria-label="Show conversations" (icon-only, text="")
+PASS Q8d the keyboard opens the conversation sheet from the named trigger — 4 rows in a 300px sheet, "CloseConversations[data-radix-scroll-area-viewport]{scrollbar-width:none;-ms-ove"
+PASS Q8e the conversation list is never clipped past the sheet edge at 390px — sheet right=300, widest row right=291, overflowing nodes=none
+PASS Q8f Escape closes the sheet and puts focus back on the trigger — {"open":0,"backOnTrigger":true,"active":"BUTTON/Show conversations"}
+PASS Q8g the context-sheet trigger is named as well — aria-label="Show context"
+PASS Q9 zero console errors across the correction checks
+SUITE-Q: 63/63 pass

@@ -1,0 +1,26 @@
+PASS P1a Ctrl+K opens the palette
+PASS P1b the palette search field takes focus — {"tag":"input","label":"Search anything…","inDialog":true,"dialogText":"esc\nQUICK ACTIONS\nNew chat\nNew project\nO"}
+PASS P1c closing leaves focus outside any dialog
+PASS P2a New project dialog opens — clicked=true shown=true
+PASS P2b focus starts inside the dialog — {"tag":"input","label":"e.g. Arvo Platform","inDialog":true,"dialogText":"🚀\nCreate a new project\n\nArvo will set t"}
+PASS P2c Tab stays inside the dialog (no focus leak) — 30 tabs contained
+PASS P2d Shift+Tab does not leak either
+PASS P2e Escape closes the dialog
+PASS P2f focus is on the page after close — {"tag":"body","label":"AArvov1.0 NewArVOHomeProjectsWorkspaceOS","inDialog":false,"dialogText":""}
+PASS P3home: every visible control has an accessible name — 51/51 named
+PASS P3projects: every visible control has an accessible name — 26/26 named
+PASS P3agents: every visible control has an accessible name — 52/52 named
+PASS P3inbox: every visible control has an accessible name — 99/99 named
+PASS P3tasks: every visible control has an accessible name — 41/41 named
+PASS P4 every form field has a label — 3/3 labelled
+PASS P5a agent detail sheet opens
+PASS P5b focus moves into the sheet — {"tag":"button","label":"Close","inDialog":true,"dialogText":"Close\n\nDEVELOPMENT\n· Implementation and "}
+PASS P5c Tab stays inside the sheet — 25 tabs contained
+PASS P5d Escape closes the sheet
+PASS P6home: one h1 and one main landmark — {"h1":1,"main":1}
+PASS P6projects: one h1 and one main landmark — {"h1":1,"main":1}
+PASS P6agents: one h1 and one main landmark — {"h1":1,"main":1}
+PASS P6inbox: one h1 and one main landmark — {"h1":1,"main":1}
+PASS P7 Tab reaches the sidebar nav and Enter activates it — /inbox
+PASS P8 no console errors during the keyboard pass
+SUITE-P: 25/25 pass

@@ -1,0 +1,49 @@
+PASS V00a fixture: three distinct project ids — a300099a-4b54-4d24-8a9f-b02ea960c904|4fa1b76f-d5fc-4073-8025-2b8d49d3a88d|692cc027-e4ba-46f8-b68b-4cf0f4e5f734
+PASS V00b the third project is archived — 692cc027-e4ba-46f8-b68b-4cf0f4e5f734
+PASS V01a the global rail groups each chat under its own owner — got ["Normal Chats=QA Move Free","QA Move Alpha=QA Move Alpha Chat","QA Move Vault=QA Move Vault Chat"] want ["Normal Chats=QA Move Free","QA Move Alpha=QA Move Alpha Chat","QA Move Vault=QA Move Vault Chat"]
+PASS V01b exactly three conversations are registered — got 3 want 3
+PASS V02a the composer control names the chat's current scope — got "Project scope for this chat: Unassigned" want "Project scope for this chat: Unassigned"
+PASS V02b both scope surfaces are present at desktop width — ["Project scope for this chat: Unassigned","Project scope for this chat: Unassigned"]
+FAIL V02c and each has its own accessible name — got 1 want 2
+PASS V03a both live projects are offered — QA Move Vault | QA Move Beta | QA Move Alpha | Arvo Platform | Unassigned
+FAIL V03b the archived project is not offered as a destination — QA Move Vault | QA Move Beta | QA Move Alpha | Arvo Platform | Unassigned
+PASS V03c Unassigned stays selectable — QA Move Vault | QA Move Beta | QA Move Alpha | Arvo Platform | Unassigned
+PASS V04a the registry records the destination id — got "4fa1b76f-d5fc-4073-8025-2b8d49d3a88d" want "4fa1b76f-d5fc-4073-8025-2b8d49d3a88d"
+PASS V04b and the denormalised destination name — got "QA Move Beta" want "QA Move Beta"
+PASS V04c the same conversation id still holds both messages — got ["qa-move-free-u","qa-move-free-a"] want ["qa-move-free-u","qa-move-free-a"]
+PASS V04d no second conversation appeared — got 3 want 3
+PASS V04e no new persistence key was invented — got [] want []
+FAIL V05a it left Normal Chats — got undefined want false
+PASS V05b and appears under its new heading — got true want true
+PASS V05c both scope controls now report the destination — got ["QA Move Beta"] want ["QA Move Beta"]
+PASS V06 the destination project Workspace lists the moved chat — QA Move Free
+FAIL V06b and shows only that project's chats — got 1 want 2
+PASS V07 the previous project's Workspace holds no foreign chat — got ["QA Move Alpha Chat"] want ["QA Move Alpha Chat"]
+PASS V08a the registry survives the reload — got "4fa1b76f-d5fc-4073-8025-2b8d49d3a88d" want "4fa1b76f-d5fc-4073-8025-2b8d49d3a88d"
+PASS V08b the rail groups it under the same heading after the reload — got true want true
+PASS V08c the composer control reads the same scope — got "Project scope for this chat: QA Move Beta" want "Project scope for this chat: QA Move Beta"
+PASS V12a search spans the library and keeps each hit with its owner — got ["QA Move Alpha=1","QA Move Beta=1","QA Move Vault=1"] want ["QA Move Alpha=1","QA Move Beta=1","QA Move Vault=1"]
+PASS V12b the moved chat is found under its new owner — got true want true
+PASS V12c the rail count for that project equals the registry count — got 1 want 1
+PASS V09a a project chat moves to another project — got "4fa1b76f-d5fc-4073-8025-2b8d49d3a88d" want "4fa1b76f-d5fc-4073-8025-2b8d49d3a88d"
+PASS V09b with its name denormalised too — got "QA Move Beta" want "QA Move Beta"
+PASS V09c still exactly three conversations — got 3 want 3
+PASS V09d its old category is gone — got false want false
+PASS V09e and both its chats sit under the destination — got 2 want 2
+PASS V13a the context-rail control writes the same registry record — got "a300099a-4b54-4d24-8a9f-b02ea960c904" want "a300099a-4b54-4d24-8a9f-b02ea960c904"
+PASS V13b and says so out loud — Moved to QA Move Alpha Moved to QA Move Beta
+FAIL V13c the two surfaces stay distinctly named after the write — ["Project scope for this chat: QA Move Alpha","Project scope for this chat: QA Move Alpha"]
+PASS V13d with no new storage key behind it — got [] want []
+PASS V10a clearing the scope clears the id — got undefined want undefined
+PASS V10b and the stored name — got undefined want undefined
+PASS V10c it returns to Normal Chats — got true want true
+PASS V10d with both messages intact — got ["qa-move-alpha-u","qa-move-alpha-a"] want ["qa-move-alpha-u","qa-move-alpha-a"]
+PASS V11a the archived project's chat keeps its association — got "692cc027-e4ba-46f8-b68b-4cf0f4e5f734" want "692cc027-e4ba-46f8-b68b-4cf0f4e5f734"
+PASS V11b and is still grouped under that project, not Normal Chats — got true want true
+PASS V11c its messages still render
+PASS V11d the scope control reports the archived owner by name — got "Project scope for this chat: QA Move Vault" want "Project scope for this chat: QA Move Vault"
+PASS V15a no reassignment menu is offered inside a project Workspace — got 0 want 0
+PASS V15b the scope is still stated as a fact
+PASS V14 nothing outside the baseline keys was written all run — got ["arvo:conversations","arvo:conversations:rev","arvo:home:reviewed","arvo:notifications","arvo:notifications:rev","arvo:project-registry","arvo:project-registry:rev","arvo:settings:defaultModel","xos-theme"] want ["arvo:conversations","
+PASS V99 no app console error across the reassignment passes — got [] want []
+SUITE-V: 43/48 pass

@@ -1,42 +1,29 @@
-import { ArrowUp, Sparkles, Paperclip, AtSign, Upload, X } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUp, Sparkles } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import { quickActions } from "../data/home.ui";
+import { HomeProjectScope } from "./HomeProjectScope";
 
 type Props = {
   prompt: string;
   setPrompt: (v: string) => void;
-  files: string[];
-  removeFile: (i: number) => void;
-  dragging: boolean;
-  setDragging: (v: boolean) => void;
-  onDrop: (e: React.DragEvent) => void;
   submit: () => void;
   applyQuickAction: (p: string) => void;
   taRef: React.RefObject<HTMLTextAreaElement | null>;
   agentsSummary: string;
+  scopeProjects: readonly { id: string; name: string }[];
+  scopeProjectId: string | undefined;
+  scopeSuggested: boolean;
+  selectScope: (projectId: string | undefined) => void;
 };
 
 export function HomeComposer({
-  prompt, setPrompt, files, removeFile, dragging, setDragging, onDrop, submit, applyQuickAction, taRef, agentsSummary,
+  prompt, setPrompt, submit, applyQuickAction, taRef, agentsSummary,
+  scopeProjects, scopeProjectId, scopeSuggested, selectScope,
 }: Props) {
   return (
     <>
-      <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        className={`relative overflow-hidden rounded-2xl border bg-gradient-to-b from-card to-card/60 shadow-elevated transition-all focus-within:border-primary/60 focus-within:shadow-glow ${dragging ? "border-primary bg-primary/5" : "border-border/70"}`}
-      >
-        {dragging && (
-          <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-background/80 backdrop-blur-sm">
-            <div className="flex items-center gap-2 text-[12px] text-primary">
-              <Upload className="h-4 w-4" /> Drop files to attach
-            </div>
-          </div>
-        )}
-
+      <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-card to-card/60 shadow-elevated transition-all focus-within:border-primary/60 focus-within:shadow-glow">
         <div className="flex flex-wrap items-center gap-1.5 border-b border-border/50 px-3.5 pt-3 pb-2">
           <span className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-[11px] text-foreground/80">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -59,28 +46,14 @@ export function HomeComposer({
           className="min-h-[112px] resize-none overflow-hidden border-0 bg-transparent px-4 pt-3 pb-2 text-[15px] leading-relaxed placeholder:text-muted-foreground/60 focus-visible:ring-0"
         />
 
-        {files.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 px-4 pb-2">
-            {files.map((f, i) => (
-              <span key={`${f}-${i}`} className="inline-flex max-w-[220px] items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10.5px] text-muted-foreground">
-                <Paperclip className="h-2.5 w-2.5 shrink-0" />
-                <span className="truncate">{f}</span>
-                <button aria-label={`Remove ${f}`} onClick={() => removeFile(i)} className="shrink-0 rounded hover:text-foreground">
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-
         <div className="flex items-center gap-1 px-2.5 pb-2.5">
           <div className="flex min-w-0 items-center gap-0.5">
-            <Button variant="ghost" size="icon" aria-label="Attach files" className="h-8 w-8 text-muted-foreground" onClick={() => toast("Drag files onto the composer to attach")}>
-              <Paperclip className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Mention a project" className="h-8 w-8 text-muted-foreground" onClick={() => applyQuickAction("@")}>
-              <AtSign className="h-3.5 w-3.5" />
-            </Button>
+            <HomeProjectScope
+              projects={scopeProjects}
+              projectId={scopeProjectId}
+              suggested={scopeSuggested}
+              onSelect={selectScope}
+            />
             <div className="mx-1 h-4 w-px bg-border" />
             <div className="flex items-center gap-0.5">
               {quickActions.map((a) => (

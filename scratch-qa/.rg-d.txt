@@ -1,0 +1,57 @@
+PASS D1a the click persists no conversation — want 2 got 2 hash=#new
+PASS D1b the draft is addressed by the reserved fragment — #new
+PASS D1c nothing is announced as created
+PASS D2a the first send persists exactly one chat — want 3 got 3
+PASS D2b the new chat belongs to this scope — 539e4cbd-72e2-4544-b45e-2fe7b67798a6
+PASS D2c its title is derived from the message — QA probe message
+PASS D2d row visible in sidebar (Today)
+PASS D2e user message persisted
+PASS D2f mock reply completed + persisted — Got it. Here's how I'd approach this:
+
+1
+PASS D3 both messages survive reload
+PASS D3b console clean across stream + reload
+PASS D4a chat menu surface — Rename|Duplicate|Pin|Copy link|Archive|Delete
+PASS D4b renamed in storage
+PASS D4c sidebar shows new title
+PASS D5 pinned in storage
+PASS D5b Pinned section renders it
+PASS D6a copy created with same messages — QA Durable Chat (copy)
+PASS D7a archived flag
+PASS D7b Archived section header appears
+PASS D7c unarchived
+PASS D8a deleted from storage
+PASS D8b stays deleted after reload
+PASS D8s empty-result message
+PASS D8s2 filters to the chat
+PASS D9 scope projects exist
+PASS D10a project chat carries projectId — df2e87a1-71ec-459c-9e95-5e2858456907
+PASS D10b A's sidebar shows its chat
+PASS D11 scope isolation (B doesn't see A's chat)
+PASS D12 global shows project chat + project label — label missing
+PASS D13 row label follows renamed project
+PASS D14a chats deliberately kept (no cascade) — 1/1
+PASS D14b orphan still listed globally
+PASS D14c deleted project workspace is inert
+PASS D15a search finds persisted chat
+PASS D15b deep-link selects chat — http://localhost:8080/workspace#539e4cbd-72e2-4544-b45e-2fe7b67798a6
+PASS D15c search reflects rename
+PASS D16a Ctrl+K opens palette
+PASS D16b Quick Action row present — idx=0
+PASS D16b2 rows advertise no unregistered shortcut — {"rows":1,"chips":0}
+PASS D16c ArrowDown moves highlight
+PASS D16d ArrowUp moves back
+PASS D16e Enter runs action → the draft, not a record — http://localhost:8080/workspace#new
+PASS D16f nothing new persisted by the palette
+PASS D16g navigated to /workspace
+PASS D17 Escape closes palette
+PASS D18a selecting a draft costs no write
+PASS D18b no failure is claimed for a write never attempted
+PASS D18c the refused send reports the storage failure
+PASS D18d the registry document never advanced
+PASS D18e the refused prompt stays in the composer
+PASS D18f storage untouched after quota abort
+PASS D18g console clean
+PASS D19 deleted chat leaves search index
+PASS D20 zero console errors
+SUITE-D: 54/54 pass

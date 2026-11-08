@@ -14,7 +14,12 @@ export {
   getProjectSummaries,
   getProjectStats,
   getProjectDirectory,
+  useProjectDirectory,
+  useAssignableProjects,
   findProject,
+  projectIdForName,
+  retiredProjectSeeds,
+  suggestProject,
   useProjectSummaries,
   useProjectStats,
   useProjectSnapshots,
@@ -34,7 +39,18 @@ export type {
 } from "./projects.read-model";
 
 export { conversationWorkHash, conversationWorkPath, formatConversationTime, useProjectChatCount, useRecentConversations } from "./workspace.read-model";
-export type { Conversation } from "./workspace.read-model";
+export {
+  BUCKET_LABEL,
+  BUCKET_ORDER,
+  bucketOf,
+  DRAFT_CHAT_ID,
+  deriveTitle,
+  matchConversation,
+  matchesConversation,
+  rankConversations,
+  searchConversations,
+} from "./workspace.read-model";
+export type { Conversation, ConversationMatch } from "./workspace.read-model";
 
 export { useSystemActivity, bucketActivity, lastActivityAgo } from "./activity.read-model";
 export type { ActivityItem, ActivityDomain, ActivityBucket } from "./activity.read-model";

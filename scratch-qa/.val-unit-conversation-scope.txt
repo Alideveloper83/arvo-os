@@ -1,0 +1,25 @@
+PASS G1a every chat lands in exactly one group, and none is duplicated — got 6 want 6
+PASS G1b the library opens with Normal Chats — got "normal|Normal Chats|plain,nameonly,orphan" want "normal|Normal Chats|plain,nameonly,orphan"
+PASS G1c a live project id groups its chats under the project name — got "project|Arvo Platform|p1-new,p1-old" want "project|Arvo Platform|p1-new,p1-old"
+PASS G1d project groups follow the normal group — got 3 want 3
+PASS G1e project groups order by their newest chat, most recent first — got ["Arvo Platform","Legacy Atlas"] want ["Arvo Platform","Legacy Atlas"]
+PASS G1f each group carries the project id it was resolved from — [null,"p1","p2"]
+PASS G1g a chat whose project record is gone is a Normal Chat — got 1 want 1
+PASS G1h the orphan is labelled as the normal category, not the dead project — got "Normal Chats" want "Normal Chats"
+PASS G1i grouping does not rewrite the stored record — got "gone" want "gone"
+PASS G1j a name-only chat without a project id stays a Normal Chat — got ["normal"] want ["normal"]
+PASS G2a pinned outranks a newer chat inside its own category — got ["p1-pin","p1-fresh"] want ["p1-pin","p1-fresh"]
+PASS G2b a pinned chat does not jump into another category — got ["Normal Chats","Arvo Platform","Legacy Atlas"] want ["Normal Chats","Arvo Platform","Legacy Atlas"]
+PASS G2c a category keeps the shared rank order — got ["p1-pin","p1-fresh"] want ["p1-pin","p1-fresh"]
+PASS G2d grouping does not mutate its input — got "p1-old,orphan,nameonly,plain,p2,p1-new" want "p1-old,orphan,nameonly,plain,p2,p1-new"
+PASS G2e a project with no chats is not an empty category — got 1 want 1
+PASS G2f no chats, no categories — got [] want []
+PASS G2g archived state stays the caller's business, like the matcher's — got "Arvo Platform|arch" want "Arvo Platform|arch"
+PASS D1a the pinned section holds pinned chats only — got ["s-pin"] want ["s-pin"]
+PASS D1b buckets keep the shared calendar order — got "today,yesterday,week,older" want "today,yesterday,week,older"
+PASS D1c rows land in their derived bucket — got "s-today|s-yest|s-week|s-old" want "s-today|s-yest|s-week|s-old"
+PASS D1d every chat is placed exactly once — got 5 want 5
+PASS D1e an empty list has no sections — got {"pinned":[],"buckets":[]} want {"pinned":[],"buckets":[]}
+PASS D1f an unparseable stamp is Older, the same rule the buckets use — got "older" want "older"
+PASS D1g a bucket with no chats is not announced — got "today,older" want "today,older"
+UNIT-SCOPE: 24/24 pass

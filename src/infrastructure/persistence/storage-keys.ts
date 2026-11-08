@@ -54,6 +54,22 @@ export const storageKeys = {
     registry: key("conversations"),
   },
 
+  workspace: {
+    /**
+     * Unsent composer text, per chat, for this tab only. sessionStorage-backed by
+     * design: `sessionStorage` survives a reload but dies with the tab, which is
+     * exactly the lifetime of a draft nobody asked the browser to keep.
+     */
+    drafts: key("workspace", "drafts"),
+    /**
+     * Which side rails the reader closed, for this tab. Same lifetime as a draft:
+     * a reload keeps the layout the reader chose, a new tab starts from the
+     * default. It is a preference about a tab, not data about a chat, so it never
+     * enters the conversation registry.
+     */
+    rails: key("workspace", "rails"),
+  },
+
   /** Legacy flat entity keys — read only by the registry migration, never written. */
   tasks: {
     board: key("tasks"),

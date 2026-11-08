@@ -1,0 +1,38 @@
+PASS R8a a plain request shows an in-flight reply
+PASS R8b the normal reply completes — after 8480ms
+PASS R8c a completed reply is a success, not an interruption — len=177 flags=["user","assistant"]
+PASS R8d completion leaves exactly one assistant reply — ["user","assistant"]
+PASS R1a the Stop landed with no token on screen yet — {"clicks":1,"ms":1041,"chars":0}
+PASS R1b a pre-token Stop keeps the assistant reply — ["user","assistant!"]
+PASS R1c nothing is invented for it: the kept reply is empty — len=0 flags=["user","assistant!"]
+PASS R1d it stays paired with its own user prompt — ["user","assistant!"]
+PASS R1e it is stored in the chat that asked — conv=746c69bf
+PASS R2a the thread marks the reply as interrupted — ject above — knowledge belongs to a project, not to a chat. MEMORY ACTIVITY Activity follows a project. Assign this chat to one to see what changed.
+PASS R2b an empty reply is not claimed as a kept partial — ject above — knowledge belongs to a project, not to a chat. MEMORY ACTIVITY Activity follows a project. Assign this chat to one to see what changed.
+PASS R2c a Retry action is offered on it
+PASS R3a the empty interrupted reply is still stored after reload — id=8fed40fc flags=["user","assistant!"]
+PASS R3b the reloaded thread still marks it interrupted
+PASS R3c and still offers Retry
+PASS R4a Retry re-answers an empty interrupted reply — id=8fed40fc
+PASS R4b the retry fills the same slot with the real text — len=177 expected=177
+PASS R4c the retry adds no duplicate message — ["user","assistant"]
+PASS R5a the stream is observably producing text — chars=5
+PASS R5b the partial is flagged interrupted and no longer in flight — ["user","assistant!"]
+PASS R5c it keeps exactly the text that streamed, nothing more — kept=11/177
+PASS R5d the thread marks a partial honestly
+PASS R7 no late stream callback rewrites the interrupted reply — stable for 10s (11 chars kept)
+PASS R6a Retry re-answers a partial interrupted reply — id=156b77d4
+PASS R6b the retry reuses the interrupted slot — len=177
+PASS R6c and leaves the chat at two messages — ["user","assistant"]
+PASS R9a Stop was really pressed again while it was live — {"clicks":3,"ms":1001,"chars":0}
+PASS R9b repeated Stop creates no duplicate reply — ["user","assistant!"]
+PASS R9c one interrupted record is what remains — len=0
+PASS R10a chat A's reply is observably streaming — A=22953acc
+PASS R10b switching to a fresh chat persists no record and leaves chat A intact — created=[]
+PASS R10c chat A still runs to completion
+PASS R10d chat A completes cleanly, not interrupted — len=177 flags=["user","assistant"]
+PASS R10e no other conversation gained a message from that stream — []
+PASS R10f returning to chat A renders the persisted reply
+PASS R10g no chat is left with a phantom in-flight reply
+PASS R11 zero console errors (whole suite)
+SUITE-R: 37/37 pass

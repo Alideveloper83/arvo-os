@@ -5,7 +5,8 @@ import {
 } from "lucide-react";
 import type { NavigateFn } from "./types.helper";
 import {
-  conversationWorkHash, conversationWorkPath, formatConversationTime, projectSnapshotFor,
+  conversationWorkHash, conversationWorkPath, DRAFT_CHAT_ID,
+  formatConversationTime, projectSnapshotFor,
 } from "@/app/read-models";
 import type { Conversation } from "@/domains/workspace";
 import type { Project } from "@/domains/projects";
@@ -28,22 +29,17 @@ export function buildPaletteItems(opts: {
   close: () => void;
   goto: (path: string, r?: Recent, hash?: string) => void;
   chats: Conversation[];
-  createChat: () => boolean;
   projects: Project[];
   createProject: () => Project | null;
 }): PaletteItem[] {
-  const { theme, toggle, navigate, close, goto, chats, createChat, projects, createProject } = opts;
+  const { theme, toggle, navigate, close, goto, chats, projects, createProject } = opts;
   const built: PaletteItem[] = [];
 
   built.push(
     { id: "qa-new-chat", label: "New chat", hint: "Start a fresh conversation", section: "Quick Actions", kind: "Action",
       icon: MessageSquare,
-      onRun: () => {
-        close();
-        if (createChat()) { toast.success("New chat created"); navigate({ to: "/workspace" }); }
-        else toast.error("Couldn't save — browser storage is full or blocked.");
-      },
-      preview: { title: "New chat", description: "Create a persisted conversation in the AI Workspace." } },
+      onRun: () => { close(); navigate({ to: "/workspace", hash: DRAFT_CHAT_ID }); },
+      preview: { title: "New chat", description: "Open an empty chat in the AI Workspace. It is saved when you send the first message." } },
     { id: "qa-new-project", label: "New project", hint: "Create a project", section: "Quick Actions", kind: "Action",
       icon: FolderPlus,
       onRun: () => {

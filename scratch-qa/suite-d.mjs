@@ -141,21 +141,31 @@ try {
   await settle();
   s.consoleErrors.length = 0;
 
-  // ── D1: new chat persists ────────────────────────────────────────
+  // ── D1: New chat selects a draft and writes nothing ───────────────
+  // Contract change (Workspace V1, Conversation lifecycle): the pre-V1 build
+  // persisted a "New chat" row on the click and toasted about it. The chat now
+  // reaches the registry only once a send lands, so D1 asserts the absence of a
+  // record and D2 asserts the create that replaces it.
   const before1 = await ids();
   await clickWhere(btn("New chat", true), "New chat button");
-  ok("D1a toast confirm", await s.wait(`(()=>/New chat created/.test([...document.querySelectorAll('[data-sonner-toast]')].map(t=>t.textContent).join(' ')))()`, 4000).catch(() => false));
-  const created = (await convs()).filter((c) => !before1.has(c.id));
-  ok("D1b exactly one new chat persisted", created.length === 1 && created[0].projectId == null, created[0]?.id ?? "none");
-  const chat1 = created[0]?.id;
-  ok("D1c row visible in sidebar (Today)", await s.wait(`(${leafW("New chat")}) !== null`, 5000).catch(() => false));
+  ok("D1a the click persists no conversation", await s.wait(`(()=>JSON.parse(localStorage.getItem('arvo:conversations')||'[]').length===${before1.size})()`, 3000).catch(() => false),
+    `want ${before1.size} got ${(await convs()).length} hash=${await s.ev("location.hash")}`);
+  ok("D1b the draft is addressed by the reserved fragment", (await s.ev("location.hash")) === "#new", await s.ev("location.hash"));
+  ok("D1c nothing is announced as created", !/created/i.test((await toastText()) ?? ""), (await toastText()) ?? "");
 
-  // ── D2: send → user msg persisted immediately → streamed reply completes
+  // ── D2: the first send creates the chat → user msg persisted → reply completes
   await sendInComposer("QA probe message");
-  ok("D2a user message persisted", await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:conversations')||'[]').find(c=>c.id===${JSON.stringify(chat1)}).messages||[])
+  ok("D2a the first send persists exactly one chat", await s.wait(`(()=>JSON.parse(localStorage.getItem('arvo:conversations')||'[]').length===${before1.size + 1})()`, 8000).catch(() => false),
+    `want ${before1.size + 1} got ${(await convs()).length}`);
+  const created = (await convs()).filter((c) => !before1.has(c.id));
+  ok("D2b the new chat belongs to this scope", created.length === 1 && created[0].projectId == null, created[0]?.id ?? "none");
+  const chat1 = created[0]?.id;
+  ok("D2c its title is derived from the message", created[0]?.title === "QA probe message", created[0]?.title ?? "none");
+  ok("D2d row visible in sidebar (Today)", await s.wait(`(${leafW("QA probe message")}) !== null`, 5000).catch(() => false));
+  ok("D2e user message persisted", await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:conversations')||'[]').find(c=>c.id===${JSON.stringify(chat1)}).messages||[])
     .some(m=>m.role==='user'&&m.content==='QA probe message'))()`, 6000).catch(() => false));
   const reply = await awaitReply(chat1);
-  ok("D2b mock reply completed + persisted", !!reply && /Got it|approach/i.test(reply), (reply ?? "").slice(0, 40));
+  ok("D2f mock reply completed + persisted", !!reply && /Got it|approach/i.test(reply), (reply ?? "").slice(0, 40));
 
   // ── D3: reload keeps the whole exchange ──────────────────────────
   await s.reload();
@@ -167,7 +177,9 @@ try {
   // ── D4: rename via row context menu → real dialog ────────────────
   await openCtxOn("QA probe message"); // unique row preview text, not the generic title
   const items4 = await s.ev(`[...document.querySelectorAll('[role=menuitem]')].filter(e=>e.getBoundingClientRect().width>0).map(e=>e.textContent.trim())`);
-  ok("D4a chat menu surface", ["Continue", "Rename", "Duplicate", "Pin", "Copy link", "Archive", "Delete"].every((l) => items4.includes(l)), items4.join("|"));
+  // "Continue" is gone: a row already open is not a destination, and the draft
+  // owns the new-chat path. The list is asserted both ways.
+  ok("D4a chat menu surface", ["Rename", "Duplicate", "Pin", "Copy link", "Archive", "Delete"].every((l) => items4.includes(l)) && !items4.includes("Continue"), items4.join("|"));
   await clickMenu("Rename");
   await s.wait(`(()=>!!document.querySelector('[role=dialog] input'))()`, 5000);
   await s.ev(`window.__qa.setInput(document.querySelector('[role=dialog] input'),'QA Durable Chat')`);
@@ -211,7 +223,10 @@ try {
 
   // ── D8s: sidebar search filter ───────────────────────────────────
   await s.ev(`window.__qa.setInput(document.querySelector('input[placeholder="Search conversations"]'),'zzz-no-such')`);
-  ok("D8s empty-result message", await s.wait(`(()=>document.body.innerText.includes('No matching chats'))()`, 4000).catch(() => false));
+  // Feature 003 gives the rail three distinct empty states, so the no-results line
+  // reads "No chats match “…”" (pinned by suite S, case S6c) rather than the old
+  // "No matching chats". The intent is unchanged: a filter with no hits says so.
+  ok("D8s empty-result message", await s.wait(`(()=>document.body.innerText.includes('No chats match'))()`, 4000).catch(() => false));
   await s.ev(`window.__qa.setInput(document.querySelector('input[placeholder="Search conversations"]'),'QA Durable')`);
   ok("D8s2 filters to the chat", await s.wait(`(()=>document.body.innerText.includes('QA Durable Chat'))()`, 4000).catch(() => false));
   await s.ev(`window.__qa.setInput(document.querySelector('input[placeholder="Search conversations"]'),'')`);
@@ -321,12 +336,12 @@ try {
   await key("ArrowDown", "ArrowDown", 40);
   const before16 = await ids();
   await key("Enter", "Enter", 13, 0, "\r");
-  ok("D16e Enter runs action → persisted new chat", await s.wait(`(()=>{
-    const list=JSON.parse(localStorage.getItem('arvo:conversations')||'[]');
-    return list.some(c=>c.title==='New chat'&&new Date(c.createdAt).getTime()>Date.now()-30000);})()`, 6000).catch(() => false));
-  const after16 = await ids();
-  const paletteChat = [...after16].find((id) => !before16.has(id));
-  ok("D16f navigated to /workspace", await s.wait(`(()=>location.pathname==='/workspace')()`, 5000).catch(() => false));
+  // The palette reaches the same draft the rail button does: it navigates with
+  // the reserved fragment instead of writing a record on the user's behalf.
+  ok("D16e Enter runs action → the draft, not a record", await s.wait(`(()=>location.hash==='#new')()`, 6000).catch(() => false),
+    await s.ev("location.href"));
+  ok("D16f nothing new persisted by the palette", (await ids()).size === before16.size);
+  ok("D16g navigated to /workspace", await s.wait(`(()=>location.pathname==='/workspace')()`, 5000).catch(() => false));
 
   // ── D17: palette Escape closes ───────────────────────────────────
   await key("k", "KeyK", 75, 2);
@@ -342,11 +357,17 @@ try {
     }; true`);
   const before18 = await ids();
   await clickWhere(btn("New chat"), "New chat under quota");
-  ok("D18a failure toast", await s.wait(`(()=>/Couldn't save/.test([...document.querySelectorAll('[data-sonner-toast]')].map(t=>t.textContent).join(' ')))()`, 4000).catch(() => false));
-  ok("D18b memory did not advance (write-first)", (await ids()).size === before18.size);
+  // Under the draft contract a click cannot fail: it writes nothing. The failure
+  // belongs to the send, so that is where the honest toast has to appear.
+  ok("D18a selecting a draft costs no write", (await ids()).size === before18.size);
+  ok("D18b no failure is claimed for a write never attempted", !/Couldn't save/.test((await toastText()) ?? ""), (await toastText()) ?? "");
+  await sendInComposer("A prompt the quota blocks");
+  ok("D18c the refused send reports the storage failure", await s.wait(`(()=>/Couldn't save/.test([...document.querySelectorAll('[data-sonner-toast]')].map(t=>t.textContent).join(' ')))()`, 6000).catch(() => false));
+  ok("D18d the registry document never advanced", (await ids()).size === before18.size);
+  ok("D18e the refused prompt stays in the composer", (await s.ev(`document.querySelector('textarea')?.value`)) === "A prompt the quota blocks");
   await s.reload();
-  ok("D18c storage untouched after quota abort", (await ids()).size === before18.size);
-  ok("D18d console clean", cleanErrs().length === 0, cleanErrs()[0]?.slice(0, 250) ?? "");
+  ok("D18f storage untouched after quota abort", (await ids()).size === before18.size);
+  ok("D18g console clean", cleanErrs().length === 0, cleanErrs()[0]?.slice(0, 250) ?? "");
 
   // ── D19: deleted chat leaves the search index ────────────────────
   await s.goto(`${BASE}/workspace`);

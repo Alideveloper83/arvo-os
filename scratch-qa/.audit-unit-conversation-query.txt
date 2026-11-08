@@ -1,0 +1,34 @@
+PASS T1a long prompt caps at 48 characters — len=48
+PASS T1b long prompt ends with an ellipsis — xx…
+PASS T1c short prompt is kept verbatim — got "Fix the login bug" want "Fix the login bug"
+PASS T1d inner whitespace collapses — got "spaced out" want "spaced out"
+PASS T1e blank prompt falls back — got "New conversation" want "New conversation"
+PASS T1f exactly-48 prompt is not truncated — got 48 want 48
+PASS T1g newlines fold into spaces — got "line one line two" want "line one line two"
+PASS T2a pinned outranks a much newer chat — got "p" want "p"
+PASS T2b unpinned sort updatedAt descending — got "f,m,s" want "f,m,s"
+PASS T2c ranking does not mutate its input — got "m,s,f,p" want "m,s,f,p"
+PASS T2d equal timestamps are stable (source order wins) — got "t1,t2" want "t1,t2"
+PASS T2e empty list ranks to empty — got 0 want 0
+PASS T3a same-day timestamp is today — got "today" want "today"
+PASS T3b calendar yesterday is yesterday even inside 24h — got "yesterday" want "yesterday"
+PASS T3c three days ago is this week — got "week" want "week"
+PASS T3d ten days ago is older — got "older" want "older"
+PASS T3e six days ago is still this week — got "week" want "week"
+PASS T3f future timestamp is today — got "today" want "today"
+PASS T3g unparseable timestamp is older — got "older" want "older"
+PASS T4a term found only in messages[1].content matches — got true want true
+PASS T4b term found only in messages[0].content matches — got true want true
+PASS T4c term in the title matches — got true want true
+PASS T4d match is case-insensitive — got true want true
+PASS T4e unrelated term does not match — got false want false
+PASS T4f empty term matches nothing (caller skips searching) — got false want false
+PASS T4g archived is the caller's business, not the matcher's — got true want true
+PASS T4h search hits both the title match and the body match — got "b,t" want "b,t"
+PASS T4i body-only hit carries a snippet — "Summarize the churn report"
+PASS T4j snippet contains the matched term — Summarize the churn report
+PASS T4k title hit needs no snippet — got undefined want undefined
+PASS T4l body hit ranked by recency, not relevance order — got "b" want "b"
+PASS T4m blank term returns the whole ranked list — got 3 want 3
+PASS T4n search does not mutate its input — got "b,t,n" want "b,t,n"
+UNIT-QUERY: 33/33 pass

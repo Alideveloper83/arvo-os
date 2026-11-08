@@ -4,7 +4,14 @@ import { toast } from "sonner";
 import { readJSON, storageKeys } from "@/infrastructure/persistence";
 import { useIdentity } from "@/shared/hooks/use-identity";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
-import { useHomeComposition, useProjectSnapshots } from "@/app/read-models";
+import {
+  conversationWorkPath,
+  deriveTitle,
+  suggestProject,
+  useAssignableProjects,
+  useHomeComposition,
+  useProjectSnapshots,
+} from "@/app/read-models";
 import { createConversation, stagePromptHandoff } from "@/domains/workspace";
 import type { InsightItem } from "../types/home.types";
 
@@ -16,6 +23,12 @@ import type { InsightItem } from "../types/home.types";
  * Home-owned persisted state is the "reviewed" mark on agent events. The
  * composer writes into the Workspace conversation store (a real new chat) and
  * hands the reply over to the Workspace thread.
+ *
+ * The composer's project scope is Home's own decision to make and is
+ * deliberately not persisted: it lives in this component for as long as the
+ * draft does, and the chat it creates is the first place the choice is written
+ * down. Projects supplies the matching rule through the read model; which
+ * project a prompt suggests, and whether the user accepts it, is settled here.
  */
 export function useHomeState() {
   const navigate = useNavigate();
@@ -23,8 +36,6 @@ export function useHomeState() {
   const name = fullName.split(" ")[0] || "Alex";
 
   const [prompt, setPrompt] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const [files, setFiles] = useState<string[]>([]);
   const [today, setToday] = useState("");
   const [insightIdx, setInsightIdx] = useState(0);
   const [reviewed, setReviewed] = usePersistedState<string[]>(storageKeys.home.reviewed, []);
@@ -32,7 +43,20 @@ export function useHomeState() {
 
   const home = useHomeComposition();
   const snapshots = useProjectSnapshots();
+  const assignable = useAssignableProjects();
   const w = home.workload;
+
+  // Composer scope: the one source of truth for which project the next chat is
+  // filed under. The matcher only *offers* — a suggestion is derived from the
+  // prompt on every keystroke and is never stored, so nothing outlives this
+  // composer session. As soon as the user touches the control, `picked` owns the
+  // scope and no automatic result may displace it; clearing is a pick with no
+  // project, which is why it sticks instead of bouncing back to the suggestion.
+  const suggestionId = useMemo(() => suggestProject(prompt, assignable), [prompt, assignable]);
+  const [picked, setPicked] = useState<{ projectId?: string } | null>(null);
+  const scopeProjectId = picked ? picked.projectId : suggestionId;
+  const scopeSuggested = picked === null && !!suggestionId;
+  const selectScope = (projectId?: string) => setPicked({ projectId });
 
   // Client-only date string (avoids SSR/client locale hydration mismatch)
   useEffect(() => {
@@ -108,18 +132,25 @@ export function useHomeState() {
   const submit = () => {
     const text = prompt.trim();
     if (!text) return;
+    // The scope decided in this composer is written into the chat *as it is
+    // created* — not applied afterwards, so a routed chat is never briefly
+    // Unassigned and a refused write cannot leave the two disagreeing. The
+    // denormalised name travels with the id because the global rail labels a
+    // chat from the pair, and the id alone would not survive a rename.
+    const project = assignable.find((p) => p.id === scopeProjectId);
     // Real handoff: the prompt becomes a persisted user message in a new chat and
     // the Workspace thread takes it from here — nothing is left on this screen.
     const created = createConversation({
-      title: text.length > 48 ? `${text.slice(0, 47).trimEnd()}…` : text,
-      model: readJSON(storageKeys.settings.defaultModel, "Claude Sonnet 4"),
+      title: deriveTitle(text),
+      model: readJSON<string | undefined>(storageKeys.settings.defaultModel, undefined),
+      projectId: project?.id,
+      project: project?.name,
       messages: [
         {
           id: crypto.randomUUID(),
           role: "user",
           content: text,
           createdAt: new Date().toISOString(),
-          attachments: files.length ? files.map((name) => ({ name, size: "", type: "file" })) : undefined,
         },
       ],
     });
@@ -129,7 +160,9 @@ export function useHomeState() {
     }
     stagePromptHandoff({ conversationId: created.id, text });
     toast.success("Conversation started");
-    navigate({ to: "/workspace", hash: created.id });
+    // A scoped chat opens in its own project's Workspace, so the thread it lands
+    // in already holds that project's context and no other.
+    navigate({ to: conversationWorkPath(created), hash: created.id });
   };
 
   const applyQuickAction = (p: string) => {
@@ -141,17 +174,6 @@ export function useHomeState() {
       el.setSelectionRange(el.value.length, el.value.length);
     });
   };
-
-  const onDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    const dropped = Array.from(e.dataTransfer.files).map((f) => f.name);
-    if (!dropped.length) return;
-    setFiles((prev) => [...prev, ...dropped].slice(0, 4));
-    toast.success(`${dropped.length} file${dropped.length > 1 ? "s" : ""} attached`);
-  };
-
-  const removeFile = (i: number) => setFiles((prev) => prev.filter((_, idx) => idx !== i));
 
   const toggleReviewed = (id: string) => {
     const isReviewed = reviewed.includes(id);
@@ -167,14 +189,13 @@ export function useHomeState() {
     statusChips,
     prompt,
     setPrompt,
-    files,
-    removeFile,
-    dragging,
-    setDragging,
-    onDrop,
     submit,
     applyQuickAction,
     taRef,
+    scopeProjects: assignable,
+    scopeProjectId,
+    scopeSuggested,
+    selectScope,
     continueWorking,
     recentlyOpened,
     workload: w,

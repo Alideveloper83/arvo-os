@@ -1,0 +1,10 @@
+warning: in the working copy of 'scratch-qa/suite-d.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scratch-qa/suite-j-workspace.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scratch-qa/suite-k-batch2.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scratch-qa/suite-l-sprint.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scratch-qa/suite-r-interrupt.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/layouts/components/ShellContextMenu.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/domains/projects/components/ProjectShell.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/domains/workspace/components/ConversationRow.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/domains/workspace/components/ConversationSidebar.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/domains/workspace/state/conversation-store.ts', LF will be replaced by CRLF the next time Git touches it
