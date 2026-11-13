@@ -54,9 +54,10 @@ export function useCommandPalette() {
     () => new Map(recentChats.map((c) => [`chat-${c.id}`, c])),
     [recentChats],
   );
-  const newProject = () => {
+  const newProject = async () => {
     const draft = newProjectDraft();
-    return saveProject(draft) ? draft : null;
+    const result = await saveProject(draft);
+    return result.ok ? draft : null;
   };
 
   const items: PaletteItem[] = useMemo(

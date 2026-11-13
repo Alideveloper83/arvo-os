@@ -34,8 +34,16 @@ try {
   await s.goto(`${APP}/projects`);
   await s.hydrated();
   await s.injectHelpers();
-  const st1 = JSON.parse(await s.ev(`localStorage.getItem("arvo:project-registry")`));
-  t("A1 unified key created on first load", st1 && st1.version === 1);
+  // Task 001B: legacy migration is gated behind explicit tab reconciliation.
+  await s.wait(`!!document.querySelector('input[type="checkbox"]')`, 8000);
+  await s.ev(`document.querySelector('input[type="checkbox"]').click(); true`);
+  await s.wait(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Start upgrade'));return b&&!b.disabled;})()`, 4000);
+  await s.ev(`[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Start upgrade')).click(); true`);
+  await s.wait(`document.body.innerText.includes('Storage upgraded')`, 8000);
+  await s.ev(`[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Continue').click(); true`);
+  await s.wait(`!document.body.innerText.includes('Storage upgraded')`, 6000);
+  const st1 = JSON.parse(await s.ev(`localStorage.getItem("arvo:project-registry:v2")`));
+  t("A1 versioned authoritative key created by migration", st1 && st1.version === 2);
   const p1 = st1?.projects.find((p) => p.id === "qa-p1");
   const p2 = st1?.projects.find((p) => p.id === "qa-p2");
   t("A2 v1 metas adopted (2 projects)", st1?.projects.length === 2 && p1?.name === "QA Legacy One");
@@ -48,11 +56,11 @@ try {
   t("A9 migrated projects visible in grid", !!(await s.wait(`document.body.innerText.includes("QA Legacy One")`, 6000).catch(() => false)));
 
   // ---------- Group B: reload restore — no duplication, deleted stays deleted ----------
-  const before = await s.ev(`localStorage.getItem("arvo:project-registry")`);
+  const before = await s.ev(`localStorage.getItem("arvo:project-registry:v2")`);
   await s.reload();
   await s.hydrated();
   await s.injectHelpers();
-  const after = await s.ev(`localStorage.getItem("arvo:project-registry")`);
+  const after = await s.ev(`localStorage.getItem("arvo:project-registry:v2")`);
   const bj = JSON.parse(before), aj = JSON.parse(after);
   t("B1 reload does not duplicate projects", aj.projects.length === bj.projects.length);
   t("B2 reload does not duplicate entities", aj.projects.every((p, i) =>
@@ -98,7 +106,7 @@ try {
   }
   await s.reload();
   await s.hydrated(); await s.injectHelpers();
-  const st3 = JSON.parse(await s.ev(`localStorage.getItem("arvo:project-registry")`));
+  const st3 = JSON.parse(await s.ev(`localStorage.getItem("arvo:project-registry:v2")`));
   t("B6 deleted project NOT resurrected on reload", st3.projects.length === 1 && !st3.projects.some((p) => p.id === "qa-p2"));
   t("B7 deleted project's entities preserved as orphans", !!st3.orphans.documents.some((d) => d.id === "qk1"));
 

@@ -17,7 +17,7 @@ export function NotificationRow({ n, onOpen }: { n: Notification; onOpen: (n: No
           <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground leading-snug">{n.description}</p>
-        <p className="mt-1 text-[10px] text-muted-foreground">{n.taskCompletion ? "Local activity" : "Illustrative sample"}</p>
+        <p className="mt-1 text-[10px] text-muted-foreground">{n.taskCompletion ? "Local activity" : "No corresponding event"}</p>
       </div>
       {!n.read && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
     </button>

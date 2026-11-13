@@ -6,7 +6,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Brain, CheckSquare, FileText, Database, AlertTriangle } from "lucide-react";
 import { useProjectSnapshot } from "@/app/read-models";
-import { memory, memoryDetails } from "../data/builder.mock";
+import { memory, memoryDetails } from "../data/builder-config";
 import { SidePanel } from "./SidePanel";
 import type { BuilderState } from "../hooks/useBuilderState";
 

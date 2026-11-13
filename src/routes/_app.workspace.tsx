@@ -4,7 +4,7 @@ import { WorkspaceScreen } from "@/domains/workspace";
 export const Route = createFileRoute("/_app/workspace")({
   head: () => {
     const description =
-      "Your saved chats, kept in this browser. Replies are local canned text — no model is connected.";
+      "Your saved chats, kept in this browser. AI replies are unavailable until a provider is connected.";
     return {
       meta: [
         { title: "Workspace — Arvo" },

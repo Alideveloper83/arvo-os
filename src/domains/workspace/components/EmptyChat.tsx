@@ -1,4 +1,4 @@
-import { EXAMPLE_PROMPTS } from "../data/workspace.mock";
+import { EXAMPLE_PROMPTS } from "../data/workspace-config";
 
 /**
  * An empty thread. The prompts below are examples, not actions: choosing one puts

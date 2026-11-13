@@ -175,7 +175,7 @@ export function ContextPanel({
       <ScrollArea className="flex-1">
         <div className="py-1">
           <IDESection section="runtime" icon={Cpu} label="Runtime" defaultOpen>
-            <KV k="Replies" v="Demo · local canned text" />
+            <KV k="Replies" v="Unavailable · no model connected" />
             <KV k="Model" v="None connected" unavailable />
             <KV k="Tokens" v="Not measured" unavailable />
             <KV k="Latency" v="Not measured" unavailable />

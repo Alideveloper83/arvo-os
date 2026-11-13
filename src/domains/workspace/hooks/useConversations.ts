@@ -3,13 +3,12 @@ import { useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { readJSON, storageKeys } from "@/infrastructure/persistence";
 import {
-  abandonReply, beginExchange, beginReply, cancelReply, completeReply, createConversation, dropReply,
+  abandonReply, appendUserMessage, cancelReply, createConversation, dropReply,
   getConversations, getServerConversations, resetReplyForRetry, setMessageFeedback,
-  stagePromptHandoff, streamReplyContent, subscribeConversations, takePromptHandoff,
+  stagePromptHandoff, subscribeConversations, takePromptHandoff,
 } from "../state/conversation-store";
 import { findProject } from "@/app/read-models";
 import { deriveTitle, DRAFT_CHAT_ID } from "../utils/conversation-query";
-import { mockAIReply } from "../utils/workspace.utils";
 import type { Conversation, Message, MessageFeedback } from "../types/workspace.types";
 
 const FAIL = "Couldn't save — browser storage is full or blocked.";
@@ -131,31 +130,10 @@ export function useConversations(projectId?: string, draftProjectId?: string) {
 
   const stream = useRef<Stream | null>(null);
 
-  /** Mock token stream: memory-only ticks, one persisted commit at the end. */
+  /** No provider is connected; this remains a compatibility seam only. */
   const startStream = (conversationId: string, replyId: string, userText: string, fromHandoff = false) => {
-    const state: Stream = {
-      timer: 0, conversationId, replyId, userText, fromHandoff,
-      full: mockAIReply(userText), index: 0, partial: "",
-    };
-    stream.current = state;
-    const tick = () => {
-      if (stream.current !== state) return;
-      // ~45 chars/second: readable typewriter pacing, and a window long enough
-      // for the request to actually be cancellable.
-      state.index = Math.min(state.full.length, state.index + 1 + Math.floor(Math.random() * 3));
-      state.partial = state.full.slice(0, state.index);
-      if (state.index < state.full.length) {
-        streamReplyContent(conversationId, replyId, state.partial);
-        state.timer = window.setTimeout(tick, 45);
-        return;
-      }
-      stream.current = null;
-      if (!completeReply(conversationId, replyId, state.full)) {
-        abandonReply(conversationId, replyId);
-        toast.error(FAIL);
-      }
-    };
-    state.timer = window.setTimeout(tick, 200);
+    void conversationId; void replyId; void userText; void fromHandoff;
+    toast("AI execution is unavailable; no response was generated.");
   };
 
   /**
@@ -189,21 +167,17 @@ export function useConversations(projectId?: string, draftProjectId?: string) {
     }
     const conversationId = target.id;
     const now = new Date().toISOString();
-    const userMsg: Message = { id: crypto.randomUUID(), role: "user", content: text, createdAt: now };
-    const replyId = crypto.randomUUID();
-    if (!beginExchange(conversationId, userMsg, { id: replyId, role: "assistant", content: "", createdAt: now })) {
+    const userMsg: Message = { id: crypto.randomUUID(), origin: "user", role: "user", content: text, createdAt: now };
+    if (!appendUserMessage(conversationId, userMsg)) {
       toast.error(FAIL);
       return false;
     }
-    startStream(conversationId, replyId, text);
     return true;
   };
 
   const retryReply = (conversationId: string, replyId: string, userText: string) => {
-    if (stream.current) return;
-    if (!userText) return;
-    if (!resetReplyForRetry(conversationId, replyId)) return;
-    startStream(conversationId, replyId, userText);
+    void conversationId; void replyId; void userText;
+    toast("AI execution is unavailable; retry was not sent.");
   };
 
   const stopStream = () => endStream(stream, "stop");
@@ -224,10 +198,7 @@ export function useConversations(projectId?: string, draftProjectId?: string) {
   useEffect(() => {
     const staged = takePromptHandoff();
     if (!staged) return;
-    const replyId = crypto.randomUUID();
-    const placeholder: Message = { id: replyId, role: "assistant", content: "", createdAt: new Date().toISOString() };
-    if (!beginReply(staged.conversationId, placeholder)) return;
-    startStream(staged.conversationId, replyId, staged.text, true);
+    toast("AI execution is unavailable; the prompt was not sent.");
   }, []);
 
   // Navigating away mid-reply must not leave a phantom in-flight message behind.

@@ -32,6 +32,7 @@ export function createAgent(agents: Agent[], draft: AgentDraft): Agent[] {
   const stamp = new Date().toISOString();
   const agent: Agent = {
     id: newAgentId(),
+    origin: "user",
     name: draft.name.trim(),
     description: draft.description?.trim() ?? "",
     scope: draft.scope,

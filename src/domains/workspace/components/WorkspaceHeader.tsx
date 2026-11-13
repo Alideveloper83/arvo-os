@@ -43,12 +43,12 @@ export function WorkspaceHeader({
           no model or mode to choose. The thread and composer say the same. */}
       <span
         data-slot="demo-badge"
-        title="Replies are generated in this browser from canned text. No model is connected."
+        title="Replies are unavailable because no model is connected."
         className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-1 text-[10px] font-medium text-muted-foreground"
       >
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
-        <span className="hidden sm:inline">Demo replies · local canned text</span>
-        <span className="sm:hidden">Demo replies</span>
+        <span className="hidden sm:inline">AI unavailable · no model connected</span>
+        <span className="sm:hidden">AI unavailable</span>
       </span>
 
       <div className="min-w-0 flex items-center gap-1.5 flex-1">

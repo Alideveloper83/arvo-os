@@ -39,6 +39,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSkillsRouteImport } from './routes/_app.skills'
 import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as AppWorkspaceRouteImport } from './routes/_app.workspace'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as OnboardingAiSetupRouteImport } from './routes/onboarding/ai-setup'
 import { Route as OnboardingCompleteRouteImport } from './routes/onboarding/complete'
 import { Route as OnboardingConnectToolsRouteImport } from './routes/onboarding/connect-tools'
@@ -203,6 +204,11 @@ const AppWorkspaceRoute = AppWorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => AppRoute,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingAiSetupRoute = OnboardingAiSetupRouteImport.update({
   id: '/ai-setup',
   path: '/ai-setup',
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/skills': typeof AppSkillsRoute
   '/tasks': typeof AppTasksRoute
   '/workspace': typeof AppWorkspaceRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/onboarding/ai-setup': typeof OnboardingAiSetupRoute
   '/onboarding/complete': typeof OnboardingCompleteRoute
   '/onboarding/connect-tools': typeof OnboardingConnectToolsRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByTo {
   '/skills': typeof AppSkillsRoute
   '/tasks': typeof AppTasksRoute
   '/workspace': typeof AppWorkspaceRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/onboarding/ai-setup': typeof OnboardingAiSetupRoute
   '/onboarding/complete': typeof OnboardingCompleteRoute
   '/onboarding/connect-tools': typeof OnboardingConnectToolsRoute
@@ -383,6 +391,7 @@ export interface FileRoutesById {
   '/_app/skills': typeof AppSkillsRoute
   '/_app/tasks': typeof AppTasksRoute
   '/_app/workspace': typeof AppWorkspaceRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/onboarding/ai-setup': typeof OnboardingAiSetupRoute
   '/onboarding/complete': typeof OnboardingCompleteRoute
   '/onboarding/connect-tools': typeof OnboardingConnectToolsRoute
@@ -428,6 +437,7 @@ export interface FileRouteTypes {
     | '/skills'
     | '/tasks'
     | '/workspace'
+    | '/auth/callback'
     | '/onboarding/ai-setup'
     | '/onboarding/complete'
     | '/onboarding/connect-tools'
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
     | '/skills'
     | '/tasks'
     | '/workspace'
+    | '/auth/callback'
     | '/onboarding/ai-setup'
     | '/onboarding/complete'
     | '/onboarding/connect-tools'
@@ -515,6 +526,7 @@ export interface FileRouteTypes {
     | '/_app/skills'
     | '/_app/tasks'
     | '/_app/workspace'
+    | '/auth/callback'
     | '/onboarding/ai-setup'
     | '/onboarding/complete'
     | '/onboarding/connect-tools'
@@ -542,6 +554,7 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 
@@ -757,6 +770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspaceRouteImport
       parentRoute: typeof AppRoute
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/ai-setup': {
       id: '/onboarding/ai-setup'
       path: '/ai-setup'
@@ -944,6 +964,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
 }
 export const routeTree = rootRouteImport

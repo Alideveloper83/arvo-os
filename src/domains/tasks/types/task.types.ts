@@ -1,3 +1,5 @@
+import type { ProjectOwnedRecord, UserOwnedRecord } from "@/shared/types/record-contract";
+
 export const TASK_STATUSES = ["BACKLOG", "TODO", "IN_PROGRESS", "REVIEW", "DONE"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
@@ -11,6 +13,7 @@ export type TaskPriority = (typeof TASK_PRIORITIES)[number];
  */
 export interface Task {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   projectId: string;
   title: string;
   description: string;
@@ -26,6 +29,9 @@ export interface Task {
   order: number;
   parentTaskId?: string;
 }
+
+/** Production task contract; the legacy task shape remains migration input. */
+export type TaskRecord = Task & UserOwnedRecord & ProjectOwnedRecord;
 
 export interface TaskDraft {
   projectId: string;

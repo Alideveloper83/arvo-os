@@ -68,7 +68,7 @@ const clickMenu = async (exact) => {
 const menuItems = () => s.ev(`(()=>[...document.querySelectorAll('[role=menuitem],[role=menuitemcheckbox]')]
   .filter(e=>e.getBoundingClientRect().width>0).map(e=>e.textContent.trim()))()`);
 
-const reg = () => s.ev(`JSON.parse(localStorage.getItem('arvo:project-registry')||'null')`);
+const reg = () => s.ev(`JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null')`);
 const findProj = async (name) => (await reg()).projects.find((p) => p.name === name);
 const names = async () => (await reg()).projects.map((p) => p.name);
 const toastText = () => s.ev(`[...document.querySelectorAll('[data-sonner-toast]')].map(t=>t.textContent).join(' | ')`);
@@ -120,7 +120,7 @@ const openSettings = async () => {
 
 try {
   // Deterministic start.
-  await s.ev(`localStorage.removeItem('arvo:project-registry'); localStorage.removeItem('arvo:conversations'); true`);
+  await s.ev(`localStorage.removeItem('arvo:project-registry:v2'); localStorage.removeItem('arvo:project-registry:v2:cutover'); localStorage.removeItem('arvo:conversations'); true`);
   await s.reload();
   s.consoleErrors.length = 0;
 
@@ -179,18 +179,20 @@ try {
   await s.ev(`window.__qa.setInput(document.querySelector('#ps-name'),'QA Nav Alpha Ed')`);
   ok("C5e save enabled when dirty", await s.wait(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Save changes');return b&&!b.disabled;})()`, 3000).catch(() => false));
   await clickWhere(btn("Save changes", true), "Save (rename)");
-  ok("C5f rename persisted", await s.wait(`(()=>!!(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).find(p=>p.name==='QA Nav Alpha Ed'))()`, 5000).catch(() => false));
+  ok("C5f rename persisted", await s.wait(`(()=>!!(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(p=>p.name==='QA Nav Alpha Ed'))()`, 5000).catch(() => false));
   ok("C5g toast on save", /Project updated/.test(await toastText()));
 
   const iconIdx = await s.ev(`Math.min(2, document.querySelectorAll('button[aria-label^="Icon "]').length - 1)`);
   const newIcon = await s.ev(`document.querySelectorAll('button[aria-label^="Icon "]')[${iconIdx}]?.getAttribute('aria-label').slice(5)`);
   await clickWhere(`document.querySelectorAll('button[aria-label^="Icon "]')[${iconIdx}]`, "icon picker");
   await clickWhere(btn("Save changes", true), "Save (icon)");
+  await s.wait(`(()=>{const p=(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(x=>x.name==='QA Nav Alpha Ed');return p&&p.icon===${JSON.stringify(newIcon)};})()`, 5000).catch(() => false);
   ok("C5h icon persisted", (await findProj("QA Nav Alpha Ed"))?.icon === newIcon, newIcon ?? "?");
 
   const aiBefore = (await findProj("QA Nav Alpha Ed"))?.aiActive;
   await clickWhere(`document.querySelector('button[role="switch"]')`, "AI switch");
   await clickWhere(btn("Save changes", true), "Save (AI)");
+  await s.wait(`(()=>{const p=(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(x=>x.name==='QA Nav Alpha Ed');return p&&p.aiActive===${JSON.stringify(!aiBefore)};})()`, 5000).catch(() => false);
   const aiAfter = (await findProj("QA Nav Alpha Ed"))?.aiActive;
   ok("C5i AI toggle persisted", aiAfter === !aiBefore, `${aiBefore}->${aiAfter}`);
 
@@ -207,8 +209,10 @@ try {
 
   // ── C6: archive + delete from Settings danger zone ───────────────
   await clickWhere(btn("Archive", true), "Archive (settings)");
+  await s.wait(`(()=>{const p=(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(x=>x.name==='QA Nav Alpha Ed');return p&&p.archived===true;})()`, 5000).catch(() => false);
   ok("C6a archive via settings", (await findProj("QA Nav Alpha Ed"))?.archived === true);
   await clickWhere(btn("Unarchive", true), "Unarchive (settings)");
+  await s.wait(`(()=>{const p=(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(x=>x.name==='QA Nav Alpha Ed');return p&&p.archived===false;})()`, 5000).catch(() => false);
   ok("C6b unarchive via settings", (await findProj("QA Nav Alpha Ed"))?.archived === false);
   await clickWhere(btn("Delete project", true), "Delete (settings)");
   await s.wait(`(()=>!!document.querySelector('[role=alertdialog]'))()`, 5000);
@@ -224,7 +228,7 @@ try {
   await clickMenu("Delete");
   await s.wait(`(()=>!!document.querySelector('[role=alertdialog]'))()`, 5000);
   await clickWhere(`[...document.querySelectorAll('[role=alertdialog] button')].find(b=>/Delete project/.test(b.textContent))`, "confirm delete");
-  await s.wait(`(()=>!(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).some(p=>p.name==='QA Nav Alpha Ed'))()`, 5000);
+  await s.wait(`(()=>!(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).some(p=>p.name==='QA Nav Alpha Ed'))()`, 5000);
   const n6b = await names();
   ok("C6d alpha deleted, unrelated data kept", !n6b.includes("QA Nav Alpha Ed") && n6b.includes("Arvo Platform"), n6b.join(","));
 
@@ -235,7 +239,7 @@ try {
   await s.wait(`(${leafEl("QA Cap Bravo")}) !== null`, 8000);
   await s.ev(`window.__qaOrigSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){
-      if (k === 'arvo:project-registry') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      if (k === 'arvo:project-registry:v2') throw new DOMException('quota exceeded', 'QuotaExceededError');
       return window.__qaOrigSetItem.call(this, k, v);
     }; true`);
   await openCtxOn("QA Cap Bravo");
@@ -247,12 +251,18 @@ try {
   ok("C7d quota abort stays console-clean", cleanErrs().length === 0, cleanErrs()[0]?.slice(0, 200) ?? "");
 
   // ── C8: malformed storage boots safely ───────────────────────────
-  await s.ev(`localStorage.setItem('arvo:project-registry','{{{ definitely not json'); true`);
+  // Task 001B contract: a corrupt authoritative registry is preserved and shows
+  // recovery — it is never silently re-seeded (the old reseed assertion is
+  // replaced by the stronger preservation guarantee, not weakened).
+  await s.ev(`localStorage.setItem('arvo:project-registry:v2','{{{ definitely not json'); true`);
   await s.goto(`${BASE}/projects`);
-  const afterBroken = await reg();
-  ok("C8a broken registry re-seeded", Array.isArray(afterBroken?.projects) && afterBroken.version === 1 && afterBroken.projects.length >= 1,
-    `${afterBroken?.projects?.length} projects`);
-  ok("C8b grid renders after corruption", await s.wait(`(()=>document.body.innerText.includes('Projects'))()`, 6000).catch(() => false));
+  ok("C8a corrupt registry shows recovery, not a reseed", await s.wait(`(()=>/damaged|could not be read|Recovery/i.test(document.body.innerText))()`, 6000).catch(() => false));
+  const brokenRaw = await s.ev(`localStorage.getItem('arvo:project-registry:v2')`);
+  ok("C8b corrupt bytes preserved and never seeded over", brokenRaw === '{{{ definitely not json' && !brokenRaw.includes('"version":2'), brokenRaw);
+  // Restore a clean registry so the separate conversation-resilience checks render.
+  await s.ev(`localStorage.removeItem('arvo:project-registry:v2'); localStorage.removeItem('arvo:project-registry:v2:cutover'); true`);
+  await s.goto(`${BASE}/projects`);
+  await s.wait(`(()=>{const r=JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null');return !!r&&r.version===2;})()`, 10000);
 
   await s.ev(`localStorage.setItem('arvo:conversations','~~~not json~~~'); true`);
   await s.goto(`${BASE}/workspace`);

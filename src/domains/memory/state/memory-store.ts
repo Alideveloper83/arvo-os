@@ -41,6 +41,7 @@ export function createMemory(items: MemoryItem[], draft: MemoryDraft): MemoryIte
   const stamp = new Date().toISOString();
   const item: MemoryItem = {
     id: newMemoryId(),
+    origin: "user",
     projectId: draft.projectId,
     title: draft.title.trim(),
     content: draft.content.trim(),

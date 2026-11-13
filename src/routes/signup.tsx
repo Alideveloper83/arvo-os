@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -6,11 +6,18 @@ import { Label } from "@/shared/ui/label";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Separator } from "@/shared/ui/separator";
 import { AuthShell, OAuthButtons } from "@/shared/components/auth-shell";
-import { auth, sleep } from "@/infrastructure/auth";
+import { getSupabaseAuth } from "@/infrastructure/auth";
+import { providerErrorMessage } from "@/infrastructure/auth/auth-redirect";
+import { safeAuthDestination } from "@/infrastructure/auth/auth-redirect";
 import { toast } from "sonner";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/signup")({
+  validateSearch: (search: Record<string, unknown>): { next?: string } => ({ next: safeAuthDestination(typeof search.next === "string" ? search.next : "/home") }),
+  beforeLoad: async () => {
+    const result = await getSupabaseAuth().getSession();
+    if (result.ok && result.value) throw redirect({ to: "/home" });
+  },
   head: () => ({ meta: [{ title: "Sign up — Arvo" }] }),
   component: SignupPage,
 });
@@ -28,6 +35,7 @@ const strengthColor = ["bg-destructive", "bg-destructive", "bg-warning", "bg-pri
 
 function SignupPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +44,7 @@ function SignupPage() {
   const [show, setShow] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const [pendingConfirmation, setPendingConfirmation] = useState(false);
 
   const score = useMemo(() => strength(password), [password]);
 
@@ -56,11 +65,26 @@ function SignupPage() {
     ev.preventDefault();
     if (!validate()) return;
     setLoading(true);
-    await sleep(900);
-    auth.signUp(email, name);
-    toast.success("Local demo account created", { description: "No email sent. Continue to simulate verification." });
+    let result;
+    try {
+      result = await getSupabaseAuth().signUp(email, password, name);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Authentication is not configured.");
+      setLoading(false);
+      return;
+    }
+    if (!result.ok) {
+      toast.error(providerErrorMessage(result.error.message));
+      setLoading(false);
+      return;
+    }
     setLoading(false);
-    navigate({ to: "/verify-email" });
+    if (!result.value) {
+      setPendingConfirmation(true);
+      return;
+    }
+    toast.success("Account created");
+    navigate({ to: next ?? "/home" as "/home" });
   };
 
   return (
@@ -69,7 +93,14 @@ function SignupPage() {
       subtitle="Create a local demo account. No email will be sent; verification is simulated."
       footer={<>Already have one? <Link to="/login" className="text-foreground hover:underline">Sign in</Link></>}
     >
-      <OAuthButtons disabled={loading} />
+      {pendingConfirmation && (
+        <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm" role="status">
+          <p className="font-medium">Check your email to confirm your account.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Your account is not treated as verified until Supabase confirms the email.</p>
+          <Link to="/verify-email" className="mt-2 inline-block text-xs text-foreground underline">Open verification help</Link>
+        </div>
+      )}
+      <OAuthButtons disabled={loading} onError={(message) => toast.error(providerErrorMessage(message))} />
 
       <div className="my-6 flex items-center gap-3">
         <Separator className="flex-1" />
@@ -123,7 +154,7 @@ function SignupPage() {
         {errors.terms && <p className="text-[11px] text-destructive">{errors.terms}</p>}
 
         <Button type="submit" disabled={loading} className="w-full h-10 gap-2 mt-2">
-          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating local demo account…</> : <>Create local demo account <ArrowRight className="h-4 w-4" /></>}
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating account…</> : <>Create account <ArrowRight className="h-4 w-4" /></>}
         </Button>
       </form>
     </AuthShell>

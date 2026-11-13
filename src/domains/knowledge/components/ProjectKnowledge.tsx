@@ -101,15 +101,13 @@ export function ProjectKnowledge({ projectId }: { projectId: string }) {
     setCreating(false);
   };
 
-  const handleSubmit = (draft: KnowledgeDraft) => {
-    if (editingItem) board.update(editingItem.id, draft);
-    else board.create(draft);
-    closeDialog();
+  const handleSubmit = async (draft: KnowledgeDraft) => {
+    const saved = editingItem ? await board.update(editingItem.id, draft) : await board.create(draft);
+    if (saved) closeDialog();
   };
 
-  const removeItem = (id: string) => {
-    board.remove(id);
-    if (detailId === id) setDetailId(null);
+  const removeItem = async (id: string) => {
+    if (await board.remove(id) && detailId === id) setDetailId(null);
   };
 
   const exploreConcept = (node: GraphNode) => {

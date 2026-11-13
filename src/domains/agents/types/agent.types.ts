@@ -1,3 +1,5 @@
+import type { UserOwnedRecord } from "@/shared/types/record-contract";
+
 export const AGENT_STATUSES = ["active", "idle", "paused", "draft"] as const;
 export type AgentStatus = (typeof AGENT_STATUSES)[number];
 
@@ -30,6 +32,7 @@ export interface AgentActivityEntry {
  */
 export interface Agent {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   name: string;
   description: string;
   scope: AgentScope;
@@ -50,6 +53,9 @@ export interface Agent {
   /** ISO stamp of the last observed work; absent means never run. */
   lastActiveAt?: string;
 }
+
+/** Production agent configuration contract; execution remains deferred. */
+export type AgentRecord = Agent & UserOwnedRecord;
 
 export interface AgentDraft {
   name: string;

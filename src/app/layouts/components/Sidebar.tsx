@@ -13,7 +13,7 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/shared/ui/dropdown-menu";
 import { Link } from "@tanstack/react-router";
-import { newProjectDraft, saveProject } from "@/domains/projects";
+import { newProjectDraft, saveProject, writeFailureMessage } from "@/domains/projects";
 import type { Project } from "@/domains/projects";
 import { SidebarNav } from "./SidebarNav";
 import { ProjectGroups } from "./ProjectGroups";
@@ -52,13 +52,14 @@ export function AppSidebar() {
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Create</DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={() => {
+                onClick={async () => {
                   const project = newProjectDraft();
-                  if (saveProject(project)) {
+                  const result = await saveProject(project);
+                  if (result.ok) {
                     toast.success("Project created");
                     navigate({ to: "/projects" });
                   } else {
-                    toast.error("Couldn't save — browser storage is full or blocked.");
+                    toast.error(writeFailureMessage(result.reason));
                   }
                 }}
               >

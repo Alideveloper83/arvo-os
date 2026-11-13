@@ -13,7 +13,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
 import { PROJECT_ICONS } from "../data/project-icons";
-import { removeProject, setArchived, updateProject } from "../state/project-store";
+import { removeProject, setArchived, updateProject, writeFailureMessage } from "../state/project-store";
 import { deleteImpactText } from "../hooks/useProjectActions";
 import type { ProjectRecord } from "../state/project-registry";
 import type { ProjectVisibility } from "../types/project.types";
@@ -36,6 +36,7 @@ export function ProjectSettings({ project, chatCount }: { project: ProjectRecord
   const [aiActive, setAiActive] = useState(project.aiActive);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setName(project.name);
@@ -55,28 +56,26 @@ export function ProjectSettings({ project, chatCount }: { project: ProjectRecord
     visibility !== (project.visibility ?? "private") ||
     aiActive !== project.aiActive;
 
-  const save = () => {
+  const save = async () => {
     const trimmed = name.trim();
     if (trimmed.length < 2) {
       setError("Name must be at least 2 characters");
       return;
     }
     const changed = trimmed !== project.name || description !== project.description || icon !== project.icon;
-    if (
-      updateProject(project.id, {
-        name: trimmed,
-        description: description.trim() || project.description,
-        icon,
-        category,
-        visibility,
-        aiActive,
-        ...(changed ? { updatedAt: "just now" } : {}),
-      })
-    ) {
-      toast.success("Project updated");
-    } else {
-      toast.error("Couldn't save — browser storage is full or blocked.");
-    }
+    setBusy(true);
+    const result = await updateProject(project.id, {
+      name: trimmed,
+      description: description.trim() || project.description,
+      icon,
+      category,
+      visibility,
+      aiActive,
+      ...(changed ? { updatedAt: "just now" } : {}),
+    });
+    setBusy(false);
+    if (result.ok) toast.success("Project updated");
+    else toast.error(writeFailureMessage(result.reason));
   };
 
   return (
@@ -154,7 +153,7 @@ export function ProjectSettings({ project, chatCount }: { project: ProjectRecord
             setAiActive(project.aiActive);
             setError(null);
           }}>Cancel</Button>
-          <Button size="sm" disabled={!dirty} onClick={save}>Save changes</Button>
+          <Button size="sm" disabled={!dirty || busy} onClick={save}>Save changes</Button>
         </div>
       </div>
 
@@ -165,10 +164,11 @@ export function ProjectSettings({ project, chatCount }: { project: ProjectRecord
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
+            onClick={async () => {
               const next = !project.archived;
-              if (setArchived(project.id, next)) toast.success(next ? `Archived ${project.name}` : `Restored ${project.name}`);
-              else toast.error("Couldn't save — browser storage is full or blocked.");
+              const result = await setArchived(project.id, next);
+              if (result.ok) toast.success(next ? `Archived ${project.name}` : `Restored ${project.name}`);
+              else toast.error(writeFailureMessage(result.reason));
             }}
           >
             {project.archived ? "Unarchive" : "Archive"}
@@ -197,12 +197,13 @@ export function ProjectSettings({ project, chatCount }: { project: ProjectRecord
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                if (removeProject(project.id)) {
+              onClick={async () => {
+                const result = await removeProject(project.id);
+                if (result.ok) {
                   toast.success(`Deleted ${project.name}`);
                   navigate({ to: "/projects" });
                 } else {
-                  toast.error("Couldn't delete — browser storage is full or blocked.");
+                  toast.error(writeFailureMessage(result.reason));
                 }
               }}
             >

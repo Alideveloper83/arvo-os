@@ -88,7 +88,7 @@ const dialogBtn = (src) => `(()=>{const d=document.querySelector('[role=dialog]'
   return [...d.querySelectorAll('button')].find(b=>b.getBoundingClientRect().width>0 &&
     new RegExp(${JSON.stringify(src)}).test(b.textContent.trim()));})()`;
 
-const reg = () => s.ev(`JSON.parse(localStorage.getItem('arvo:project-registry')||'null')`);
+const reg = () => s.ev(`JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null')`);
 const cleanErrs = () => s.appErrors();
 
 /** The Move control inside the row that shows this exact title. */
@@ -103,7 +103,7 @@ try {
      demo project, so the counterpart is injected here and the page is reloaded
      to pick it up (a same-document localStorage write fires no storage event). */
   await s.ev(`(() => {
-    const R = JSON.parse(localStorage.getItem('arvo:project-registry') || 'null');
+    const R = JSON.parse(localStorage.getItem('arvo:project-registry:v2') || 'null');
     if (!R || !R.projects) return false;
     if (R.projects.some(p => p.name === 'QA Orphan Target')) return true;
     const blank = Object.assign({}, R.projects[0], {
@@ -111,9 +111,8 @@ try {
       pinned: false, tasks: [], documents: [], memories: [], agents: [],
       sprints: [], milestones: [], integrations: [] });
     R.projects.push(blank);
-    localStorage.setItem('arvo:project-registry', JSON.stringify(R));
-    const rev = Number(localStorage.getItem('arvo:project-registry:rev') || '0');
-    localStorage.setItem('arvo:project-registry:rev', JSON.stringify(rev + 1));
+    R.revision = (R.revision || 0) + 1;
+    localStorage.setItem('arvo:project-registry:v2', JSON.stringify(R));
     return true; })()`);
   await s.goto(`${BASE}/projects`);
   await settle();
@@ -137,7 +136,7 @@ try {
     alertTxt.replace(/\s+/g, " ").slice(0, 160));
 
   await clickWhere(btn("Delete project"), "confirm delete");
-  await s.wait(`(()=>!(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).some(p=>p.name==='Arvo Platform'))()`, 6000);
+  await s.wait(`(()=>!(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).some(p=>p.name==='Arvo Platform'))()`, 6000);
   const after = await reg();
   const orphanCounts = {
     tasks: after.orphans.tasks.length,
@@ -177,7 +176,7 @@ try {
       !mid.orphans.documents.some((d) => d.title === orphanDocTitle),
       `in target=${!!target?.documents.some((d) => d.title === orphanDocTitle)} still orphan=${mid.orphans.documents.some((d) => d.title === orphanDocTitle)}`);
     await s.reload();
-    ok("I5c survives reload", await s.wait(`(()=>{const r=JSON.parse(localStorage.getItem('arvo:project-registry')||'{}');
+    ok("I5c survives reload", await s.wait(`(()=>{const r=JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}');
       const t=(r.projects||[]).find(p=>p.name===${JSON.stringify(movedTo)});
       return !!(t&&t.documents.some(d=>d.title===${JSON.stringify(orphanDocTitle)}))&&!(r.orphans?.documents||[]).some(d=>d.title===${JSON.stringify(orphanDocTitle)});})()`, 6000).catch(() => false));
     const p2 = (await reg()).projects.find((p) => p.name === movedTo);

@@ -123,8 +123,8 @@ export function ChatMessage({
         {/* Attribution is part of the text, not of the toolbar: whoever reads the
             reply sees where it came from, even while it is still arriving. */}
         {message.content && (
-          <p role="note" aria-label="Demo reply" className="text-[10px] text-muted-foreground">
-            Demo reply · local canned text — no model ran
+          <p role="note" aria-label="Assistant reply status" className="text-[10px] text-muted-foreground">
+            Assistant output is not connected to a model
           </p>
         )}
         {message.interrupted && (

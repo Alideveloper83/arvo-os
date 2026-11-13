@@ -7,7 +7,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { useProjectChatCount } from "@/app/read-models";
 import { ProjectEditDialog } from "../components/ProjectEditDialog";
-import { duplicateProject, findRecord, removeProject, setArchived, togglePin } from "../state/project-registry";
+import { duplicateProject, findRecord, removeProject, setArchived, togglePin, writeFailureMessage } from "../state/project-registry";
 import type { Project } from "../types/project.types";
 
 export type ProjectActions = {
@@ -61,7 +61,7 @@ export function useProjectActions(p: Project): ProjectActions {
   const record = findRecord(p.id);
   const chatCount = useProjectChatCount(p.id);
 
-  const fail = () => toast.error("Couldn't save — browser storage is full or blocked.");
+  const fail = (reason: Parameters<typeof writeFailureMessage>[0]) => toast.error(writeFailureMessage(reason));
 
   return {
     onOpen: () => navigate({ to: "/projects/$id", params: { id: p.id } }),
@@ -69,19 +69,21 @@ export function useProjectActions(p: Project): ProjectActions {
     onOpenWorkspace: () => navigate({ to: "/projects/$id/$section", params: { id: p.id, section: "workspace" } }),
     onRename: () => setEditOpen(true),
     onChangeIcon: () => setEditOpen(true),
-    onDuplicate: () => {
-      const copy = duplicateProject(p.id);
-      if (copy) toast.success(`Duplicated as "${copy.name}"`);
-      else fail();
+    onDuplicate: async () => {
+      const result = await duplicateProject(p.id);
+      if (result.ok) toast.success(`Duplicated as "${result.value.name}"`);
+      else fail(result.reason);
     },
-    onTogglePin: () => {
-      if (togglePin(p.id)) toast(p.pinned ? `Unpinned ${p.name}` : `Pinned ${p.name}`);
-      else fail();
+    onTogglePin: async () => {
+      const result = await togglePin(p.id);
+      if (result.ok) toast(p.pinned ? `Unpinned ${p.name}` : `Pinned ${p.name}`);
+      else fail(result.reason);
     },
-    onArchive: () => {
+    onArchive: async () => {
       const next = !p.archived;
-      if (setArchived(p.id, next)) toast(next ? `Archived ${p.name}` : `Restored ${p.name}`);
-      else fail();
+      const result = await setArchived(p.id, next);
+      if (result.ok) toast(next ? `Archived ${p.name}` : `Restored ${p.name}`);
+      else fail(result.reason);
     },
     onDelete: () => setConfirmOpen(true),
     dialogs: (
@@ -107,12 +109,13 @@ export function useProjectActions(p: Project): ProjectActions {
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                onClick={() => {
-                  if (removeProject(p.id)) {
+                onClick={async () => {
+                  const result = await removeProject(p.id);
+                  if (result.ok) {
                     toast.success(`Deleted ${p.name}`);
                     navigate({ to: "/projects" });
                   } else {
-                    fail();
+                    fail(result.reason);
                   }
                 }}
               >

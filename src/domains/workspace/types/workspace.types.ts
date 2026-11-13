@@ -1,3 +1,5 @@
+import type { ConversationMessageRecord, ProjectScopedRecord, UserOwnedRecord } from "@/shared/types/record-contract";
+
 export type ConvBucket = "today" | "yesterday" | "week" | "older";
 
 export type ArtifactKind = "document" | "code" | "table" | "checklist";
@@ -16,6 +18,7 @@ export type MessageFeedback = "up" | "down";
 
 export type Message = {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   role: MessageRole;
   content: string;
   createdAt: string;
@@ -29,6 +32,7 @@ export type Message = {
 
 export type Conversation = {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   title: string;
   pinned: boolean;
   /** ISO timestamp of the chat's last change; grouping is derived at read time. */
@@ -46,3 +50,10 @@ export type Conversation = {
   preview?: string;
   messages: Message[];
 };
+
+
+/** Production conversation contract; project scope remains optional. */
+export type ConversationRecord = Omit<Conversation, "createdAt" | "projectId"> & UserOwnedRecord & ProjectScopedRecord;
+
+/** Production message contract; legacy embedded messages are migration input. */
+export type MessageRecord = ConversationMessageRecord & Pick<Message, "feedback" | "interrupted" | "artifact">;

@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { findProject } from "@/app/read-models";
-import { priorityColor, priorityLabel } from "../data/tasks.mock";
+import { priorityColor, priorityLabel } from "../data/task-config";
 import { dueDisplay, formatDue } from "../utils/date";
 import type { Task, TaskPriority } from "../types/task.types";
 

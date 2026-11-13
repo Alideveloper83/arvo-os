@@ -2,7 +2,7 @@ import { toast } from "sonner";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { MoreHorizontal } from "lucide-react";
-import { artifacts } from "../data/artifacts.mock";
+import { artifacts } from "../data/builder-config";
 import { ArtifactGrid } from "./ArtifactGrid";
 import type { BuilderState } from "../hooks/useBuilderState";
 

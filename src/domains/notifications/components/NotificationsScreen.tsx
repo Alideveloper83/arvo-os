@@ -24,7 +24,7 @@ export function NotificationsScreen() {
     <div className="flex flex-col">
       <PageHeader
         title="Notifications"
-        description="Local task completions and labelled illustrative samples. No autonomous AI or deployment runs occur here."
+        description="Local task completions only. Autonomous AI and deployment runs are unavailable."
         actions={
           <div className="flex items-center gap-1.5">
             <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" disabled={!unread} onClick={markAllRead}>

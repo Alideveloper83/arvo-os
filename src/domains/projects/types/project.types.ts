@@ -1,3 +1,5 @@
+import type { UserOwnedRecord } from "@/shared/types/record-contract";
+
 export type ProjectHealth = "healthy" | "attention" | "risk";
 export type ProjectStatus = "active" | "planning" | "shipped" | "paused";
 /**
@@ -27,6 +29,7 @@ export type ProjectVisibility = "private" | "workspace" | "public";
  */
 export type Project = {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   name: string;
   description: string;
   progress: number;
@@ -48,6 +51,12 @@ export type Project = {
   resumeAction: string;
   eta?: string;
 };
+
+/**
+ * Production contract. `Project` remains the legacy-compatible browser shape
+ * until an authenticated repository and migration adapter exist.
+ */
+export type ProjectRecord = Project & UserOwnedRecord;
 
 export type ProjectAction =
   | "open"

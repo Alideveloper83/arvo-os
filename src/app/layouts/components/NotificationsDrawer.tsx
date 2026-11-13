@@ -111,7 +111,7 @@ export function NotificationsDrawer() {
                                 <span className="text-[10px] text-muted-foreground font-mono shrink-0 tabular-nums mt-0.5">{n.time}</span>
                               </div>
                               <p className="mt-1 text-[11px] text-muted-foreground leading-snug line-clamp-2">{n.description}</p>
-                              <p className="mt-1 text-[10px] text-muted-foreground">{n.taskCompletion ? "Local activity" : "Illustrative sample"}</p>
+                              <p className="mt-1 text-[10px] text-muted-foreground">{n.taskCompletion ? "Local activity" : "No corresponding event"}</p>
                               <div className="mt-1.5 flex items-center gap-3">
                                 {!n.read && (
                                   <button onClick={() => markRead(n.id)} className="text-[10.5px] text-primary hover:underline">Mark read</button>

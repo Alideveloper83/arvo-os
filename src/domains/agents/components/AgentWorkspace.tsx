@@ -69,18 +69,18 @@ export function AgentWorkspace({ projectId, grouped, title, subtitle, container 
     [projects],
   );
 
-  const handleSubmit = (draft: AgentDraft) => {
+  const handleSubmit = async (draft: AgentDraft) => {
     if (editing) {
       const nextStatus = draft.status ?? editing.status;
       const note = nextStatus !== editing.status ? statusNote[nextStatus] : "Agent updated";
-      if (board.update(editing.id, draft, note)) setEditing(null);
+      if (await board.update(editing.id, draft, note)) setEditing(null);
     } else {
-      if (board.create(draft)) setCreating(false);
+      if (await board.create(draft)) setCreating(false);
     }
   };
 
-  const removeAgent = (id: string) => {
-    if (!board.remove(id)) return;
+  const removeAgent = async (id: string) => {
+    if (!(await board.remove(id))) return;
     if (detailId === id) setDetailId(null);
     if (editing?.id === id) setEditing(null);
     setCreating(false);
@@ -159,9 +159,9 @@ export function AgentWorkspace({ projectId, grouped, title, subtitle, container 
         onEdit={() => {
           if (detail) setEditing(detail);
         }}
-        onMove={(targetId) => {
+        onMove={async (targetId) => {
           if (!detail) return;
-          if (board.update(detail.id, { projectId: targetId }, "Reassigned to another project")) {
+          if (await board.update(detail.id, { projectId: targetId }, "Reassigned to another project")) {
             setDetailId(null);
           }
         }}

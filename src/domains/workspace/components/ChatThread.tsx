@@ -55,7 +55,7 @@ export function ChatThread({
       <ScrollArea className="flex-1">
         <div className="mx-auto max-w-[820px] px-4 sm:px-8 py-10 space-y-10">
           <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-            Replies here are generated locally from canned text — no model is connected, and Arvo
+            Replies are unavailable because no model is connected, and Arvo
             takes no action in your workspace.
           </p>
           {conversation.messages.length === 0 && <EmptyChat onPick={onDraftText} />}

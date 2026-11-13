@@ -42,14 +42,14 @@ const clickIn = async (s, predicate, what, waitMs = 8000) => {
     await settle(150);
   }
 };
-const registryNames = (s) => s.ev(`(()=>{try{const raw=JSON.parse(localStorage.getItem('arvo:project-registry'));return (raw.projects||[]).map(p=>p.name);}catch(e){return [];}})()`);
+const registryNames = (s) => s.ev(`(()=>{try{const raw=JSON.parse(localStorage.getItem('arvo:project-registry:v2'));return (raw.projects||[]).map(p=>p.name);}catch(e){return [];}})()`);
 const createProject = async (s, name) => {
   await clickIn(s, `(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes('New project')))()`, "New project button");
   await clickIn(s, `document.querySelector('[role=dialog] #name')`, "name input");
   await s.ev(`window.__qa.setInput(document.querySelector('[role=dialog] #name'),${JSON.stringify(name)})`);
   await settle(200);
   await clickIn(s, `(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Create with Arvo')))()`, "create button");
-  await s.wait(`(()=>JSON.stringify(localStorage.getItem('arvo:project-registry')||'').includes(${JSON.stringify(name)}))()`, 8000).catch(() => false);
+  await s.wait(`(()=>JSON.stringify(localStorage.getItem('arvo:project-registry:v2')||'').includes(${JSON.stringify(name)}))()`, 8000).catch(() => false);
 };
 
 try {

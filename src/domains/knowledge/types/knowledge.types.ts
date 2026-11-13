@@ -1,4 +1,6 @@
 
+import type { ProjectOwnedRecord, UserOwnedRecord } from "@/shared/types/record-contract";
+
 export const KNOWLEDGE_TYPES = ["NOTE", "DOCUMENT", "LINK", "RESEARCH", "DECISION"] as const;
 export type KnowledgeType = (typeof KNOWLEDGE_TYPES)[number];
 
@@ -10,6 +12,7 @@ export type KnowledgeType = (typeof KNOWLEDGE_TYPES)[number];
  */
 export interface KnowledgeItem {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   projectId: string;
   title: string;
   /** Body text: note content, decision text, research findings… */
@@ -23,6 +26,9 @@ export interface KnowledgeItem {
   tags: string[];
   source?: string;
 }
+
+/** Documents are represented by KnowledgeItem with type DOCUMENT. */
+export type KnowledgeRecord = KnowledgeItem & UserOwnedRecord & ProjectOwnedRecord;
 
 export interface KnowledgeDraft {
   projectId: string;

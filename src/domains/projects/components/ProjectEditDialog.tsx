@@ -7,7 +7,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/shared/ui/dialog";
 import { PROJECT_ICONS } from "../data/project-icons";
-import { updateProject } from "../state/project-store";
+import { updateProject, writeFailureMessage } from "../state/project-store";
 import type { Project } from "../types/project.types";
 
 /** Rename / change-icon dialog backed by the authoritative registry. */
@@ -17,33 +17,36 @@ export function ProjectEditDialog({
   const [name, setName] = useState(project.name);
   const [icon, setIcon] = useState(project.icon);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (open) {
       setName(project.name);
       setIcon(project.icon);
       setError(null);
+      setBusy(false);
     }
   }, [open, project.name, project.icon]);
 
-  const save = () => {
+  const save = async () => {
     const trimmed = name.trim();
     if (trimmed.length < 2) {
       setError("Name must be at least 2 characters");
       return;
     }
     const changed = trimmed !== project.name || icon !== project.icon;
-    if (
-      updateProject(project.id, {
-        name: trimmed,
-        icon,
-        ...(changed ? { updatedAt: "just now" } : {}),
-      })
-    ) {
+    setBusy(true);
+    const result = await updateProject(project.id, {
+      name: trimmed,
+      icon,
+      ...(changed ? { updatedAt: "just now" } : {}),
+    });
+    setBusy(false);
+    if (result.ok) {
       toast.success(trimmed === project.name ? `Updated ${project.name}` : `Renamed to "${trimmed}"`);
       onOpenChange(false);
     } else {
-      toast.error("Couldn't save — browser storage is full or blocked.");
+      toast.error(writeFailureMessage(result.reason));
     }
   };
 
@@ -87,7 +90,7 @@ export function ProjectEditDialog({
         </div>
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={save}>Save</Button>
+          <Button size="sm" disabled={busy} onClick={save}>Save</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

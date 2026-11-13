@@ -41,8 +41,20 @@ export const storageKeys = {
   notifications: key("notifications"),
 
   projects: {
-    /** Unified registry v2: project records with entities embedded + globals + orphans. */
+    /**
+     * Legacy unified registry (v1 payload). After cutover this is a migration
+     * source and preserved recovery snapshot only — never written, never read as
+     * a fallback, never re-imported once the authoritative destination exists.
+     */
     unified: key("project-registry"),
+    /** Versioned authoritative registry (v2 document): the single live source. */
+    authoritative: key("project-registry", "v2"),
+    /**
+     * Cutover success marker. Its presence means migration completed; if the
+     * authoritative document later disappears, this blocks any automatic
+     * re-import from the legacy source.
+     */
+    cutover: key("project-registry", "v2", "cutover"),
     /** v1 project-meta registry — read-only migration bridge. */
     registry: key("projects"),
     /** Legacy pre-consolidation key, read only to migrate into the registry. */

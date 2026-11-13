@@ -3,7 +3,7 @@ import { Button } from "@/shared/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { cn } from "@/shared/utils/cn";
 import { Wand2, Command, CornerDownLeft, Send, Sparkles, X } from "lucide-react";
-import { models } from "../data/builder.mock";
+import { models } from "../data/builder-config";
 import type { BuilderState } from "../hooks/useBuilderState";
 import type { useBuilderActions } from "../hooks/useBuilderActions";
 

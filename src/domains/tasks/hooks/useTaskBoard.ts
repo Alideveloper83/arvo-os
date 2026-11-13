@@ -16,12 +16,12 @@ export interface TaskBoard {
   tasks: Task[];
   columns: { status: TaskStatus; tasks: Task[] }[];
   subtasksOf: (id: string) => Task[];
-  create: (draft: TaskDraft) => void;
-  update: (id: string, patch: TaskPatch) => void;
-  remove: (id: string) => void;
+  create: (draft: TaskDraft) => Promise<boolean>;
+  update: (id: string, patch: TaskPatch) => Promise<boolean>;
+  remove: (id: string) => Promise<boolean>;
   /** `index` is the position within the target status column. */
-  move: (id: string, status: TaskStatus, index: number) => void;
-  toggleDone: (id: string) => void;
+  move: (id: string, status: TaskStatus, index: number) => Promise<boolean>;
+  toggleDone: (id: string) => Promise<boolean>;
   draggingId: string | null;
   setDraggingId: (id: string | null) => void;
 }

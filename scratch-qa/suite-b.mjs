@@ -78,7 +78,7 @@ const dismissMenu = async () => {
   await s.wait(`(()=>![...document.querySelectorAll('[role=menuitem]')].some(e=>e.getBoundingClientRect().width>0))()`, 4000).catch(() => {});
 };
 
-const reg = () => s.ev(`JSON.parse(localStorage.getItem('arvo:project-registry')||'null')`);
+const reg = () => s.ev(`JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null')`);
 const findProj = async (name) => (await reg()).projects.find((p) => p.name === name);
 const names = async () => (await reg()).projects.map((p) => p.name);
 const toastText = () => s.ev(`[...document.querySelectorAll('[data-sonner-toast]')].map(t=>t.textContent).join(' | ')`);
@@ -86,7 +86,7 @@ const cleanErrs = () => s.appErrors();
 
 try {
   // Deterministic start: drop prior QA state, reseed from app seeds.
-  await s.ev(`localStorage.removeItem('arvo:project-registry'); localStorage.removeItem('arvo:conversations'); true`);
+  await s.ev(`localStorage.removeItem('arvo:project-registry:v2'); localStorage.removeItem('arvo:project-registry:v2:cutover'); localStorage.removeItem('arvo:conversations'); true`);
   await s.reload();
   s.consoleErrors.length = 0;
 
@@ -146,7 +146,7 @@ try {
   // ── B6: duplicate independence ───────────────────────────────────
   await openCtxOn("QA Bravo");
   await clickMenu("Duplicate");
-  await s.wait(`(()=>!!(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).find(p=>p.name==='QA Bravo copy'))()`, 5000);
+  await s.wait(`(()=>!!(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(p=>p.name==='QA Bravo copy'))()`, 5000);
   const copy = await findProj("QA Bravo copy");
   ok("B6a copy created meta-only", !!copy && copy.tasks.length === 0, copy ? `copyTasks=${copy.tasks.length}` : "no copy");
   await openCtxOn("QA Bravo copy");
@@ -161,7 +161,7 @@ try {
   // ── B7: archive → Archived filter → restore (on the independent copy) ──
   await openCtxOn("QA Delta");
   await clickMenu("Archive");
-  await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).find(p=>p.name==='QA Delta')?.archived===true)()`, 5000);
+  await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(p=>p.name==='QA Delta')?.archived===true)()`, 5000);
   ok("B7a registry archived", true);
   ok("B7b gone from All grid", await s.ev(`(${leafEl("QA Delta")}) === null`).catch(() => false));
   await clickWhere(pill("Archived"), "Archived filter");
@@ -172,7 +172,7 @@ try {
   ok("B7c visible under Archived filter", b7c);
   await openCtxOn("QA Delta");
   await clickMenu("Unarchive");
-  await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).find(p=>p.name==='QA Delta')?.archived===false)()`, 5000);
+  await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).find(p=>p.name==='QA Delta')?.archived===false)()`, 5000);
   ok("B7d restored", true);
   ok("B7e console clean through lifecycle (pre-reload)", cleanErrs().length === 0, cleanErrs()[0]?.replace(/\s+/g, " ").slice(0, 200) ?? "");
 
@@ -193,7 +193,7 @@ try {
   const alertTxt = await s.ev(`document.querySelector('[role=alertdialog]').innerText`);
   ok("B9b confirm dialog + impact", /Delete QA Delta/.test(alertTxt) && /kept, not destroyed|Nothing else is stored/.test(alertTxt));
   await clickWhere(btn("Delete project"), "Delete project action");
-  await s.wait(`(()=>!(JSON.parse(localStorage.getItem('arvo:project-registry')||'{}').projects||[]).some(p=>p.name==='QA Delta'))()`, 5000);
+  await s.wait(`(()=>!(JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'{}').projects||[]).some(p=>p.name==='QA Delta'))()`, 5000);
   ok("B9c removed from registry", true);
   await s.reload();
   const n3 = await names();

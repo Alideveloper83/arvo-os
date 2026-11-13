@@ -1,37 +1,53 @@
-import { createRevisionedDoc, isBrowser, readJSON, storageKeys } from "@/infrastructure/persistence";
+import {
+  isBrowser,
+  readParsedStrict,
+  readRawStrict,
+  writeRawStrict,
+  readBackEquals,
+  locksAvailable,
+  withExclusiveLock,
+  storageKeys,
+} from "@/infrastructure/persistence";
 import { notifyStorageConflict } from "@/shared/state/storage-conflict";
 import { notifyStorageFailure } from "@/shared/state/storage-failure";
-import { seedAgents } from "@/domains/agents/data/agents.mock";
 import type { Agent } from "@/domains/agents/types/agent.types";
-import { seedKnowledge } from "@/domains/knowledge/data/knowledge.mock";
 import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
-import { seedMemory } from "@/domains/memory/data/memory.mock";
 import { normalizeMemory } from "@/domains/memory/state/memory-store";
 import type { MemoryItem } from "@/domains/memory/types/memory.types";
-import { seedTasks } from "@/domains/tasks/data/tasks.mock";
 import type { Task } from "@/domains/tasks/types/task.types";
 import { initialProjects, RETIRED_DEMO_SEEDS } from "../data/projects.mock";
 import type { Project } from "../types/project.types";
+import {
+  SCHEMA_VERSION,
+  parseRegistryDocument,
+  parseLegacyV1,
+  migrateV1Document,
+  assembleRegistry,
+  pruneRetiredDemo,
+  serializeDocument,
+  isValidTimestamp,
+  type RegistryDocument,
+  type RegistryOrigin,
+  type ParseFailure,
+} from "./registry-schema";
 
 /**
- * The single authoritative Project Registry for the whole application.
+ * The single authoritative Project Registry (Task 001B cutover).
  *
- * One persisted document (`arvo:project-registry`) holds every project record
- * with its sub-entity collections embedded — tasks, documents (knowledge),
- * memories, agents, plus reserved sprints/milestones/integrations — together
- * with the project-independent agent pool and an orphan bag for entities whose
- * project was deleted. Nothing about a project lives in a second store:
- * screens, read models and the search/palette surfaces all derive from the one
- * registry snapshot, so a mutation anywhere updates every consumer at once.
+ * One versioned document (`arvo:project-registry:v2`) holds every project record
+ * with its sub-entity collections embedded, the project-independent agent pool
+ * and an orphan bag. The legacy `arvo:project-registry` key is a migration source
+ * and preserved recovery snapshot only: after cutover it is never written, never
+ * read as a fallback and never re-imported.
  *
- * Write-first commit: a mutation only reaches memory when it persisted, so a
- * storage failure is a visible no-op — never a false success.
- *
- * Cross-tab integrity: the registry is one whole document, so a tab holding a
- * stale copy would silently delete whatever another tab wrote. Every commit is
- * a compare-and-swap against the document's revision; on a conflict the newer
- * document is adopted and this store's own mutation re-applied over it, and
- * `storage` events pull other tabs' writes in live. Nothing is merged blindly.
+ * Safety model:
+ * - Every cooperating writer serializes through one exclusive Web Lock, reading
+ *   and validating fresh state inside the lock before persisting and verifying
+ *   the result. Environments without Web Locks fail closed.
+ * - Migration is gated behind an explicit legacy-tab reconciliation confirmation
+ *   and is failure-safe: the legacy source is preserved, a valid destination is
+ *   never overwritten, and success is marked only after read-back verification.
+ * - Subscribers see a new snapshot only after persistence succeeds.
  */
 
 export interface ProjectRecord extends Project {
@@ -39,7 +55,6 @@ export interface ProjectRecord extends Project {
   documents: KnowledgeItem[];
   memories: MemoryItem[];
   agents: Agent[];
-  /** Reserved for sprint/milestone/integration surfaces — no UI owns these yet. */
   sprints: unknown[];
   milestones: unknown[];
   integrations: unknown[];
@@ -62,38 +77,86 @@ export interface OrphanBag {
 }
 
 export interface RegistryState {
-  version: 1;
+  version: 2;
   projects: ProjectRecord[];
-  /** Agents with `scope: "universal"` — they belong to no project. */
   universalAgents: Agent[];
-  /** Kept after their project is deleted; visible in global views only. */
   orphans: OrphanBag;
+  [field: string]: unknown;
 }
 
+/** Functional updater only: a replacement array could carry a stale snapshot. */
 export type CollectionUpdater<K extends EntityCollection> =
-  | CollectionItem[K][]
-  | ((prev: CollectionItem[K][]) => CollectionItem[K][]);
+  (prev: CollectionItem[K][]) => CollectionItem[K][];
 
-const UNIFIED_KEY = storageKeys.projects.unified;
+export type WriteFailure =
+  | "storage"
+  | "conflict"
+  | "unsupported"
+  | "invalid-data"
+  | "unsupported-schema"
+  | "not-ready"
+  | "not-found";
 
-/**
- * `true` when this tab produced the change, `false` when the document was
- * adopted from elsewhere (a compare-and-swap conflict or another tab's
- * `storage` write). Subscribers that publish an effect of a transition — the
- * local task-completion notification — act only on a local commit, otherwise a
- * tab that was frozen while the change happened republishes it as its own.
- */
+export type WriteResult<T = void> =
+  | { ok: true; value: T }
+  | { ok: false; reason: WriteFailure };
+
+const ok = (): WriteResult => ({ ok: true, value: undefined });
+const okValue = <T>(value: T): WriteResult<T> => ({ ok: true, value });
+const fail = (reason: WriteFailure): WriteResult => ({ ok: false, reason });
+
+export function writeFailureMessage(reason: WriteFailure): string {
+  switch (reason) {
+    case "storage": return "Couldn't save — browser storage is full or blocked.";
+    case "conflict": return "Couldn't save — another tab changed this data. Reload and try again.";
+    case "unsupported": return "This browser can't coordinate safe saves. Use a supported browser over HTTPS.";
+    case "unsupported-schema": return "This data uses a newer storage format. Update ArVO to continue.";
+    case "invalid-data": return "Couldn't save — the data failed validation.";
+    case "not-ready": return "Storage is still being prepared. Wait for the upgrade to finish.";
+    case "not-found": return "That item no longer exists. Reload and try again.";
+  }
+}
+
+export type RecoveryReason =
+  | "corrupt-destination"
+  | "unsupported-destination"
+  | "invalid-destination"
+  | "corrupt-legacy"
+  | "unsupported-legacy"
+  | "invalid-legacy"
+  | "removed-after-cutover"
+  | "marker-corrupt";
+
+export type RegistryStatus =
+  | { phase: "checking" }
+  | { phase: "ready" }
+  | { phase: "reconciliation-required"; source: "unified" | "flat" }
+  | { phase: "migrating" }
+  | { phase: "migrated" }
+  | { phase: "failed"; reason: WriteFailure }
+  | { phase: "recovery-required"; reason: RecoveryReason }
+  | { phase: "blocked" }
+  | { phase: "unsupported" };
+
+const AUTH_KEY = storageKeys.projects.authoritative;
+const LEGACY_KEY = storageKeys.projects.unified;
+const MARKER_KEY = storageKeys.projects.cutover;
+const LOCK_NAME = AUTH_KEY;
+const CHANNEL_NAME = AUTH_KEY;
+
+type CutoverMarker = { version: 1; at: string };
+type MarkerReadResult =
+  | { status: "missing" }
+  | { status: "ok"; marker: CutoverMarker; raw: string }
+  | { status: "blocked" }
+  | { status: "corrupt" };
+
 type Listener = (local: boolean) => void;
-
 const listeners = new Set<Listener>();
+const statusListeners = new Set<() => void>();
 
 const isArray = (v: unknown): v is unknown[] => Array.isArray(v);
 
-function emptyBag(): OrphanBag {
-  return { tasks: [], documents: [], memories: [], agents: [] };
-}
-
-/** Stored agents may predate model fields — guarantee every array exists so read models never crash. */
 function normalizeAgent(raw: unknown): Agent | null {
   if (!raw || typeof raw !== "object") return null;
   const a = raw as Partial<Agent> & Record<string, unknown>;
@@ -113,253 +176,80 @@ function normalizeAgent(raw: unknown): Agent | null {
 const normalizeAgents = (raw: unknown): Agent[] =>
   (isArray(raw) ? raw : []).map(normalizeAgent).filter((a): a is Agent => a !== null);
 
-/** Meta → full record; v1 `{ total, done }` task metadata is dropped here. */
 function toRecord(meta: Project): ProjectRecord {
   return {
     ...meta,
-    tasks: [],
-    documents: [],
-    memories: [],
-    agents: [],
-    sprints: [],
-    milestones: [],
-    integrations: [],
+    tasks: [], documents: [], memories: [], agents: [],
+    sprints: [], milestones: [], integrations: [],
   };
 }
 
-function parseRecord(raw: unknown): ProjectRecord | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  if (typeof r.id !== "string" || typeof r.name !== "string" || typeof r.description !== "string") {
-    return null;
-  }
-  const { tasks: legacyTasks, ...meta } = r;
-  const isV2Tasks = isArray(legacyTasks);
-  return {
-    ...(meta as unknown as Project),
-    tasks: isV2Tasks ? (legacyTasks as Task[]) : [],
-    documents: isArray(r.documents) ? (r.documents as KnowledgeItem[]) : [],
-    memories: normalizeMemory(isArray(r.memories) ? r.memories : []),
-    agents: normalizeAgents(r.agents),
-    sprints: isArray(r.sprints) ? (r.sprints as unknown[]) : [],
-    milestones: isArray(r.milestones) ? (r.milestones as unknown[]) : [],
-    integrations: isArray(r.integrations) ? (r.integrations as unknown[]) : [],
-  };
-}
-
-function parseState(raw: unknown): RegistryState | null {
-  if (!raw || typeof raw !== "object") return null;
-  const s = raw as Record<string, unknown>;
-  if (!isArray(s.projects)) return null;
-  const projects = s.projects.map(parseRecord).filter((r): r is ProjectRecord => r !== null);
-  const bag = (s.orphans ?? {}) as Record<string, unknown>;
-  return {
-    version: 1,
-    projects,
-    universalAgents: normalizeAgents(s.universalAgents),
-    orphans: {
-      tasks: isArray(bag.tasks) ? (bag.tasks as Task[]) : [],
-      documents: isArray(bag.documents) ? (bag.documents as KnowledgeItem[]) : [],
-      memories: normalizeMemory(isArray(bag.memories) ? bag.memories : []),
-      agents: normalizeAgents(bag.agents),
-    },
-  };
-}
-
-/** Group loose entity lists into a registry by their `projectId`/`scope`. */
-function assemble(metas: Project[], entities: { tasks: Task[]; documents: KnowledgeItem[]; memories: MemoryItem[]; agents: Agent[] }): RegistryState {
-  const projects = metas.map(toRecord);
-  const byId = new Map(projects.map((record) => [record.id, record]));
-  const orphans = emptyBag();
-  const universalAgents: Agent[] = [];
-  for (const task of entities.tasks) {
-    (byId.get(task.projectId)?.tasks ?? orphans.tasks).push(task);
-  }
-  for (const item of entities.documents) {
-    (byId.get(item.projectId)?.documents ?? orphans.documents).push(item);
-  }
-  for (const item of entities.memories) {
-    (byId.get(item.projectId)?.memories ?? orphans.memories).push(item);
-  }
-  for (const agent of entities.agents) {
-    if (agent.scope === "universal") universalAgents.push(agent);
-    else {
-      const record = agent.projectId ? byId.get(agent.projectId) : undefined;
-      (record ? record.agents : orphans.agents).push(agent);
-    }
-  }
-  return { version: 1, projects, universalAgents, orphans };
-}
-
-const seedEntities = () => ({
-  tasks: seedTasks,
-  documents: seedKnowledge,
-  memories: normalizeMemory(seedMemory),
-  agents: seedAgents,
+const emptyEntities = () => ({
+  tasks: [],
+  documents: [],
+  memories: [],
+  agents: [],
 });
 
-/** Server/hydration fallback — built once, referentially stable. */
-const serverState: RegistryState = assemble(initialProjects, seedEntities());
+function buildServerState(): RegistryState {
+  return assembleRegistry([], emptyEntities()) as unknown as RegistryState;
+}
+
+const serverState: RegistryState = buildServerState();
 
 let state: RegistryState = serverState;
-let loaded = false;
-
-const doc = createRevisionedDoc<RegistryState>(UNIFIED_KEY, parseState);
-
-/**
- * One-time migration from the 004.9A shape: the v1 project-meta registry plus
- * four flat entity keys. Runs only when the unified key is absent; legacy keys
- * are kept untouched as a read bridge. Deleted v1 seeds are not resurrected.
- */
-function migrateFromLegacy(): RegistryState {
-  const v1 = readJSON<unknown>(storageKeys.projects.registry, null);
-  const created = readJSON<Project[]>(storageKeys.projects.created, []);
-  const metas: Project[] = isArray(v1)
-    ? v1.map((item) => {
-        if (!item || typeof item !== "object") return null;
-        const { tasks: _meta, ...rest } = item as Record<string, unknown>;
-        return typeof rest.id === "string" ? (rest as unknown as Project) : null;
-      }).filter((p): p is Project => p !== null)
-    : [
-        ...created,
-        ...initialProjects.filter((seed) => !created.some((item) => item.id === seed.id)),
-      ];
-  return assemble(metas, {
-    tasks: readJSON(storageKeys.tasks.board, seedTasks),
-    documents: readJSON(storageKeys.knowledge.items, seedKnowledge),
-    memories: normalizeMemory(readJSON(storageKeys.memory.items, seedMemory)),
-    agents: normalizeAgents(readJSON(storageKeys.agents.roster, seedAgents)),
-  });
-}
-
-/**
- * Demo data retired in favour of the single sample project. The registry only
- * adopts the seeds on the very first load, so shrinking the seed lists cannot
- * reach a browser that already persisted them — the prune runs over the loaded
- * document and drops each retired record with its embedded entities (cascade:
- * this is sample data, never a user project) plus any loose orphan still
- * pointing at a retired id. Created projects carry generated uuids, so an
- * id-listed prune cannot match one, and the prune is idempotent: once saved, no
- * retired id remains to match on the next load.
- */
-function pruneRetiredDemoData(next: RegistryState): RegistryState {
-  const ids = new Set<string>(RETIRED_DEMO_SEEDS.projectIds);
-  if (!next.projects.some((project) => ids.has(project.id))) return next;
-  const loose = <T extends { projectId?: string }>(items: T[]) =>
-    items.filter((item) => !ids.has(item.projectId ?? ""));
-  return {
-    ...next,
-    projects: next.projects.filter((project) => !ids.has(project.id)),
-    orphans: {
-      tasks: loose(next.orphans.tasks),
-      documents: loose(next.orphans.documents),
-      memories: loose(next.orphans.memories),
-      agents: loose(next.orphans.agents),
-    },
-  };
-}
-
-/** Hoisted accessor so other stores can recognise the retired demo seeds. */
-export function retiredDemoSeeds(): typeof RETIRED_DEMO_SEEDS {
-  return RETIRED_DEMO_SEEDS;
-}
-
-function ensureLoaded(): void {
-  if (loaded || !isBrowser()) return;
-  state = pruneRetiredDemoData(doc.load() ?? migrateFromLegacy());
-  loaded = true;
-  // Bootstrap write — establishes the document and its revision for later compare-and-swap.
-  doc.save(state);
-}
+let revision = 0;
+let status: RegistryStatus = { phase: "checking" };
 
 function emit(local: boolean): void {
   listeners.forEach((listener) => listener(local));
 }
 
-/**
- * A mutation expressed over the document it will land on. Return `null` when
- * the change does not apply (unknown id) and the same object to decline; either
- * way nothing is written.
- */
-type RegistryTransform = (prev: RegistryState) => RegistryState | null;
-
-/**
- * Why the most recent `commit` failed, kept so a caller that only sees a
- * boolean can tell "storage refused this write" from "another tab won". The
- * conflict notice is raised inside `commit`; the storage notice is not, because
- * the surfaces that own their copy (project rename, delete, pin) toast it from
- * their own branch and must not be doubled.
- */
-export type WriteFailure = "storage" | "conflict";
-let lastFailure: WriteFailure | null = null;
-
-/** Commit once; on a cross-tab conflict adopt the newer document and retry the same transform. */
-function commit(transform: RegistryTransform): boolean {
-  ensureLoaded();
-  lastFailure = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const next = transform(state);
-    if (next == null) return false;
-    if (next === state) return true;
-    const result = doc.save(next);
-    if (result.status === "ok") {
-      state = next;
-      emit(true);
-      return true;
-    }
-    // Storage failure: write-first, so memory keeps the last persisted truth.
-    if (result.status === "error") {
-      lastFailure = "storage";
-      return false;
-    }
-    // Another tab advanced the document — adopt it, then re-apply over the newer truth.
-    if (result.latest == null) break;
-    state = result.latest;
-    emit(false);
-  }
-  lastFailure = "conflict";
-  notifyStorageConflict();
-  return false;
+function setStatus(next: RegistryStatus): void {
+  status = next;
+  statusListeners.forEach((listener) => listener());
 }
-
-// A write from another tab lands here: adopt it so every open surface converges.
-doc.subscribeExternal(() => {
-  if (!loaded) return;
-  const { value, stale } = doc.current();
-  if (!stale || value == null) return;
-  state = value;
-  emit(false);
-});
-
-ensureLoaded();
 
 export function subscribeRegistry(listener: Listener): () => void {
   listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return () => { listeners.delete(listener); };
+}
+
+export function subscribeRegistryStatus(listener: () => void): () => void {
+  statusListeners.add(listener);
+  return () => { statusListeners.delete(listener); };
+}
+
+export function getRegistryStatus(): RegistryStatus {
+  return status;
+}
+
+const SERVER_STATUS: RegistryStatus = { phase: "checking" };
+export function getServerRegistryStatus(): RegistryStatus {
+  return SERVER_STATUS;
 }
 
 export function getRegistry(): RegistryState {
-  ensureLoaded();
   return state;
 }
 
-/** Stable snapshot for SSR/hydration (`useSyncExternalStore`). */
 export function getServerRegistry(): RegistryState {
   return serverState;
 }
 
-export function findRecord(id: string): ProjectRecord | undefined {
-  return getRegistry().projects.find((project) => project.id === id);
+/** Reset only the live runtime snapshot; persisted registry bytes stay untouched. */
+export function resetRuntimeState(): void {
+  state = serverState;
+  revision = 0;
+  emit(false);
 }
 
-/* ------------------------------------------------------------------ */
-/* Project meta — legacy-compatible surface                             */
-/* ------------------------------------------------------------------ */
+export function findRecord(id: string): ProjectRecord | undefined {
+  return state.projects.find((project) => project.id === id);
+}
 
 export function getProjects(): ProjectRecord[] {
-  return getRegistry().projects;
+  return state.projects;
 }
 
 export function getServerProjects(): ProjectRecord[] {
@@ -370,14 +260,367 @@ export function findProject(id: string): ProjectRecord | undefined {
   return findRecord(id);
 }
 
+export function retiredDemoSeeds(): typeof RETIRED_DEMO_SEEDS {
+  return RETIRED_DEMO_SEEDS;
+}
+
+/* ------------------------------------------------------------------ */
+/* Document adoption + status                                          */
+/* ------------------------------------------------------------------ */
+
+function adoptDoc(doc: RegistryDocument): void {
+  const { revision: rev, ...payload } = doc;
+  state = payload as unknown as RegistryState;
+  revision = rev;
+}
+
+function recoveryForParse(reason: ParseFailure): RecoveryReason {
+  if (reason === "corrupt") return "corrupt-destination";
+  if (reason === "unsupported-schema") return "unsupported-destination";
+  return "invalid-destination";
+}
+
+function failureForParse(reason: ParseFailure): WriteFailure {
+  return reason === "unsupported-schema" ? "unsupported-schema" : "invalid-data";
+}
+
+function legacyRecoveryForParse(reason: ParseFailure): RecoveryReason {
+  if (reason === "corrupt") return "corrupt-legacy";
+  if (reason === "unsupported-schema") return "unsupported-legacy";
+  return "invalid-legacy";
+}
+
+/** Persist the retired-demo prune through the coordinated path (idempotent). */
+function schedulePrune(): void {
+  void commit((prev) => pruneRetiredDemo(prev, RETIRED_DEMO_SEEDS.projectIds));
+}
+
+function readCutoverMarker(): MarkerReadResult {
+  const result = readParsedStrict<unknown>(MARKER_KEY);
+  if (result.status === "missing") return result;
+  if (result.status === "blocked") return result;
+  if (result.status === "corrupt") return result;
+  const value = result.value;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { status: "corrupt" };
+  const marker = value as Partial<CutoverMarker>;
+  if (marker.version !== 1 || !isValidTimestamp(marker.at)) return { status: "corrupt" };
+  return { status: "ok", marker: marker as CutoverMarker, raw: JSON.stringify(value) };
+}
+
+function writeMarkerIfNeeded(): WriteResult {
+  const marker = readCutoverMarker();
+  if (marker.status === "ok") return ok();
+  if (marker.status === "blocked") return fail("storage");
+  if (marker.status === "corrupt") return fail("invalid-data");
+  const value = JSON.stringify({ version: 1, at: new Date().toISOString() });
+  if (!writeRawStrict(MARKER_KEY, value) || !readBackEquals(MARKER_KEY, value)) return fail("storage");
+  const persisted = readCutoverMarker();
+  return persisted.status === "ok" && persisted.raw === value ? ok() : fail("storage");
+}
+
+let channel: BroadcastChannel | null = null;
+function broadcastCutover(): void {
+  channel?.postMessage({ type: "cutover" });
+}
+
+/**
+ * Decide the registry phase from storage. Reads are strict so absence, corruption
+ * and a blocked store stay distinct; nothing seeds over unresolved data and a
+ * valid destination is adopted without ever consulting the legacy source.
+ */
+function initialize(): void {
+  if (!isBrowser()) return;
+  if (!locksAvailable()) { setStatus({ phase: "unsupported" }); return; }
+
+  const dest = readParsedStrict<unknown>(AUTH_KEY);
+  if (dest.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+  if (dest.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-destination" }); return; }
+  if (dest.status === "ok") {
+    const parsed = parseRegistryDocument(dest.value);
+    if (!parsed.ok) { setStatus({ phase: "recovery-required", reason: recoveryForParse(parsed.reason) }); return; }
+    const marker = readCutoverMarker();
+    if (marker.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+    if (marker.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "marker-corrupt" }); return; }
+    if (marker.status === "missing" && parsed.doc.origin === "migration") {
+      const markerWrite = writeMarkerIfNeeded();
+      if (!markerWrite.ok) {
+        setStatus(markerWrite.reason === "storage" ? { phase: "failed", reason: "storage" } : { phase: "recovery-required", reason: "marker-corrupt" });
+        return;
+      }
+    }
+    adoptDoc(parsed.doc);
+    setStatus({ phase: "ready" });
+    emit(false);
+    schedulePrune();
+    return;
+  }
+
+  // Destination missing — a completed cutover marker forbids re-import.
+  const marker = readCutoverMarker();
+  if (marker.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+  if (marker.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "marker-corrupt" }); return; }
+  if (marker.status === "ok") { setStatus({ phase: "recovery-required", reason: "removed-after-cutover" }); return; }
+
+  const legacy = readParsedStrict<unknown>(LEGACY_KEY);
+  if (legacy.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+  if (legacy.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-legacy" }); return; }
+  if (legacy.status === "ok") {
+    const parsed = parseLegacyV1(legacy.value);
+    if (!parsed.ok) { setStatus({ phase: "recovery-required", reason: legacyRecoveryForParse(parsed.reason) }); return; }
+    setStatus({ phase: "reconciliation-required", source: "unified" });
+    return;
+  }
+
+  const flat = inspectFlatLegacy();
+  if (flat === "blocked") { setStatus({ phase: "blocked" }); return; }
+  if (flat === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-legacy" }); return; }
+  if (flat === "present") { setStatus({ phase: "reconciliation-required", source: "flat" }); return; }
+
+  void seedFresh();
+}
+
+/** Strict presence/soundness check of the pre-unified flat legacy keys. */
+function inspectFlatLegacy(): "absent" | "present" | "corrupt" | "blocked" {
+  const keys = [
+    storageKeys.projects.registry, storageKeys.projects.created,
+    storageKeys.tasks.board, storageKeys.knowledge.items,
+    storageKeys.memory.items, storageKeys.agents.roster,
+  ];
+  let present = false;
+  for (const key of keys) {
+    const result = readParsedStrict<unknown>(key);
+    if (result.status === "blocked") return "blocked";
+    if (result.status === "corrupt") return "corrupt";
+    if (result.status === "ok") present = true;
+  }
+  return present ? "present" : "absent";
+}
+
+async function seedFresh(): Promise<void> {
+  try {
+    await withExclusiveLock(LOCK_NAME, async () => {
+      const dest = readParsedStrict<unknown>(AUTH_KEY);
+      if (dest.status === "ok") {
+        const parsed = parseRegistryDocument(dest.value);
+        if (!parsed.ok) { setStatus({ phase: "recovery-required", reason: recoveryForParse(parsed.reason) }); return; }
+        const marker = readCutoverMarker();
+        if (marker.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+        if (marker.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "marker-corrupt" }); return; }
+        if (marker.status === "missing" && parsed.doc.origin === "migration") {
+          const markerWrite = writeMarkerIfNeeded();
+          if (!markerWrite.ok) {
+            setStatus(markerWrite.reason === "storage" ? { phase: "failed", reason: "storage" } : { phase: "recovery-required", reason: "marker-corrupt" });
+            return;
+          }
+        }
+        adoptDoc(parsed.doc); setStatus({ phase: "ready" }); emit(false); schedulePrune();
+        return;
+      }
+      if (dest.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+      if (dest.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-destination" }); return; }
+      const marker = readCutoverMarker();
+      if (marker.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+      if (marker.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "marker-corrupt" }); return; }
+      if (marker.status === "ok") { setStatus({ phase: "recovery-required", reason: "removed-after-cutover" }); return; }
+      if (readRawStrict(LEGACY_KEY).status === "ok") { setStatus({ phase: "reconciliation-required", source: "unified" }); return; }
+      const flat = inspectFlatLegacy();
+      if (flat === "present" || flat === "corrupt" || flat === "blocked") {
+        setStatus(flat === "present" ? { phase: "reconciliation-required", source: "flat" } : flat === "corrupt" ? { phase: "recovery-required", reason: "corrupt-legacy" } : { phase: "blocked" });
+        return;
+      }
+      const payload = assembleRegistry([], emptyEntities());
+      const doc = { ...payload, revision: 0, origin: "fresh" as RegistryOrigin } as RegistryDocument;
+      const serialized = serializeDocument(doc);
+      if (!writeRawStrict(AUTH_KEY, serialized) || !readBackEquals(AUTH_KEY, serialized)) {
+        setStatus({ phase: "failed", reason: "storage" });
+        return;
+      }
+      adoptDoc(doc);
+      setStatus({ phase: "ready" });
+      emit(false);
+      schedulePrune();
+    });
+  } catch {
+    setStatus({ phase: "failed", reason: "storage" });
+  }
+}
+
+/** Build a v2 document from the legacy source, losslessly and strictly. */
+function buildMigrationDocument():
+  | { ok: true; doc: RegistryDocument }
+  | { ok: false; status: RegistryStatus; reason: WriteFailure } {
+  const legacy = readParsedStrict<unknown>(LEGACY_KEY);
+  if (legacy.status === "blocked") return { ok: false, status: { phase: "blocked" }, reason: "storage" };
+  if (legacy.status === "corrupt") return { ok: false, status: { phase: "recovery-required", reason: "corrupt-legacy" }, reason: "invalid-data" };
+  if (legacy.status === "ok") {
+    const parsed = parseLegacyV1(legacy.value);
+    if (!parsed.ok) return { ok: false, status: { phase: "recovery-required", reason: legacyRecoveryForParse(parsed.reason) }, reason: failureForParse(parsed.reason) };
+    const doc = migrateV1Document(parsed.payload);
+    return { ok: true, doc: pruneMigration(doc) };
+  }
+
+  // Pre-unified flat keys.
+  const flatKeys = [
+    storageKeys.projects.registry, storageKeys.projects.created,
+    storageKeys.tasks.board, storageKeys.knowledge.items,
+    storageKeys.memory.items, storageKeys.agents.roster,
+  ];
+  for (const key of flatKeys) {
+    const result = readParsedStrict<unknown>(key);
+    if (result.status === "blocked") return { ok: false, status: { phase: "blocked" }, reason: "storage" };
+    if (result.status === "corrupt") return { ok: false, status: { phase: "recovery-required", reason: "corrupt-legacy" }, reason: "invalid-data" };
+  }
+  const readList = (key: string): unknown[] => {
+    const result = readParsedStrict<unknown>(key);
+    return result.status === "ok" && isArray(result.value) ? result.value : [];
+  };
+  const v1metas = readList(storageKeys.projects.registry);
+  const created = readList(storageKeys.projects.created) as Project[];
+  const metas: Project[] = v1metas.length
+    ? (v1metas.filter((m) => m && typeof (m as Project).id === "string") as Project[])
+    : [...created, ...initialProjects.filter((seed) => !created.some((c) => c.id === seed.id))];
+  const entities = {
+    tasks: readList(storageKeys.tasks.board),
+    documents: readList(storageKeys.knowledge.items),
+    memories: normalizeMemory(readList(storageKeys.memory.items)),
+    agents: normalizeAgents(readList(storageKeys.agents.roster)),
+  };
+  const payload = assembleRegistry(metas, entities);
+  const doc = { ...payload, revision: 0, origin: "migration" as RegistryOrigin, migratedAt: new Date().toISOString() } as RegistryDocument;
+  return { ok: true, doc: pruneMigration(doc) };
+}
+
+function pruneMigration(doc: RegistryDocument): RegistryDocument {
+  return pruneRetiredDemo(doc as unknown as RegistryState, RETIRED_DEMO_SEEDS.projectIds) as unknown as RegistryDocument;
+}
+
+/**
+ * User-confirmed, failure-safe cutover. Runs entirely inside the exclusive lock:
+ * re-check the destination, validate the legacy source, transform losslessly,
+ * validate the complete result, persist, read back, then mark success. The legacy
+ * source is never modified or deleted.
+ */
+export async function confirmMigration(): Promise<WriteResult> {
+  if (!locksAvailable()) { setStatus({ phase: "unsupported" }); return fail("unsupported"); }
+  setStatus({ phase: "migrating" });
+  try {
+    return await withExclusiveLock(LOCK_NAME, async () => {
+      const dest = readParsedStrict<unknown>(AUTH_KEY);
+      if (dest.status === "blocked") { setStatus({ phase: "blocked" }); return fail("storage"); }
+      if (dest.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-destination" }); return fail("invalid-data"); }
+      if (dest.status === "ok") {
+        const parsed = parseRegistryDocument(dest.value);
+        if (!parsed.ok) { setStatus({ phase: "recovery-required", reason: recoveryForParse(parsed.reason) }); return fail(failureForParse(parsed.reason)); }
+        const marker = readCutoverMarker();
+        if (marker.status === "blocked") { setStatus({ phase: "blocked" }); return fail("storage"); }
+        if (marker.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "marker-corrupt" }); return fail("invalid-data"); }
+        adoptDoc(parsed.doc);
+        const markerWrite = writeMarkerIfNeeded();
+        if (!markerWrite.ok) {
+          setStatus(markerWrite.reason === "storage" ? { phase: "failed", reason: "storage" } : { phase: "recovery-required", reason: "marker-corrupt" });
+          return markerWrite;
+        }
+        setStatus({ phase: "migrated" });
+        emit(false);
+        broadcastCutover();
+        return ok();
+      }
+
+      const marker = readCutoverMarker();
+      if (marker.status === "blocked") { setStatus({ phase: "blocked" }); return fail("storage"); }
+      if (marker.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "marker-corrupt" }); return fail("invalid-data"); }
+      if (marker.status === "ok") { setStatus({ phase: "recovery-required", reason: "removed-after-cutover" }); return fail("conflict"); }
+
+      const built = buildMigrationDocument();
+      if (!built.ok) { setStatus(built.status); return fail(built.reason); }
+
+      const serialized = serializeDocument(built.doc);
+      const roundTrip = parseRegistryDocument(JSON.parse(serialized));
+      if (!roundTrip.ok) { setStatus({ phase: "recovery-required", reason: "invalid-destination" }); return fail("invalid-data"); }
+
+      if (!writeRawStrict(AUTH_KEY, serialized) || !readBackEquals(AUTH_KEY, serialized)) {
+        setStatus({ phase: "failed", reason: "storage" });
+        return fail("storage");
+      }
+      const markerWrite = writeMarkerIfNeeded();
+      if (!markerWrite.ok) {
+        setStatus(markerWrite.reason === "storage" ? { phase: "failed", reason: "storage" } : { phase: "recovery-required", reason: "marker-corrupt" });
+        return markerWrite;
+      }
+      adoptDoc(built.doc);
+      setStatus({ phase: "migrated" });
+      emit(false);
+      broadcastCutover();
+      return ok();
+    });
+  } catch {
+    setStatus({ phase: "failed", reason: "storage" });
+    return fail("storage");
+  }
+}
+
+/** Leave the post-migration success screen and enter the application. */
+export function acknowledgeMigration(): void {
+  if (status.phase === "migrated") setStatus({ phase: "ready" });
+}
+
+/** Re-read storage after a failure/recovery screen; never overwrites data. */
+export function retryInitialization(): void {
+  initialize();
+}
+
+/* ------------------------------------------------------------------ */
+/* Coordinated writes                                                  */
+/* ------------------------------------------------------------------ */
+
+type RegistryTransform = (prev: RegistryState) => RegistryState | null;
+
+async function commit(transform: RegistryTransform): Promise<WriteResult> {
+  if (!locksAvailable()) { setStatus({ phase: "unsupported" }); return fail("unsupported"); }
+  if (status.phase !== "ready") return fail("not-ready");
+  try {
+    return await withExclusiveLock(LOCK_NAME, async () => {
+      const read = readParsedStrict<unknown>(AUTH_KEY);
+      if (read.status === "missing") { setStatus({ phase: "recovery-required", reason: "removed-after-cutover" }); return fail("not-ready"); }
+      if (read.status === "blocked") { setStatus({ phase: "blocked" }); return fail("storage"); }
+      if (read.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-destination" }); return fail("invalid-data"); }
+      const parsed = parseRegistryDocument(read.value);
+      if (!parsed.ok) { setStatus({ phase: "recovery-required", reason: recoveryForParse(parsed.reason) }); return fail(failureForParse(parsed.reason)); }
+
+      const fresh = parsed.doc as unknown as RegistryState;
+      const next = transform(fresh);
+      if (next == null) return fail("not-found");
+      if (next === fresh) { adoptDoc(parsed.doc); return ok(); }
+
+      const candidate = { ...parsed.doc, ...(next as Record<string, unknown>), version: SCHEMA_VERSION, revision: parsed.doc.revision + 1 } as RegistryDocument;
+      const check = parseRegistryDocument(candidate);
+      if (!check.ok) return fail(failureForParse(check.reason));
+      const serialized = serializeDocument(check.doc);
+      if (!writeRawStrict(AUTH_KEY, serialized)) return fail("storage");
+      if (!readBackEquals(AUTH_KEY, serialized)) return fail("conflict");
+
+      state = next;
+      revision = check.doc.revision;
+      emit(true);
+      return ok();
+    });
+  } catch {
+    return fail("storage");
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Project meta                                                        */
+/* ------------------------------------------------------------------ */
+
 export type ProjectDraftOverrides = Partial<
   Pick<Project, "name" | "description" | "icon" | "category" | "visibility" | "aiActive" | "lastAiActivity">
 >;
 
-/** Canonical blank-project shape used by every quick-create surface. */
 export function newProjectDraft(overrides: ProjectDraftOverrides = {}): Project {
   return {
     id: crypto.randomUUID(),
+    origin: "user",
     name: overrides.name ?? "Untitled project",
     description: overrides.description ?? "No description yet.",
     progress: 0,
@@ -398,8 +641,7 @@ export function newProjectDraft(overrides: ProjectDraftOverrides = {}): Project 
   };
 }
 
-/** Upsert — new records enter at the top; existing records keep their data. */
-export function saveProject(project: Project): boolean {
+export function saveProject(project: Project): Promise<WriteResult> {
   return commit((prev) => {
     const existing = prev.projects.some((item) => item.id === project.id);
     return {
@@ -411,7 +653,7 @@ export function saveProject(project: Project): boolean {
   });
 }
 
-export function updateProject(id: string, patch: Partial<Project>): boolean {
+export function updateProject(id: string, patch: Partial<Project>): Promise<WriteResult> {
   return commit((prev) => {
     if (!prev.projects.some((project) => project.id === id)) return null;
     return {
@@ -421,13 +663,7 @@ export function updateProject(id: string, patch: Partial<Project>): boolean {
   });
 }
 
-/**
- * Delete a project record. Its sub-entities move to the orphan bag by default
- * (recoverable, visible in global views only) — `cascade` discards them.
- * Chats are referenced but never destroyed here; the conversation registry
- * keeps them with their original `projectId` (orphan semantics).
- */
-export function removeProject(id: string, mode: "keep" | "cascade" = "keep"): boolean {
+export function removeProject(id: string, mode: "keep" | "cascade" = "keep"): Promise<WriteResult> {
   return commit((prev) => {
     const target = prev.projects.find((project) => project.id === id);
     if (!target) return null;
@@ -446,8 +682,7 @@ export function removeProject(id: string, mode: "keep" | "cascade" = "keep"): bo
   });
 }
 
-/** Flip against the document actually being written, not whatever this tab last read. */
-export function togglePin(id: string): boolean {
+export function togglePin(id: string): Promise<WriteResult> {
   return commit((prev) => {
     if (!prev.projects.some((project) => project.id === id)) return null;
     return {
@@ -459,35 +694,29 @@ export function togglePin(id: string): boolean {
   });
 }
 
-export function setArchived(id: string, archived: boolean): boolean {
+export function setArchived(id: string, archived: boolean): Promise<WriteResult> {
   return updateProject(id, { archived });
 }
 
-/**
- * Duplicates the project *definition* only — sub-entities belong to the
- * original and are never cloned, so the copy shares no references at all.
- */
-export function duplicateProject(id: string): ProjectRecord | undefined {
-  ensureLoaded();
-  const source = findRecord(id);
-  if (!source) return undefined;
-  const copy = toRecord(
-    newProjectDraft({
+export async function duplicateProject(id: string): Promise<WriteResult<ProjectRecord>> {
+  let copy: ProjectRecord | undefined;
+  const result = await commit((prev) => {
+    const source = prev.projects.find((project) => project.id === id);
+    if (!source) return null;
+    copy = toRecord(newProjectDraft({
       name: `${source.name} copy`,
       description: source.description,
       icon: source.icon,
       category: source.category,
       visibility: source.visibility,
-    }),
-  );
-  const committed = commit((prev) =>
-    prev.projects.some((project) => project.id === id) ? { ...prev, projects: [copy, ...prev.projects] } : null,
-  );
-  return committed ? copy : undefined;
+    }));
+    return { ...prev, projects: [copy, ...prev.projects] };
+  });
+  return result.ok ? okValue(copy as ProjectRecord) : result;
 }
 
 /* ------------------------------------------------------------------ */
-/* Entity collections — flattened views + write-first setters           */
+/* Entity collections                                                  */
 /* ------------------------------------------------------------------ */
 
 export function flattenCollection<K extends EntityCollection>(snapshot: RegistryState, col: K): CollectionItem[K][] {
@@ -507,10 +736,10 @@ export function flattenCollection<K extends EntityCollection>(snapshot: Registry
   }
 }
 
-/** Rebuild the whole state with `col` replaced by `items`, redistributing by owner. */
 function redistribute<K extends EntityCollection>(snapshot: RegistryState, col: K, items: CollectionItem[K][]): RegistryState {
   const next: RegistryState = {
-    version: 1,
+    ...snapshot,
+    version: SCHEMA_VERSION,
     projects: snapshot.projects.map((record) => ({ ...record, [col]: [] })),
     universalAgents: col === "agents" ? [] : snapshot.universalAgents,
     orphans: { ...snapshot.orphans, [col]: [] },
@@ -529,31 +758,51 @@ function redistribute<K extends EntityCollection>(snapshot: RegistryState, col: 
   return next;
 }
 
-/**
- * The single entity mutation path: resolve `updater` against the flattened
- * collection of the document being written, redistribute items into their
- * owning records, and commit atomically. Returns false (memory untouched) when
- * the write failed. Because the updater runs inside the commit, a cross-tab
- * conflict re-applies it over the newer collection instead of losing items.
- */
-export function setCollection<K extends EntityCollection>(col: K, updater: CollectionUpdater<K>): boolean {
+export function setCollection<K extends EntityCollection>(col: K, updater: CollectionUpdater<K>): Promise<WriteResult> {
   return commit((prev) => {
     const prevItems = flattenCollection(prev, col);
-    const nextItems = typeof updater === "function"
-      ? (updater as (items: CollectionItem[K][]) => CollectionItem[K][])(prevItems)
-      : updater;
-    if (nextItems === prevItems) return prev;
+    const nextItems = updater(prevItems);
     return redistribute(prev, col, nextItems);
   });
 }
 
-/**
- * `setCollection` for the collection seams that hand back a plain setter and
- * therefore cannot check the result themselves: a write storage refused becomes
- * the honest failure notice instead of a silent no-op.
- */
-export function setCollectionNotifying<K extends EntityCollection>(col: K, updater: CollectionUpdater<K>): boolean {
-  if (setCollection(col, updater)) return true;
-  if (lastFailure === "storage") notifyStorageFailure();
-  return false;
+export async function setCollectionNotifying<K extends EntityCollection>(col: K, updater: CollectionUpdater<K>): Promise<WriteResult> {
+  const result = await setCollection(col, updater);
+  if (!result.ok) {
+    if (result.reason === "conflict") notifyStorageConflict();
+    else notifyStorageFailure();
+  }
+  return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cross-tab adoption + boot                                           */
+/* ------------------------------------------------------------------ */
+
+function adoptExternal(): void {
+  const read = readParsedStrict<unknown>(AUTH_KEY);
+  if (read.status === "missing") { setStatus({ phase: "recovery-required", reason: "removed-after-cutover" }); return; }
+  if (read.status === "blocked") { setStatus({ phase: "blocked" }); return; }
+  if (read.status === "corrupt") { setStatus({ phase: "recovery-required", reason: "corrupt-destination" }); return; }
+  const parsed = parseRegistryDocument(read.value);
+  if (!parsed.ok) { setStatus({ phase: "recovery-required", reason: recoveryForParse(parsed.reason) }); return; }
+  if (parsed.doc.revision === revision && status.phase === "ready") return;
+  adoptDoc(parsed.doc);
+  if (status.phase !== "ready") setStatus({ phase: "ready" });
+  emit(false);
+}
+
+if (isBrowser()) {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== AUTH_KEY && event.key !== MARKER_KEY) return;
+    if (status.phase === "ready") adoptExternal();
+    else initialize();
+  });
+  if (typeof BroadcastChannel !== "undefined") {
+    channel = new BroadcastChannel(CHANNEL_NAME);
+    channel.onmessage = (event) => {
+      if (event.data?.type === "cutover" && status.phase !== "ready") initialize();
+    };
+  }
+  initialize();
 }

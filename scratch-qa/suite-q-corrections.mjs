@@ -15,7 +15,12 @@ mkdirSync(new URL("./shots", import.meta.url), { recursive: true });
 
 const s = await Session.create(`${BASE}/home`);
 await s.injectHelpers();
+// Q asserts against the freshly seeded demo project, so it must start clean
+// rather than inherit a prior suite's mutations (e.g. a deleted Arvo Platform).
+await s.ev(`localStorage.clear(); true`);
+await s.goto(`${BASE}/home`);
 const settle = (ms = 2200) => new Promise((r) => setTimeout(r, ms));
+await settle();
 const cleanErrs = () => s.appErrors();
 const shot = async (name) => {
   const { data } = await s.send("Page.captureScreenshot", { format: "png" });
@@ -189,7 +194,7 @@ ok("Q1c a created project gets a generated uuid, so an id-listed prune can never
 
 // Live part: the removal has to survive a reload of a browser that persisted the
 // old seeds, without touching Arvo Platform's data or anything a user created.
-const REG_KEY = "arvo:project-registry";
+const REG_KEY = "arvo:project-registry:v2";
 const CHAT_KEY = "arvo:conversations";
 const regSummary = () => s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('${REG_KEY}')||'null');if(!R)return null;
   const p=R.projects||[]; const one=p.find(x=>x.id==='p1')||{}; const o=R.orphans||{};
@@ -595,7 +600,7 @@ await settle(1200);
 /* ==================================================================== */
 /* Q7 — one role identity map everywhere                                */
 /* ==================================================================== */
-const roster = await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry')||'null');
+const roster = await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null');
   // The registry splits the roster in two columns — per-project agents plus the
   // universal ones — and the directory renders their union. Reading only
   // projects[].agents sees 3 of 9, so every "the whole registry" claim below
@@ -743,7 +748,7 @@ ok("Q7k status vocabulary matches the agent model",
   `${statusMarks.length} rows: ` + ([...new Set(statusMarks.map((m) => m.status))].join(",") || "none"));
 
 // Unknown role: the map must fall back to neutral rather than guess a colour.
-await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry')||'null');
+await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null');
   if(!R) return false; const p=R.projects.find(x=>x.id==='p1'); if(!p) return false;
   if(p.agents.some(a=>a.id==='qa-q-unknown')) return true;
   const stamp=new Date().toISOString();
@@ -751,9 +756,9 @@ await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry
     role:'Astronaut', description:'fixture', specialization:'fixture', status:'active', icon:'moon',
     capabilities:[], skills:[], assignedTaskIds:[], knowledgeAccess:[], memoryAccess:[], activity:[],
     createdAt:stamp, updatedAt:stamp, lastActiveAt:stamp });
-  localStorage.setItem('arvo:project-registry', JSON.stringify(R));
-  const rev=Number(localStorage.getItem('arvo:project-registry:rev')||'0');
-  localStorage.setItem('arvo:project-registry:rev', JSON.stringify(rev+1));
+  localStorage.setItem('arvo:project-registry:v2', JSON.stringify(R));
+  const rev=Number(localStorage.getItem('arvo:project-registry:v2:rev')||'0');
+  localStorage.setItem('arvo:project-registry:v2:rev', JSON.stringify(rev+1));
   return true;})()`);
 await s.goto(`${BASE}/agents`);
 await settle();
@@ -764,18 +769,18 @@ ok("Q7l an unmapped role and icon fall back to the neutral mark, never a guess",
   !!unknownId && /bg-muted\b/.test(unknownId.tile) && /text-muted-foreground/.test(unknownId.tile)
     && !knownTints.has(unknownId.tile) && unknownId.glyph === "lucide-clipboard-list",
   unknownId ? `${unknownId.label}: glyph=${unknownId.glyph} tile=${unknownId.tile} | role tiles in map=${[...knownTints].join(" / ")}` : "fixture agent not rendered at all");
-await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry')||'null');
+await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null');
   if(!R) return false; let n=0;
   for (const p of R.projects||[]) { const before=(p.agents||[]).length; p.agents=(p.agents||[]).filter(a=>a.id!=='qa-q-unknown'); n+=before-(p.agents||[]).length; }
-  localStorage.setItem('arvo:project-registry', JSON.stringify(R));
-  const rev=Number(localStorage.getItem('arvo:project-registry:rev')||'0');
-  localStorage.setItem('arvo:project-registry:rev', JSON.stringify(rev+1));
+  localStorage.setItem('arvo:project-registry:v2', JSON.stringify(R));
+  const rev=Number(localStorage.getItem('arvo:project-registry:v2:rev')||'0');
+  localStorage.setItem('arvo:project-registry:v2:rev', JSON.stringify(rev+1));
   return n;})()`);
 await s.goto(`${BASE}/agents`);
 await settle();
 ok("Q7m the identity fixture is removed again, roster back to the seeded one",
   !(await s.ev(`[...document.querySelectorAll('button[aria-label]')].some(x=>(x.getAttribute('aria-label')||'').includes('QA Unknown Role Agent'))`)) &&
-  (await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry')||'null'); const ids=new Set();
+  (await s.ev(`(()=>{const R=JSON.parse(localStorage.getItem('arvo:project-registry:v2')||'null'); const ids=new Set();
      for(const p of (R&&R.projects)||[]) for(const a of p.agents||[]) ids.add(a.id);
      for(const a of (R&&R.universalAgents)||[]) ids.add(a.id); return ids.size;})()`)) === roster.seen.length,
   "fixture gone, agent count restored");

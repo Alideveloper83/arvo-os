@@ -120,7 +120,7 @@ export function ChatComposer({
           </div>
         </div>
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
-          Demo replies · local canned text — nothing is sent to a model, and Shift+Enter adds a line
+          AI replies are unavailable until a provider is connected. Your messages can still be saved locally.
         </p>
       </div>
     </div>

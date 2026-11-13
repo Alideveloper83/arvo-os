@@ -36,12 +36,12 @@ export function useProjectRegistry(projectId: string): ProjectRecord | undefined
 
 function useCollectionView<K extends EntityCollection, T>(
   col: K,
-): [T[], (updater: CollectionUpdater<K>) => boolean] {
+): [T[], (updater: CollectionUpdater<K>) => Promise<boolean>] {
   const state = useRegistry();
   const items = useMemo(() => flattenCollection(state, col) as unknown as T[], [state, col]);
   const setItems = useMemo(
-    () => (updater: CollectionUpdater<K>) => {
-      return setCollectionNotifying(col, updater);
+    () => async (updater: CollectionUpdater<K>) => {
+      return (await setCollectionNotifying(col, updater)).ok;
     },
     [col],
   );
@@ -49,21 +49,21 @@ function useCollectionView<K extends EntityCollection, T>(
 }
 
 /** All tasks across every project record plus the orphan bag (global view). */
-export function useTasksCollection(): [Task[], (updater: CollectionUpdater<"tasks">) => boolean] {
+export function useTasksCollection(): [Task[], (updater: CollectionUpdater<"tasks">) => Promise<boolean>] {
   return useCollectionView<"tasks", Task>("tasks");
 }
 
 /** All knowledge items ("documents") across every project plus orphans. */
-export function useDocumentsCollection(): [KnowledgeItem[], (updater: CollectionUpdater<"documents">) => boolean] {
+export function useDocumentsCollection(): [KnowledgeItem[], (updater: CollectionUpdater<"documents">) => Promise<boolean>] {
   return useCollectionView<"documents", KnowledgeItem>("documents");
 }
 
 /** All memories across every project plus orphans. */
-export function useMemoriesCollection(): [MemoryItem[], (updater: CollectionUpdater<"memories">) => boolean] {
+export function useMemoriesCollection(): [MemoryItem[], (updater: CollectionUpdater<"memories">) => Promise<boolean>] {
   return useCollectionView<"memories", MemoryItem>("memories");
 }
 
 /** Project agents + universal agents + orphaned agents — the full roster. */
-export function useAgentsCollection(): [Agent[], (updater: CollectionUpdater<"agents">) => boolean] {
+export function useAgentsCollection(): [Agent[], (updater: CollectionUpdater<"agents">) => Promise<boolean>] {
   return useCollectionView<"agents", Agent>("agents");
 }

@@ -1,8 +1,11 @@
 import { Outlet, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { XosLogo } from "@/shared/components/xos-logo";
-import { auth } from "@/infrastructure/auth";
+import { getSupabaseAuth } from "@/infrastructure/auth";
+import { providerErrorMessage } from "@/infrastructure/auth/auth-redirect";
+import { toast } from "sonner";
 import { useOnboardingState } from "../hooks/use-onboarding-state";
 
 export const ONBOARDING_STEPS = [
@@ -16,6 +19,18 @@ export const ONBOARDING_STEPS = [
 
 export function OnboardingLayout({ step, children, canContinue = true, continueLabel = "Continue", onContinue }: { step: number; children: React.ReactNode; canContinue?: boolean; continueLabel?: string; onContinue?: () => void }) {
   const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const logout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    const result = await getSupabaseAuth().signOut();
+    if (!result.ok) {
+      toast.error(providerErrorMessage(result.error.message));
+      setLoggingOut(false);
+      return;
+    }
+    navigate({ to: "/login" });
+  };
   const previous = ONBOARDING_STEPS[step - 1];
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -25,7 +40,7 @@ export function OnboardingLayout({ step, children, canContinue = true, continueL
         <XosLogo />
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>{step === 0 ? "Start here" : `Step ${step} of ${ONBOARDING_STEPS.length}`}</span>
-          <button onClick={() => { auth.clear(); navigate({ to: "/" }); }} className="transition-colors hover:text-foreground">Sign out</button>
+          <button disabled={loggingOut} onClick={() => void logout()} className="transition-colors hover:text-foreground">{loggingOut ? "Signing out…" : "Sign out"}</button>
         </div>
       </header>
       {step > 0 && <div className="relative z-10 mx-auto max-w-5xl px-6"><div className="flex gap-1.5">{ONBOARDING_STEPS.slice(1).map((item, index) => <div key={item.path} className={`h-1 flex-1 rounded-full transition-colors ${index < step ? "bg-primary" : "bg-muted"}`} />)}</div></div>}

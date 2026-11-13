@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { statusDot, statusLabels } from "../data/tasks.mock";
+import { statusDot, statusLabels } from "../data/task-config";
 import type { Task, TaskStatus } from "../types/task.types";
 import { TaskCard } from "./TaskCard";
 

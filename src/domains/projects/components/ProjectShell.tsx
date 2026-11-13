@@ -42,7 +42,7 @@ import { healthMap } from "./ProjectBadges";
 import type { ProjectRecord } from "../state/project-registry";
 import { deriveProjectHealth } from "../state/project-signals";
 import { ProjectProvider } from "../context/project-context";
-import { removeProject, setArchived } from "../state/project-registry";
+import { removeProject, setArchived, writeFailureMessage } from "../state/project-registry";
 import { useProjectChatCount } from "@/app/read-models";
 import { deleteImpactText } from "../hooks/useProjectActions";
 
@@ -93,11 +93,11 @@ function ProjectConfigMenu({ project }: { project: ProjectRecord }) {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={() => {
+            onClick={async () => {
               const next = !project.archived;
-              if (setArchived(project.id, next))
-                toast(next ? `Archived ${project.name}` : `Restored ${project.name}`);
-              else toast.error("Couldn't save — browser storage is full or blocked.");
+              const result = await setArchived(project.id, next);
+              if (result.ok) toast(next ? `Archived ${project.name}` : `Restored ${project.name}`);
+              else toast.error(writeFailureMessage(result.reason));
             }}
           >
             {project.archived ? (
@@ -138,12 +138,13 @@ function ProjectConfigMenu({ project }: { project: ProjectRecord }) {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                if (removeProject(project.id)) {
+              onClick={async () => {
+                const result = await removeProject(project.id);
+                if (result.ok) {
                   toast.success(`Deleted ${project.name}`);
                   navigate({ to: "/projects" });
                 } else {
-                  toast.error("Couldn't delete — browser storage is full or blocked.");
+                  toast.error(writeFailureMessage(result.reason));
                 }
               }}
             >

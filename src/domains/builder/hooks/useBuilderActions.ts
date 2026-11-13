@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { stages } from "../data/builder.mock";
+import { stages } from "../data/builder-config";
 import { routeExplanation } from "../utils/router.utils";
 import { nowTime } from "../utils/builder.utils";
 import type { AgentStatus } from "../types/agent.types";
@@ -18,89 +18,49 @@ export function useBuilderActions(state: BuilderState) {
     toolsState, setToolsState,
   } = state;
 
-  const orchestrate = () => {
-    setOrchestrating(true);
-    setPaused(false);
-    setActivityState((prev) => [{ time: nowTime(), agent: "Orchestrator", text: "Illustrative orchestration run across the demo pipeline", tone: "working" as AgentStatus }, ...prev]);
-    toast.success("Demo pipeline started — stage state is illustrative");
-    setTimeout(() => setOrchestrating(false), 1600);
-  };
+  const unavailable = () => toast("Unavailable — no build or agent execution service is connected.");
+  const orchestrate = unavailable;
 
   const runQuickAction = (label: string) => {
-    setBusy(label);
-    setTimeout(() => {
-      setBusy(null);
-      const now = nowTime();
-      if (label === "Deploy") {
-        setActivityState((p) => [{ time: now, agent: "DevOps", text: "Demo deployment preview (illustrative)", tone: "completed" as AgentStatus }, ...p]);
-        toast("Deployment step is illustrative — ArVO doesn't deploy yet");
-      } else if (label === "Snapshot") {
-        toast("Snapshot step is illustrative — nothing was saved");
-      } else if (label === "Regenerate") {
-        toast("Regenerate step is illustrative — artifacts were not rebuilt");
-      } else if (label === "Share") {
-        toast("Share step is illustrative — no link was created");
-      }
-    }, 700);
+    void label; unavailable();
   };
 
   const routeTask = () => {
     if (!prompt.trim()) { toast.error("Enter a task first"); return; }
-    const r = routeExplanation(prompt, selectedModel);
-    setRouting(r);
-    const now = nowTime();
-    setActivityState((p) => [{ time: now, agent: r.model, text: `Demo route preview — no provider called: "${prompt.slice(0, 60)}${prompt.length > 60 ? "…" : ""}"`, tone: "working" as AgentStatus }, ...p]);
-    toast(`Demo route preview for ${r.model} — no provider called`);
-    setPrompt("");
+    void selectedModel; void setRouting; void setActivityState; void setPrompt; unavailable();
   };
 
   const approveDesignBrief = () => {
-    setActive("design");
-    setStagesState(prev => prev.map(s => s.id === "design" ? { ...s, progress: 100, status: "done" } : s));
-    toast.success("Design brief marked done in the demo pipeline");
+    void setActive; void setStagesState; unavailable();
   };
 
   const fixQaCoverage = () => {
-    toast("QA simulation is illustrative — assign a real QA agent in the Agent Center");
+    unavailable();
   };
 
   const acceptReco = (id: string) => {
-    const r = recos.find(x => x.id === id);
-    setRecos(recos.filter(x => x.id !== id));
-    if (r) setActivityState(prev => [{ time: nowTime(), agent: "Orchestrator", text: `Accepted: ${r.text.replace(/\*\*/g, "")}`, tone: "completed" as AgentStatus }, ...prev]);
-    toast.success("Recommendation accepted");
+    void id; void recos; void setRecos; void setActivityState; unavailable();
   };
 
   const saveReco = (id: string) => {
     const r = recos.find(x => x.id === id);
-    if (r) setSavedRecos([...savedRecos, r]);
-    setRecos(recos.filter(x => x.id !== id));
-    toast("Saved for later");
+    void id; void r; void savedRecos; void setSavedRecos; void setRecos; unavailable();
   };
 
   const dismissReco = (id: string) => {
-    setRecos(recos.filter(x => x.id !== id));
-    toast("Dismissed");
+    void id; void recos; void setRecos; unavailable();
   };
 
   const toggleTool = (name: string) => {
-    const t = toolsState.find(x => x.name === name);
-    const connected = t?.status === "connected";
-    setToolsState(toolsState.map(x => x.name === name
-      ? { ...x, status: connected ? "disconnected" : "connected", meta: `Demo · ${connected ? "disconnected" : "connected"} · no connection opened` }
-      : x));
-    toast(`Demo: ${name} marked ${connected ? "disconnected" : "connected"} locally — no connection opened`);
+    void name; void toolsState; void setToolsState; unavailable();
   };
 
   const createBuild = (name: string) => {
-    toast.success(`Demo build "${name}" created`);
-    setStagesState(stages.map((s, i) => ({ ...s, status: i === 0 ? "active" : "queued", progress: i === 0 ? 5 : 0 })));
-    setActive("idea");
+    void name; void setStagesState; void setActive; unavailable();
   };
 
   const togglePause = () => {
-    setPaused(!state.paused);
-    toast(state.paused ? "Demo pipeline resumed" : "Demo pipeline paused");
+    void setPaused; unavailable();
   };
 
   return {

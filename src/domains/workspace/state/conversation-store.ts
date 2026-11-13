@@ -1,7 +1,6 @@
 import { createRevisionedDoc, isBrowser, storageKeys } from "@/infrastructure/persistence";
 import { notifyStorageConflict } from "@/shared/state/storage-conflict";
-import { projectIdForName, retiredProjectSeeds } from "@/app/read-models/projects.read-model";
-import { initialConversations } from "../data/workspace.mock";
+import { retiredProjectSeeds } from "@/app/read-models/projects.read-model";
 import { pruneSeedChats } from "../utils/seed-prune";
 import type { Conversation, Message, MessageFeedback } from "../types/workspace.types";
 
@@ -52,7 +51,7 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 
 /** Server/hydration fallback — must stay referentially stable. */
-const serverSnapshot: Conversation[] = initialConversations;
+const serverSnapshot: Conversation[] = [];
 
 let conversations: Conversation[] = serverSnapshot;
 let loaded = false;
@@ -61,10 +60,7 @@ const BUCKETS = new Set(["today", "yesterday", "week", "older"]);
 
 /** Demo chats carry their own id when they have one; a bare name is resolved. */
 function seedChats(): Conversation[] {
-  return initialConversations.map((seed) => ({
-    ...seed,
-    projectId: seed.projectId ?? (seed.project ? projectIdForName(seed.project) : undefined),
-  }));
+  return [];
 }
 
 /**
@@ -249,6 +245,13 @@ export function getServerConversations(): Conversation[] {
   return serverSnapshot;
 }
 
+/** Reset only this tab's runtime snapshot; persisted conversations stay untouched. */
+export function resetConversationRuntime(): void {
+  conversations = serverSnapshot;
+  loaded = true;
+  emit();
+}
+
 export function findConversation(id: string): Conversation | undefined {
   return getConversations().find((conversation) => conversation.id === id);
 }
@@ -269,6 +272,7 @@ export function createConversation(input: NewConversationInput): Conversation | 
   const messages = input.messages ?? [];
   const conversation: Conversation = {
     id: crypto.randomUUID(),
+    origin: "user",
     title: input.title,
     pinned: input.pinned ?? false,
     archived: false,
@@ -281,6 +285,16 @@ export function createConversation(input: NewConversationInput): Conversation | 
     messages,
   };
   return mutate((prev) => [conversation, ...prev], true) ? conversation : null;
+}
+
+/** Persist a user message without inventing an assistant response. */
+export function appendUserMessage(id: string, message: Message): boolean {
+  return touch(id, (conversation) => ({
+    ...conversation,
+    messages: [...conversation.messages, message],
+    preview: message.content,
+    updatedAt: message.createdAt,
+  }), true);
 }
 
 export function updateConversation(id: string, patch: Partial<Conversation>): boolean {
