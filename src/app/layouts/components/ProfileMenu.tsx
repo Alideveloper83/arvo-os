@@ -6,12 +6,28 @@ import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/shared/ui/dropdown-menu";
-import { auth } from "@/infrastructure/auth";
+import { getSupabaseAuth } from "@/infrastructure/auth";
+import { providerErrorMessage } from "@/infrastructure/auth/auth-redirect";
 import { useIdentity } from "@/shared/hooks/use-identity";
+import { useState } from "react";
 
 export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   const navigate = useNavigate();
   const { name, avatar, initials, email } = useIdentity();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const logout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const result = await getSupabaseAuth().signOut();
+      if (!result.ok) { toast.error(providerErrorMessage(result.error.message)); return; }
+      toast.success("Logged out");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Logout could not be completed.");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <DropdownMenu>
@@ -41,9 +57,10 @@ export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive"
-          onClick={() => { auth.clear(); toast.success("Logged out"); navigate({ to: "/login" }); }}
+          disabled={loggingOut}
+          onClick={() => void logout()}
         >
-          <LogOut className="mr-2 h-4 w-4" /> Log out
+          <LogOut className="mr-2 h-4 w-4" /> {loggingOut ? "Logging out…" : "Log out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
