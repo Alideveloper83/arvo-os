@@ -10,8 +10,8 @@ export function SkillsScreen() {
     <div>
       <PageHeader
         title="Skills"
-        description="A fixed sample skill profile — this build records no practice, XP or progress of its own."
-        actions={<Button disabled title="Adding skills is unavailable in this fixed sample." size="sm" className="h-8 gap-1.5"><Plus className="h-3.5 w-3.5" /> Add skill</Button>}
+        description="Skill tracking is unavailable until this capability is implemented."
+        actions={<Button disabled title="Adding skills is unavailable until this capability is implemented." size="sm" className="h-8 gap-1.5"><Plus className="h-3.5 w-3.5" /> Add skill</Button>}
       />
       <div className="p-6 space-y-6">
         <SkillsSummary />

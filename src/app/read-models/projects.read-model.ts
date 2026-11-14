@@ -8,6 +8,7 @@ import {
 } from "@/domains/projects/state/project-signals";
 import { useProjects } from "@/domains/projects/hooks/useProjects";
 import { getProjects, findProject as findStoredProject } from "@/domains/projects/state/project-store";
+import { retiredDemoSeeds } from "@/domains/projects/state/project-registry";
 import type { Agent } from "@/domains/agents/types/agent.types";
 import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
 import { needsReview } from "@/domains/memory/state/memory-store";
@@ -81,16 +82,63 @@ export function getProjectDirectory(limit?: number): Project[] {
   return limit == null ? projects : projects.slice(0, limit);
 }
 
+/** The reactive directory for a scope picker or name lookup that must track renames. */
+export function useProjectDirectory(): Project[] {
+  return useProjects();
+}
+
+/**
+ * Projects a *new* conversation may be assigned to: the live ones.
+ *
+ * `getProjectDirectory` deliberately includes archived projects so search can
+ * still find them by name; that is the wrong set for an assignment control.
+ * An archived project must never be offered as a destination and must never be
+ * reached by automatic detection, while the chats already belonging to it keep
+ * their stored association untouched.
+ */
+export function useAssignableProjects(): Project[] {
+  const projects = useProjects();
+  return useMemo(() => projects.filter((p) => !p.archived), [projects]);
+}
+
 /** Single project lookup, used by `/projects/$id` route metadata. */
 export function findProject(id: string): Project | undefined {
   return findStoredProject(id);
+}
+
+/**
+ * Reverse lookup for records that carry a project *name* and need an id — the
+ * conversation registry backfills its demo chats through here rather than
+ * reaching into the projects domain.
+ */
+export function projectIdForName(name: string): string | undefined {
+  return getProjects().find((project) => project.name === name)?.id;
+}
+
+/**
+ * Context-Aware Project Routing: which project, if any, a prompt names. The rule
+ * is a project-identity question, so the projects domain owns it; it is exposed
+ * here because Home may not reach into another domain's internals for it.
+ * Pure and deterministic — it returns a candidate id, never an assignment.
+ */
+export { suggestProject } from "@/domains/projects/utils/project-intent";
+
+/**
+ * Demo projects retired from the seed set. The conversation registry needs them
+ * to prune sample chats it adopted before the retirement; it is a frozen list,
+ * not live project data.
+ */
+export function retiredProjectSeeds(): {
+  readonly projectIds: readonly string[];
+  readonly projectNames: readonly string[];
+} {
+  return retiredDemoSeeds();
 }
 
 export function useProjectSummaries(): ProjectSummaries {
   const projects = useProjects();
   return useMemo(() => summariesFrom(projects), [projects]);
 }
-
 export function useProjectStats(): ProjectStats {
   const projects = useProjects();
   return useMemo(() => statsFrom(projects), [projects]);

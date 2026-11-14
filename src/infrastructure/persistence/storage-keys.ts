@@ -41,8 +41,20 @@ export const storageKeys = {
   notifications: key("notifications"),
 
   projects: {
-    /** Unified registry v2: project records with entities embedded + globals + orphans. */
+    /**
+     * Legacy unified registry (v1 payload). After cutover this is a migration
+     * source and preserved recovery snapshot only — never written, never read as
+     * a fallback, never re-imported once the authoritative destination exists.
+     */
     unified: key("project-registry"),
+    /** Versioned authoritative registry (v2 document): the single live source. */
+    authoritative: key("project-registry", "v2"),
+    /**
+     * Cutover success marker. Its presence means migration completed; if the
+     * authoritative document later disappears, this blocks any automatic
+     * re-import from the legacy source.
+     */
+    cutover: key("project-registry", "v2", "cutover"),
     /** v1 project-meta registry — read-only migration bridge. */
     registry: key("projects"),
     /** Legacy pre-consolidation key, read only to migrate into the registry. */
@@ -52,6 +64,22 @@ export const storageKeys = {
   conversations: {
     /** Authoritative registry: seeded + created + every chat mutation. */
     registry: key("conversations"),
+  },
+
+  workspace: {
+    /**
+     * Unsent composer text, per chat, for this tab only. sessionStorage-backed by
+     * design: `sessionStorage` survives a reload but dies with the tab, which is
+     * exactly the lifetime of a draft nobody asked the browser to keep.
+     */
+    drafts: key("workspace", "drafts"),
+    /**
+     * Which side rails the reader closed, for this tab. Same lifetime as a draft:
+     * a reload keeps the layout the reader chose, a new tab starts from the
+     * default. It is a preference about a tab, not data about a chat, so it never
+     * enters the conversation registry.
+     */
+    rails: key("workspace", "rails"),
   },
 
   /** Legacy flat entity keys — read only by the registry migration, never written. */

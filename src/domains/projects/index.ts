@@ -39,7 +39,18 @@ export {
   retiredDemoSeeds,
   saveProject,
 } from "./state/project-store";
-export { getRegistry, subscribeRegistry } from "./state/project-registry";
+export {
+  getRegistry,
+  subscribeRegistry,
+  subscribeRegistryStatus,
+  getRegistryStatus,
+  getServerRegistryStatus,
+  confirmMigration,
+  acknowledgeMigration,
+  retryInitialization,
+  writeFailureMessage,
+} from "./state/project-registry";
+export type { RegistryStatus, RecoveryReason, WriteResult, WriteFailure } from "./state/project-registry";
 
 export type {
   Project,

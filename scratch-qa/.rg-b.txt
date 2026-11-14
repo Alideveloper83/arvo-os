@@ -1,0 +1,46 @@
+PASS B1a dialog two-column + preview
+PASS B1b live preview updates
+PASS B1c registry has QA Alpha — 7989d55f-ceb6-4570-b191-7e19ec2ae8f3
+PASS B1d grid card visible
+PASS B1d2 toast confirm
+PASS B2a switcher lists QA Alpha
+PASS B2b archived excluded from switcher
+PASS B3 global search finds project
+PASS B4a grouped menu sections — Open|Open Forge|Open Workspace|Rename|Change icon|Pin|Duplicate|Archive|Delete
+PASS B4b renamed in registry
+PASS B4c grid shows new name
+PASS B5a registry pinned
+PASS B5b pinned project leads switcher — 🚀QA Bravo
+PASS B6a copy created meta-only — copyTasks=0
+PASS B6b rename copy leaves source — QA Delta,QA Bravo,Arvo Platform
+PASS B7a registry archived
+PASS B7b gone from All grid
+PASS B7c visible under Archived filter
+PASS B7d restored
+PASS B7e console clean through lifecycle (pre-reload)
+PASS B8a clean-reload hydration
+PASS B8b reload keeps Bravo/Delta once — QA Delta,QA Bravo,Arvo Platform
+PASS B9a danger zone section
+PASS B9b confirm dialog + impact
+PASS B9c removed from registry
+PASS B9d stays deleted after reload — QA Bravo,Arvo Platform
+PASS B9e switcher hides deleted
+PASS B11a create mode opens the kind picker before any field
+PASS B11b knowledge added through the dialog renders on the section
+PASS B11c the write reached the canonical registry document
+PASS B11d it still renders after a reload
+PASS B11e it is still in the registry after a reload
+PASS B12a task created through the dialog renders on the board
+PASS B12b the write reached the canonical registry document
+PASS B12c it still renders after a reload
+PASS B12d it is still in the registry after a reload
+PASS B13a create mode opens the type picker before any field
+PASS B13b memory added through the dialog renders on the section
+PASS B13c the write reached the canonical registry document
+PASS B13d it still renders after a reload
+PASS B13e it is still in the registry after a reload
+PASS B14a the tasks search filters the board and restores it
+PASS B14b the knowledge search drives the filtered results list and restores browse mode — empty=true oneHit=true browse=true
+PASS B14c the memory search filters the section and restores it
+PASS B10 zero console errors
+SUITE-B: 45/45 pass

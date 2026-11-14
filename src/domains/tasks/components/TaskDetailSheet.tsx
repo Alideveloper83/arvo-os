@@ -5,7 +5,7 @@ import {
   Sheet, SheetContent, SheetDescription, SheetTitle,
 } from "@/shared/ui/sheet";
 import { findProject } from "@/app/read-models";
-import { priorityColor, priorityLabel, statusDot, statusLabels } from "../data/tasks.mock";
+import { priorityColor, priorityLabel, statusDot, statusLabels } from "../data/task-config";
 import { formatDueLong } from "../utils/date";
 import type { Task } from "../types/task.types";
 

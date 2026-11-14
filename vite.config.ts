@@ -14,6 +14,9 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    // The existing local environment uses NEXT_PUBLIC_* names. Keep VITE_*
+    // canonical while explicitly exposing only these two public auth prefixes.
+    envPrefix: ["VITE_", "NEXT_PUBLIC_"],
     // trustForwardedHost would derive the advertised origin from X-Forwarded-Host,
     // which is only safe behind a proxy that overwrites that header. We have no
     // such validated trust boundary, so the generated routes omit the option.

@@ -1,0 +1,25 @@
+PASS T00 fixture has two distinct project ids — c4375531-e38b-4ac1-97d3-1db33fb10d84|2caaeb77-7c2f-42a8-91c6-ef5bbe310d8b
+PASS T01 the library opens with Normal Chats — got "Normal Chats" want "Normal Chats"
+PASS T02 project conversations are grouped under their project name — got ["Normal Chats","QA Scope Alpha","QA Scope Beta"] want ["Normal Chats","QA Scope Alpha","QA Scope Beta"]
+PASS T03 each category holds exactly its own chats — got ["QA Scope Normal Two|QA Scope Normal One","QA Scope Alpha One|QA Scope Alpha Two","QA Scope Beta One"] want ["QA Scope Normal Two|QA Scope Normal One","QA Scope Alpha One|QA Scope Alpha Two","QA Scope Beta One"]
+PASS T04 pinned keeps its place inside its own category — got "QA Scope Normal Two" want "QA Scope Normal Two"
+PASS T15 no conversation is rendered twice across categories — got 5 want 5
+PASS T15b every active chat appears once in the library — QA Scope Normal Two|QA Scope Normal One|QA Scope Alpha One|QA Scope Alpha Two|QA Scope Beta One
+PASS T15c the archived chat is still in its own section, not a category
+PASS T16 search spans every category and keeps each hit under its own heading — got ["Normal Chats=2","QA Scope Alpha=2","QA Scope Beta=1"] want ["Normal Chats=2","QA Scope Alpha=2","QA Scope Beta=1"]
+PASS T04a a project Workspace lists only its own chats — got ["QA Scope Alpha One","QA Scope Alpha Two"] want ["QA Scope Alpha One","QA Scope Alpha Two"]
+PASS T05a the other project's Workspace lists only its own chats — got ["QA Scope Beta One"] want ["QA Scope Beta One"]
+PASS T06 unassigned chats never enter a project Workspace — got false want false
+PASS T07 another project's chats never enter this project Workspace — got false want false
+PASS T07b a scoped rail adds no category headings — the scope is already the category — got [] want []
+PASS T08a a scoped search returns this scope's matches, not the library's — got ["QA Scope Alpha One","QA Scope Alpha Two"] want ["QA Scope Alpha One","QA Scope Alpha Two"]
+PASS T08b an out-of-scope phrase has no hits here even though the library holds matches — rail="CONVERSATIONS No chats match “brontops” Search covers chat titles and message text. Clear search ARCHIVED · 0 0 No archi"
+PASS T08c filtering happened in the read model, not by hiding rows: nothing was deleted — got 6 want 6
+PASS T11a a chat started in a project Workspace stores that exact project id — got "2caaeb77-7c2f-42a8-91c6-ef5bbe310d8b" want "2caaeb77-7c2f-42a8-91c6-ef5bbe310d8b"
+PASS T11b it stays in that project's list — got true want true
+PASS T11c and survives reload in the same scope — got true want true
+PASS T11d the library puts it under its project heading — got true want true
+PASS T12a a global chat with no chosen scope stores no project id — got null want null
+FAIL SUITE-EXEC — hydration gate timed out
+SUITE-T: 22/23 pass
+NOISE (excluded from hygiene gates): 13 — network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https:/ / network: Failed to load resource: net::ERR_NETWORK_CHANGED @ https://f / network: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ htt

@@ -14,6 +14,7 @@ import { Slider } from "@/shared/ui/slider";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Project, ProjectVisibility } from "../types/project.types";
+import { writeFailureMessage, type WriteResult } from "../state/project-registry";
 import { PROJECT_ICONS } from "../data/project-icons";
 
 const templates = [
@@ -25,7 +26,7 @@ const templates = [
 
 export function NewProjectDialog({
   open, onOpenChange, onCreate,
-}: { open: boolean; onOpenChange: (v: boolean) => void; onCreate: (p: Project) => boolean }) {
+}: { open: boolean; onOpenChange: (v: boolean) => void; onCreate: (p: Project) => Promise<WriteResult> }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [goal, setGoal] = useState("");
@@ -35,6 +36,7 @@ export function NewProjectDialog({
   const [template, setTemplate] = useState("blank");
   const [aiLevel, setAiLevel] = useState([3]);
   const [errors, setErrors] = useState<{ name?: string }>({});
+  const [busy, setBusy] = useState(false);
 
   const reset = () => {
     setName(""); setDescription(""); setGoal(""); setCategory("product");
@@ -44,7 +46,7 @@ export function NewProjectDialog({
   const aiLabels = ["Off", "Suggest", "Assist", "Co-pilot", "Autonomous"];
   const estSetup = template === "blank" ? "30s" : template === "saas" ? "3 min" : "1–2 min";
 
-  const submit = () => {
+  const submit = async () => {
     const errs: typeof errors = {};
     if (!name.trim()) errs.name = "Project name is required";
     else if (name.trim().length < 2) errs.name = "Must be at least 2 characters";
@@ -71,8 +73,11 @@ export function NewProjectDialog({
       currentTask: "Define scope",
       resumeAction: "Continue setup",
     };
-    if (!onCreate(project)) {
-      toast.error("Couldn't save — browser storage is full or blocked.");
+    setBusy(true);
+    const result = await onCreate(project);
+    setBusy(false);
+    if (!result.ok) {
+      toast.error(writeFailureMessage(result.reason));
       return;
     }
     toast.success(`Created ${project.name}`);
@@ -261,7 +266,7 @@ export function NewProjectDialog({
 
         <DialogFooter className="px-6 py-3 border-t border-border bg-muted/20">
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" className="gap-1.5" onClick={submit}>
+          <Button size="sm" className="gap-1.5" disabled={busy} onClick={submit}>
             <Sparkles className="h-3 w-3" /> Create with Arvo
           </Button>
         </DialogFooter>

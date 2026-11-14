@@ -1,8 +1,7 @@
 import { createRevisionedDoc, isBrowser, storageKeys } from "@/infrastructure/persistence";
 import { notifyStorageConflict } from "@/shared/state/storage-conflict";
-import { getProjects, retiredDemoSeeds } from "@/domains/projects";
-import { bucketForUpdate } from "../utils/workspace.utils";
-import { initialConversations } from "../data/workspace.mock";
+import { retiredProjectSeeds } from "@/app/read-models/projects.read-model";
+import { pruneSeedChats } from "../utils/seed-prune";
 import type { Conversation, Message, MessageFeedback } from "../types/workspace.types";
 
 /**
@@ -52,34 +51,41 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 
 /** Server/hydration fallback — must stay referentially stable. */
-const serverSnapshot: Conversation[] = initialConversations;
+const serverSnapshot: Conversation[] = [];
 
 let conversations: Conversation[] = serverSnapshot;
 let loaded = false;
 
 const BUCKETS = new Set(["today", "yesterday", "week", "older"]);
 
-function migrate(): Conversation[] {
-  const idByName = new Map(getProjects().map((project) => [project.name, project.id]));
-  return initialConversations.map((seed) => ({
-    ...seed,
-    projectId: seed.project ? idByName.get(seed.project) : undefined,
-  }));
+/** Demo chats carry their own id when they have one; a bare name is resolved. */
+function seedChats(): Conversation[] {
+  return [];
 }
 
 /**
- * Chats seeded against a demo project that has since been retired cannot vanish
- * by shrinking the seed list — this registry adopts its seeds once, exactly like
- * the project registry — so they are pruned from the stored document instead.
- * Matching is on the resolved `projectId`; the retired *name* is only consulted
- * for a record that never resolved an id, so a project a user happens to name
- * the same way keeps its own chats.
+ * Chats seeded against a demo project that has since been retired, and chats
+ * from the superseded seed set, cannot vanish by shrinking the seed list — this
+ * registry adopts its seeds once, exactly like the project registry — so they
+ * are pruned from the stored document instead. Matching is on the resolved
+ * `projectId`; the retired *name* is only consulted for a record that never
+ * resolved an id, so a project a user happens to name the same way keeps its
+ * own chats.
  */
-function pruneRetiredDemoChats(list: Conversation[]): Conversation[] {
-  const retired = retiredDemoSeeds();
-  const ids = new Set<string>(retired.projectIds);
-  const names = new Set<string>(retired.projectNames);
-  return list.filter((c) => !(c.projectId ? ids.has(c.projectId) : names.has(c.project ?? "")));
+function pruneSeedChatsFromStorage(list: Conversation[]): Conversation[] {
+  const retired = retiredProjectSeeds();
+  return pruneSeedChats(list, retired.projectIds, retired.projectNames);
+}
+
+/**
+ * Add any current demo chat the document has never carried. Only reached after a
+ * prune actually removed a sample, i.e. when the document was still on the old
+ * seed set — so a chat the user deleted stays deleted instead of resurrecting.
+ */
+function adoptMissingSeeds(list: Conversation[]): Conversation[] {
+  const present = new Set(list.map((conversation) => conversation.id));
+  const missing = seedChats().filter((seed) => !present.has(seed.id));
+  return missing.length ? [...missing, ...list] : list;
 }
 
 /** Defence in depth: coerce each stored record into a usable Conversation. */
@@ -125,14 +131,16 @@ function ensureLoaded(): void {
   if (loaded || !isBrowser()) return;
   const stored = doc.load();
   if (stored == null) {
-    conversations = migrate();
+    conversations = seedChats();
     doc.save(conversations);
   } else {
-    const kept = pruneRetiredDemoChats(stored);
-    conversations = kept;
-    // Idempotent: once the retired chats are gone the list is unchanged, so the
-    // document is only rewritten when the prune actually removed something.
-    if (kept.length !== stored.length) doc.save(kept);
+    const kept = pruneSeedChatsFromStorage(stored);
+    // Removing a sample is the signal that this document still carries the
+    // superseded seed set, so it moves onto the current one in the same write.
+    // A document with nothing to prune is left alone: a chat the user deleted
+    // is never re-added.
+    conversations = kept.length === stored.length ? kept : adoptMissingSeeds(kept);
+    if (conversations.length !== stored.length) doc.save(conversations);
   }
   loaded = true;
 }
@@ -237,6 +245,13 @@ export function getServerConversations(): Conversation[] {
   return serverSnapshot;
 }
 
+/** Reset only this tab's runtime snapshot; persisted conversations stay untouched. */
+export function resetConversationRuntime(): void {
+  conversations = serverSnapshot;
+  loaded = true;
+  emit();
+}
+
 export function findConversation(id: string): Conversation | undefined {
   return getConversations().find((conversation) => conversation.id === id);
 }
@@ -257,12 +272,12 @@ export function createConversation(input: NewConversationInput): Conversation | 
   const messages = input.messages ?? [];
   const conversation: Conversation = {
     id: crypto.randomUUID(),
+    origin: "user",
     title: input.title,
     pinned: input.pinned ?? false,
     archived: false,
     updatedAt: now,
     createdAt: now,
-    bucket: "today",
     model: input.model,
     projectId: input.projectId,
     project: input.project,
@@ -272,12 +287,46 @@ export function createConversation(input: NewConversationInput): Conversation | 
   return mutate((prev) => [conversation, ...prev], true) ? conversation : null;
 }
 
+/** Persist a user message without inventing an assistant response. */
+export function appendUserMessage(id: string, message: Message): boolean {
+  return touch(id, (conversation) => ({
+    ...conversation,
+    messages: [...conversation.messages, message],
+    preview: message.content,
+    updatedAt: message.createdAt,
+  }), true);
+}
+
 export function updateConversation(id: string, patch: Partial<Conversation>): boolean {
   return touch(id, (conversation) => ({ ...conversation, ...patch }), true);
 }
 
 export function removeConversation(id: string): boolean {
   return mutate((prev) => prev.filter((conversation) => conversation.id !== id), true);
+}
+
+/**
+ * Move a chat to another project, or to none when `projectId` is undefined —
+ * which is also the recovery path for a chat left behind by a deleted project.
+ * The denormalised name travels with the id so the global rail can never label
+ * a chat with a project it no longer belongs to, and a refused write returns
+ * false instead of pretending the chat moved.
+ */
+export function reassignConversation(
+  id: string,
+  projectId: string | undefined,
+  project?: string,
+): boolean {
+  return touch(
+    id,
+    (conversation) => ({
+      ...conversation,
+      projectId,
+      project: projectId ? project : undefined,
+      updatedAt: new Date().toISOString(),
+    }),
+    true,
+  );
 }
 
 /** Flip against the registry actually being written, not whatever this tab last read. */
@@ -315,6 +364,28 @@ export function setMessageFeedback(
     },
     true,
   );
+}
+
+/**
+ * Delete one request together with the answer it produced. The reply goes only
+ * when it is the record immediately after the user message, so deleting an early
+ * exchange in a longer thread never takes a later one with it.
+ */
+export function removeMessagePair(id: string, userMessageId: string): boolean {
+  return mutate((prev) => {
+    const conversation = prev.find((item) => item.id === id);
+    if (!conversation) return null;
+    const at = conversation.messages.findIndex((m) => m.id === userMessageId);
+    if (at < 0) return null;
+    const next = conversation.messages[at + 1];
+    const paired = next && next.role === "assistant" ? next.id : undefined;
+    const dropped = paired ? new Set([userMessageId, paired]) : new Set([userMessageId]);
+    return prev.map((item) => {
+      if (item.id !== id) return item;
+      const messages = item.messages.filter((m) => !dropped.has(m.id));
+      return { ...item, messages, preview: messages[messages.length - 1]?.content };
+    });
+  }, true);
 }
 
 /**
@@ -360,7 +431,6 @@ export function beginReply(id: string, replyPlaceholder: Message): boolean {
       ...conversation,
       messages: [...conversation.messages, { ...replyPlaceholder, pending: true }],
       updatedAt: replyPlaceholder.createdAt,
-      bucket: bucketForUpdate(replyPlaceholder.createdAt),
     }),
     true,
   );
@@ -376,10 +446,7 @@ export function beginExchange(id: string, userMessage: Message, replyPlaceholder
       ...conversation,
       messages: [...conversation.messages, userMessage, { ...replyPlaceholder, pending: true }],
       updatedAt: userMessage.createdAt,
-      bucket: bucketForUpdate(userMessage.createdAt),
-      // A file sent with no text has no prompt to show — name the attachment instead
-      // of leaving the row preview blank.
-      preview: userMessage.content || userMessage.attachments?.map((a) => a.name).join(", ") || "",
+      preview: userMessage.content,
     }),
     true,
   );
@@ -419,7 +486,6 @@ export function completeReply(id: string, replyId: string, content: string): boo
         m.id === replyId ? { ...m, content, pending: false, interrupted: false } : m,
       ),
       updatedAt: now,
-      bucket: bucketForUpdate(now),
     }),
     true,
   );
@@ -444,7 +510,6 @@ export function cancelReply(id: string, replyId: string, content: string): boole
         m.id === replyId ? { ...m, content, pending: false, interrupted: true } : m,
       ),
       updatedAt: now,
-      bucket: bucketForUpdate(now),
     }),
     true,
   );

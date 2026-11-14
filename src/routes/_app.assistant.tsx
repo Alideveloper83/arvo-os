@@ -5,9 +5,9 @@ export const Route = createFileRoute("/_app/assistant")({
   head: () => ({
     meta: [
       { title: "AI Assistant — Arvo" },
-      { name: "description", content: "A fixed sample assistant screen: canned replies, with no model connected in this build." },
+      { name: "description", content: "AI Assistant — unavailable until a model provider is connected." },
       { property: "og:title", content: "AI Assistant — Arvo" },
-      { property: "og:description", content: "A fixed sample assistant screen: canned replies, with no model connected in this build." },
+      { property: "og:description", content: "AI Assistant — unavailable until a model provider is connected." },
     ],
   }),
   component: AssistantScreen,

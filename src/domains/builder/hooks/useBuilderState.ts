@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { findProject, useAgentRoster } from "@/app/read-models";
-import { stages, activity, tools, initialRecos, health } from "../data/builder.mock";
+import { stages, activity, tools, initialRecos, health } from "../data/builder-config";
 import type { StageId, ToolItem } from "../types/builder.types";
 import type { AgentStatus } from "../types/agent.types";
 import type { ArtifactPreview } from "../types/artifact.types";

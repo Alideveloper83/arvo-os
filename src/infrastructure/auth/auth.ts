@@ -5,9 +5,10 @@ export type { MockUser, OnboardingState };
 export { defaultOnboarding };
 
 /**
- * Mock authentication service. Behaviour is intentionally identical to the
- * previous `src/lib/mock-auth.ts`: onboarding state survives logout, and only
- * `hardReset()` wipes everything.
+ * Legacy compatibility service. It remains available only because D2 has not
+ * yet migrated the existing auth UI and onboarding consumers. It is not the
+ * real authentication boundary; use `getSupabaseAuth()` for provider-backed
+ * sessions. It must not be used to authorize data access.
  */
 export const auth = {
   get(): MockUser | null {

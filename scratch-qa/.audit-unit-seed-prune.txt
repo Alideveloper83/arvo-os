@@ -1,0 +1,13 @@
+PASS  P1a every legacy seed id is listed
+PASS  P1b the eight legacy ids are all removed
+PASS  P1c the current demo seeds survive the prune
+PASS  P2a a user chat sharing no id survives, in order
+PASS  P2b a global user chat with no project at all survives
+PASS  P3a a chat that never resolved an id falls back to the retired name
+PASS  P3b a chat whose id resolves to a live project survives a retired name
+PASS  P3c a retired project id is pruned even when the name looks live
+PASS  P4a pruning twice changes nothing
+PASS  P4b the input list is not mutated
+PASS  P4c an empty registry prunes to empty
+
+UNIT-PRUNE: 11/11 pass

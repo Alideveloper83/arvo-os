@@ -1,0 +1,11 @@
+PASS A01 the workspace root renders
+PASS A02 the chat rail is present
+PASS A03 the main area renders header and composer
+PASS A04 the context rail is present
+PASS A05 the conversation from the link is the one on screen — [object Object]
+PASS A06 command search opens from the keyboard and fits the viewport — {"search":true,"fits":true}
+FAIL SUITE-EXEC — TypeError: [(...document.querySelectorAll(...))].find(...) is not a function
+    at <anonymous>:1:162
+    at <anonymous>:1:165
+
+SUITE-W: 6/7 pass

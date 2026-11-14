@@ -1,0 +1,23 @@
+PASS N1a explicitly empty legacy project list remains empty count=0
+PASS N1b empty migration survives reload 
+PASS N1c missing legacy list still seeds first-run projects 
+PASS N2a blocked create keeps name and brief in the open dialog 
+PASS N2b blocked create leaves registry unchanged and reports failure 
+PASS N2c create works when storage recovers 
+PASS N2d blocked edit preserves changed input 
+PASS N2e blocked edit leaves persisted agent unchanged 
+PASS N2f retry edit persists 
+PASS N2g failed delete retains the agent detail 
+PASS N2h failed delete leaves registry unchanged 
+PASS N2i successful delete removes the agent 
+PASS N2j failed move retains agent detail and retry control 
+PASS N2k failed move leaves orphan canonical 
+PASS N2l retry move persists and closes detail 
+PASS N3a Home shows the due memory review count 
+PASS N3 due memory health and count agree {"health":"attention","count":1}
+PASS N3 today memory health and count agree {"health":"attention","count":1}
+PASS N3 future memory health and count agree {"health":"healthy","count":0}
+PASS N3 archived memory health and count agree {"health":"healthy","count":0}
+PASS N3 flagged memory health and count agree {"health":"attention","count":1}
+PASS N4 no application console errors 
+SUITE-N: 22/22 pass

@@ -1,0 +1,12 @@
+PASS U00 fixture: three distinct project ids — 17b9c578-265b-4e22-8f6d-1d522b744a6b|360c95cb-46ee-4a69-9301-d53a456e9aa4|3c1f709a-7010-4f10-804d-fdfcff64d3b8
+PASS U01 the composer opens Unassigned — got "Unassigned" want "Unassigned"
+PASS U01b a fresh composer is never marked as a suggestion — got false want false
+FAIL U02a the suggested project is visibly selected — got undefined want "QA Route Zephyr"
+FAIL U02b it is marked as a suggestion, not a decision — got undefined want true
+FAIL U02c the suggestion word is rendered, not only in the label
+PASS U03 a general question stays Unassigned — got "Unassigned" want "Unassigned"
+PASS U04 a comparison with other tools stays Unassigned — got "Unassigned" want "Unassigned"
+PASS U05 two projects named in one message stay Unassigned — got "Unassigned" want "Unassigned"
+PASS U06 an archived project is never suggested — got "Unassigned" want "Unassigned"
+FAIL SUITE-EXEC — not found: home project scope
+SUITE-U: 7/11 pass

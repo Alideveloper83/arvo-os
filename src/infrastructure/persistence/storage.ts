@@ -1,7 +1,8 @@
 /**
- * Low-level, SSR-safe localStorage access. This is the only module in the app
- * that touches `window.localStorage`; every other layer goes through it, either
- * directly or via the React-facing `usePersistedState` wrapper.
+ * Low-level, SSR-safe Web Storage access. This is the only module in the app
+ * that touches `window.localStorage` or `window.sessionStorage`; every other
+ * layer goes through it, either directly or via the React-facing
+ * `usePersistedState` wrapper.
  */
 export const isBrowser = () => typeof window !== "undefined";
 
@@ -43,6 +44,41 @@ export function remove(key: string): void {
   if (!isBrowser()) return;
   try {
     localStorage.removeItem(key);
+  } catch {
+    // Storage disabled — nothing to clean up.
+  }
+}
+
+/**
+ * Session-scoped JSON, for values that belong to the tab that wrote them: they
+ * must survive that tab's reloads and reach no other tab. `sessionStorage` is the
+ * only browser store with exactly that lifetime, so it is the one place a draft
+ * buffer may live. Best-effort like the localStorage helpers — a blocked store is
+ * the browser's problem, and callers keep working from memory.
+ */
+export function readSessionJSON<T>(key: string, fallback: T): T {
+  if (!isBrowser()) return fallback;
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw == null ? fallback : (JSON.parse(raw) as T);
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeSessionJSON(key: string, value: unknown): void {
+  if (!isBrowser()) return;
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Quota exceeded or storage disabled — the in-memory copy stays authoritative.
+  }
+}
+
+export function removeSession(key: string): void {
+  if (!isBrowser()) return;
+  try {
+    sessionStorage.removeItem(key);
   } catch {
     // Storage disabled — nothing to clean up.
   }

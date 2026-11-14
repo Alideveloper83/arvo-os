@@ -17,5 +17,6 @@ export {
   subscribeRegistry as subscribeProjects,
   togglePin,
   updateProject,
+  writeFailureMessage,
 } from "./project-registry";
-export type { ProjectDraftOverrides } from "./project-registry";
+export type { ProjectDraftOverrides, WriteResult, WriteFailure } from "./project-registry";

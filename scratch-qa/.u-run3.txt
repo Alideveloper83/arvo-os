@@ -1,0 +1,44 @@
+PASS U00 fixture: three distinct project ids — fb21a795-ab72-42de-ad19-80092aad4e64|424f56b3-5775-4074-9aaa-5b8ab353f621|b7e681f8-1b73-4ef4-9593-71f4512c469b
+PASS U01 the composer opens Unassigned — got "Unassigned" want "Unassigned"
+PASS U01b a fresh composer is never marked as a suggestion — got false want false
+PASS U02a the suggested project is visibly selected — got "QA Route Zephyr" want "QA Route Zephyr"
+PASS U02b it is marked as a suggestion, not a decision — got true want true
+PASS U02c the suggestion word is rendered, not only in the label — Suggested: QA Route Zephyr
+PASS U03 a general question stays Unassigned — got "Unassigned" want "Unassigned"
+PASS U04 a comparison with other tools stays Unassigned — got "Unassigned" want "Unassigned"
+PASS U05 two projects named in one message stay Unassigned — got "Unassigned" want "Unassigned"
+PASS U06 an archived project is never suggested — got "Unassigned" want "Unassigned"
+PASS U07a a manual pick overrides the suggestion — got "QA Route Nimbus" want "QA Route Nimbus"
+PASS U07b a manual pick is not labelled as a suggestion — got false want false
+PASS U08 further typing never overwrites the manual pick — got "QA Route Nimbus" want "QA Route Nimbus"
+PASS U09a clearing produces Unassigned — got "Unassigned" want "Unassigned"
+PASS U09b clearing is not a suggestion — got false want false
+PASS U10 after clearing, the suggestion does not come back by itself — got "Unassigned" want "Unassigned"
+PASS U11a the control lists the active project — QA Route Nimbus | QA Route Zephyr | Arvo Platform | Unassigned
+PASS U11b the archived project is not offered — QA Route Nimbus | QA Route Zephyr | Arvo Platform | Unassigned
+PASS U11c it keeps an explicit Unassigned way out — QA Route Nimbus | QA Route Zephyr | Arvo Platform | Unassigned
+PASS U12a the suggestion control opens with the keyboard
+FAIL U12b keyboard selection clears the scope — got "QA Route Nimbus" want "Unassigned"
+PASS U13a the routed chat stores the suggested project id — got "fb21a795-ab72-42de-ad19-80092aad4e64" want "fb21a795-ab72-42de-ad19-80092aad4e64"
+PASS U13b and the denormalised project name — got "QA Route Zephyr" want "QA Route Zephyr"
+PASS U13c the title comes from the shared derivation — got "Let's improve QA Route Zephyr's builder archite…" want "Let's improve QA Route Zephyr's builder archite…"
+PASS U13d the prompt is the first message, unsent-typed — "Let's improve QA Route Zephyr's builder architecture."
+PASS U13e it navigates into that project's Workspace — got "/projects/fb21a795-ab72-42de-ad19-80092aad4e64/workspace" want "/projects/fb21a795-ab72-42de-ad19-80092aad4e64/workspace"
+PASS U13f and deep-links the exact chat — got "#6c4ed860-3604-4645-a664-bd2b447f5696" want "#6c4ed860-3604-4645-a664-bd2b447f5696"
+PASS U13g the thread really shows the handed-off prompt
+PASS U14 another project's Workspace never shows the routed chat — got false want false
+PASS U15 its own project's Workspace lists it
+PASS U16 a manual pick is what gets stored — got "424f56b3-5775-4074-9aaa-5b8ab353f621" want "424f56b3-5775-4074-9aaa-5b8ab353f621"
+PASS U16b with its own project name — got "QA Route Nimbus" want "QA Route Nimbus"
+PASS U17a an Unassigned submission stores no project id — got null want null
+PASS U17b and lands in the global Workspace — got "/workspace" want "/workspace"
+PASS U17c deep-linked to that chat — got "#d3b08451-1276-4072-ad48-83190ccf0867" want "#d3b08451-1276-4072-ad48-83190ccf0867"
+PASS U18 the long prompt title matches deriveTitle — got "Refactor QA Route Zephyr's composer state machi…" want "Refactor QA Route Zephyr's composer state machi…"
+PASS U18b and is not left as the whole message — 48
+PASS U19 the obsolete @ mention affordance is removed — got 0 want 0
+PASS U19b nothing prefills a bare @ into the prompt
+PASS U20 routing adds no persistent storage key of its own — new keys: 
+PASS U21 the routed chat is filed under its project after a reload — [{"label":"Normal Chats","rows":["Explain how OAuth authentication works. Explain how OAuth authentication works. just now","","Turn this quarter into a six-week roadmap Here's a six-week shape you ca
+PASS U22 the reload did not re-scope it — got "fb21a795-ab72-42de-ad19-80092aad4e64" want "fb21a795-ab72-42de-ad19-80092aad4e64"
+PASS U99 no app console error across the routing passes — got [] want []
+SUITE-U: 42/43 pass

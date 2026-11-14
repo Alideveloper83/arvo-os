@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { readJSON, storageKeys } from "@/infrastructure/persistence";
 import {
-  abandonReply, beginExchange, beginReply, cancelReply, completeReply, createConversation, dropReply,
+  abandonReply, appendUserMessage, cancelReply, createConversation, dropReply,
   getConversations, getServerConversations, resetReplyForRetry, setMessageFeedback,
-  stagePromptHandoff, streamReplyContent, subscribeConversations, takePromptHandoff,
+  stagePromptHandoff, subscribeConversations, takePromptHandoff,
 } from "../state/conversation-store";
-import { findProject } from "@/domains/projects";
-import { mockAIReply } from "../utils/workspace.utils";
+import { findProject } from "@/app/read-models";
+import { deriveTitle, DRAFT_CHAT_ID } from "../utils/conversation-query";
 import type { Conversation, Message, MessageFeedback } from "../types/workspace.types";
 
 const FAIL = "Couldn't save — browser storage is full or blocked.";
@@ -55,11 +56,15 @@ function endStream(ref: { current: Stream | null }, reason: StreamEnd): void {
  * context: `projectId` set = that project's Workspace, `projectId` undefined =
  * the global Workspace (which shows every chat, global or project-associated).
  *
+ * `draftProjectId` is the scope chosen for the chat that does not exist yet. It
+ * is deliberately separate from `projectId`, which decides what the rail *lists*:
+ * picking a project for a draft must not narrow the rail to that project.
+ *
  * Owns this tab's mock reply lifecycle: it can be stopped (`stopStream`) or
  * retried (`retryReply`), and either way the text already shown to the user is
  * persisted instead of discarded.
  */
-export function useConversations(projectId?: string, model?: string) {
+export function useConversations(projectId?: string, draftProjectId?: string) {
   const all = useSyncExternalStore(subscribeConversations, getConversations, getServerConversations);
   const conversations = useMemo(
     () => all.filter((c) => !c.archived && (projectId == null || c.projectId === projectId)),
@@ -71,7 +76,12 @@ export function useConversations(projectId?: string, model?: string) {
     [all, projectId],
   );
   const [activeId, setActiveId] = useState("");
-  const active = conversations.find((c) => c.id === activeId) ?? conversations[0];
+  // The draft is a selection without a record: `newChat` and `#new` both land here,
+  // and the conversation only exists once a send has somewhere to be written.
+  const isDraft = activeId === DRAFT_CHAT_ID;
+  const active = isDraft
+    ? undefined
+    : (conversations.find((c) => c.id === activeId) ?? conversations[0]);
 
   // The URL fragment is both how a chat is addressed from outside (pasted link,
   // search result, palette) and the record of which chat this tab is showing.
@@ -86,7 +96,11 @@ export function useConversations(projectId?: string, model?: string) {
     const inScope = new Set(conversations.map((c) => c.id));
     const select = () => {
       const id = window.location.hash.replace(/^#/, "");
-      if (!id || id === consumed.current || !inScope.has(id)) return;
+      // Anything this tab has already consumed, and any id outside this scope, is
+      // noise. The reserved draft token is the one fragment with no record behind
+      // it, so it is matched by name rather than against the id set.
+      if (!id || id === consumed.current) return;
+      if (id !== DRAFT_CHAT_ID && !inScope.has(id)) return;
       consumed.current = id;
       setActiveId((prev) => (prev === id ? prev : id));
     };
@@ -99,11 +113,13 @@ export function useConversations(projectId?: string, model?: string) {
     };
   }, [routerLocation, conversations]);
 
-  // …and a chat selected in place (sidebar row, New chat, Continue) is written
-  // back into the fragment. Left stale, jumping to the chat the URL still names
-  // is a silent no-op: assigning a fragment the URL already holds fires no event.
+  // …and a chat selected in place (sidebar row, New chat) is written back into the
+  // fragment. Left stale, jumping to the chat the URL still names is a silent
+  // no-op: assigning a fragment the URL already holds fires no event. The draft
+  // publishes its reserved token, so a reload or a pasted link lands on the draft
+  // rather than on whichever chat happens to sort first.
   // replaceState updates the address without a history entry or a hashchange.
-  const activeChatId = active?.id;
+  const activeChatId = active?.id ?? (isDraft ? DRAFT_CHAT_ID : "");
   useEffect(() => {
     if (!activeChatId) return;
     consumed.current = activeChatId;
@@ -114,68 +130,54 @@ export function useConversations(projectId?: string, model?: string) {
 
   const stream = useRef<Stream | null>(null);
 
-  /** Mock token stream: memory-only ticks, one persisted commit at the end. */
+  /** No provider is connected; this remains a compatibility seam only. */
   const startStream = (conversationId: string, replyId: string, userText: string, fromHandoff = false) => {
-    const state: Stream = {
-      timer: 0, conversationId, replyId, userText, fromHandoff,
-      full: mockAIReply(userText), index: 0, partial: "",
-    };
-    stream.current = state;
-    const tick = () => {
-      if (stream.current !== state) return;
-      // ~45 chars/second: readable typewriter pacing, and a window long enough
-      // for the request to actually be cancellable.
-      state.index = Math.min(state.full.length, state.index + 1 + Math.floor(Math.random() * 3));
-      state.partial = state.full.slice(0, state.index);
-      if (state.index < state.full.length) {
-        streamReplyContent(conversationId, replyId, state.partial);
-        state.timer = window.setTimeout(tick, 45);
-        return;
-      }
-      stream.current = null;
-      if (!completeReply(conversationId, replyId, state.full)) {
-        abandonReply(conversationId, replyId);
-        toast.error(FAIL);
-      }
-    };
-    state.timer = window.setTimeout(tick, 200);
+    void conversationId; void replyId; void userText; void fromHandoff;
+    toast("AI execution is unavailable; no response was generated.");
   };
 
-  const sendMessage = (text: string, attachments?: Message["attachments"]) => {
+  /**
+   * Returns whether the exchange actually reached the registry, so the composer
+   * can keep unsent text when it did not. A chat created here takes the scope the
+   * user is directing it at: the draft's chosen project in the global Workspace,
+   * otherwise the project whose Workspace is mounted.
+   */
+  const sendMessage = (text: string): boolean => {
     // A new request replaces whatever this tab was still streaming; its partial
     // is persisted as interrupted rather than dropped.
     endStream(stream, "replace");
     let target = active;
     if (!target) {
+      const scopeId = draftProjectId ?? projectId;
       const created = createConversation({
-        title: "New chat",
-        model,
-        projectId,
-        project: projectId ? findProject(projectId)?.name : undefined,
+        title: deriveTitle(text),
+        // Settings owns the model preference and Workspace offers no model
+        // choice, so a chat records that preference or nothing at all — never a
+        // name this screen invented.
+        model: readJSON<string | undefined>(storageKeys.settings.defaultModel, undefined),
+        projectId: scopeId,
+        project: scopeId ? findProject(scopeId)?.name : undefined,
       });
       if (!created) {
         toast.error(FAIL);
-        return;
+        return false;
       }
       setActiveId(created.id);
       target = created;
     }
     const conversationId = target.id;
     const now = new Date().toISOString();
-    const userMsg: Message = { id: crypto.randomUUID(), role: "user", content: text, createdAt: now, attachments };
-    const replyId = crypto.randomUUID();
-    if (!beginExchange(conversationId, userMsg, { id: replyId, role: "assistant", content: "", createdAt: now })) {
+    const userMsg: Message = { id: crypto.randomUUID(), origin: "user", role: "user", content: text, createdAt: now };
+    if (!appendUserMessage(conversationId, userMsg)) {
       toast.error(FAIL);
-      return;
+      return false;
     }
-    startStream(conversationId, replyId, text);
+    return true;
   };
 
   const retryReply = (conversationId: string, replyId: string, userText: string) => {
-    if (stream.current) return;
-    if (!userText) return;
-    if (!resetReplyForRetry(conversationId, replyId)) return;
-    startStream(conversationId, replyId, userText);
+    void conversationId; void replyId; void userText;
+    toast("AI execution is unavailable; retry was not sent.");
   };
 
   const stopStream = () => endStream(stream, "stop");
@@ -196,17 +198,14 @@ export function useConversations(projectId?: string, model?: string) {
   useEffect(() => {
     const staged = takePromptHandoff();
     if (!staged) return;
-    const replyId = crypto.randomUUID();
-    const placeholder: Message = { id: replyId, role: "assistant", content: "", createdAt: new Date().toISOString() };
-    if (!beginReply(staged.conversationId, placeholder)) return;
-    startStream(staged.conversationId, replyId, staged.text, true);
+    toast("AI execution is unavailable; the prompt was not sent.");
   }, []);
 
   // Navigating away mid-reply must not leave a phantom in-flight message behind.
   useEffect(() => () => endStream(stream, "unmount"), []);
 
   return {
-    conversations, archivedChats, active, activeId, setActiveId,
+    conversations, archivedChats, active, activeId, activeChatId, setActiveId,
     sendMessage, retryReply, stopStream, rateReply,
   };
 }

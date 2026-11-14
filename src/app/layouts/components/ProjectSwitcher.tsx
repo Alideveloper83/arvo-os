@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { useProjects } from "@/domains/projects";
-import { newProjectDraft, saveProject } from "@/domains/projects";
+import { newProjectDraft, saveProject, writeFailureMessage } from "@/domains/projects";
 
 /**
  * Header project switcher — registry-driven, so it can never show a deleted
@@ -47,14 +47,15 @@ export function ProjectSwitcher() {
     navigate({ to: "/projects/$id", params: { id } });
   };
 
-  const createNew = () => {
+  const createNew = async () => {
     setOpen(false);
     const draft = newProjectDraft({ name: "Untitled project" });
-    if (saveProject(draft)) {
+    const result = await saveProject(draft);
+    if (result.ok) {
       toast.success(`Created ${draft.name}`);
       navigate({ to: "/projects/$id", params: { id: draft.id } });
     } else {
-      toast.error("Couldn't save — browser storage is full or blocked.");
+      toast.error(writeFailureMessage(result.reason));
     }
   };
 

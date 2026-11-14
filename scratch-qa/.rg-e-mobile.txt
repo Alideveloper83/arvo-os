@@ -1,0 +1,31 @@
+PASS D-1440 home shot
+PASS D1 desktop screenshots written — home/projects/project-shell/workspace/inbox
+PASS E1a projects: no horizontal overflow — overflow=0px
+PASS E1b grid cards visible on mobile
+PASS E1c New project button reachable
+PASS E2a section nav scrolls horizontally (page itself does not) — overflow=0
+PASS E2b mobile nav to Tasks — /projects/p1/tasks
+PASS E3a composer visible on mobile
+PASS E3b desktop sidebar hidden at 390
+PASS E3c mobile drawer trigger present + tapped
+PASS E3d chat list opens in sheet
+PASS E3e mobile send persisted
+PASS E4 landing: no horizontal overflow — overflow=0px
+PASS E5 inbox: no horizontal overflow — overflow=0px
+PASS E7a notifications: no horizontal overflow — overflow=0px
+PASS E7b local-vs-illustrative labelling readable at 390 — 7 labelled rows visible
+PASS E8a agents: no horizontal overflow — overflow=0px
+PASS E8b New Agent dialog opens at 390
+PASS E8c New Agent dialog stays inside 390 viewport — {"left":9,"right":381,"vw":390,"hscroll":0}
+PASS E8d agent detail sheet opens at 390 — agent=Developer Agent
+PASS E8e detail sheet fits 390 without page overflow — {"left":0,"right":390,"vw":390,"hscroll":0}
+PASS E9a home: no horizontal overflow — overflow=0px
+PASS E9b composer carries its local-demo label at 390
+PASS E9c palette opens at 390
+PASS E9d palette fits 390 without page overflow — {"left":23,"right":367,"vw":390,"hscroll":0}
+PASS E10a signup: no horizontal overflow — overflow=0px
+PASS E10b signup: demo copy visible
+PASS E11a verify-email: no horizontal overflow — overflow=0px
+PASS E11b verify-email: demo copy visible
+PASS E6 zero console errors (mobile pass)
+SUITE-E: 30/30 pass

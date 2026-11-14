@@ -1,6 +1,4 @@
-import { Zap } from "lucide-react";
 import { PageHeader } from "@/shared/components/page-header";
-import { Button } from "@/shared/ui/button";
 import { DashboardStats } from "./DashboardStats";
 import { ActivityChart } from "./ActivityChart";
 import { FocusPanel } from "./FocusPanel";
@@ -11,9 +9,8 @@ export function DashboardScreen() {
   return (
     <div>
       <PageHeader
-        title="Good morning, Alex"
-        description="Here's what's happening across your workspace today."
-        actions={<Button size="sm" className="h-8 gap-1.5"><Zap className="h-3.5 w-3.5" /> Run agent</Button>}
+        title="Overview"
+        description="Your recorded workspace activity."
       />
 
       <div className="p-6 space-y-6">

@@ -139,15 +139,13 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
     setCreating(false);
   };
 
-  const handleSubmit = (draft: MemoryDraft) => {
-    if (editingItem) board.update(editingItem.id, draft);
-    else board.create(draft);
-    closeDialog();
+  const handleSubmit = async (draft: MemoryDraft) => {
+    const saved = editingItem ? await board.update(editingItem.id, draft) : await board.create(draft);
+    if (saved) closeDialog();
   };
 
-  const removeItem = (id: string) => {
-    board.remove(id);
-    if (detailId === id) setDetailId(null);
+  const removeItem = async (id: string) => {
+    if (await board.remove(id) && detailId === id) setDetailId(null);
   };
 
   const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) =>

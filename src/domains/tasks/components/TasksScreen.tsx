@@ -7,7 +7,7 @@ import {
 } from "@/shared/ui/select";
 import { useProjects } from "@/domains/projects";
 import { useTaskBoard } from "../hooks/useTaskBoard";
-import { priorityLabel, priorityRank, statusDot, statusLabels } from "../data/tasks.mock";
+import { priorityLabel, priorityRank, statusDot, statusLabels } from "../data/task-config";
 import {
   TASK_PRIORITIES,
   type Task, type TaskDraft, type TaskPriority, type TaskStatus,
@@ -61,15 +61,14 @@ export function TasksScreen({ projectId }: { projectId?: string }) {
     setCreatingStatus(null);
   };
 
-  const handleSubmit = (draft: TaskDraft) => {
+  const handleSubmit = async (draft: TaskDraft) => {
     const normalized: TaskDraft = {
       ...draft,
       assigneeId: draft.assigneeId?.trim() || undefined,
       dueDate: draft.dueDate || undefined,
     };
-    if (editingTask) board.update(editingTask.id, normalized);
-    else board.create(normalized);
-    closeDialog();
+    const saved = editingTask ? await board.update(editingTask.id, normalized) : await board.create(normalized);
+    if (saved) closeDialog();
   };
 
   return (
@@ -226,9 +225,8 @@ export function TasksScreen({ projectId }: { projectId?: string }) {
         projects={projects}
         candidateParents={board.tasks}
         onSubmit={handleSubmit}
-        onDelete={(id) => {
-          board.remove(id);
-          closeDialog();
+        onDelete={async (id) => {
+          if (await board.remove(id)) closeDialog();
         }}
         onOpenChange={(open) => {
           if (!open) closeDialog();
@@ -241,9 +239,8 @@ export function TasksScreen({ projectId }: { projectId?: string }) {
         showProject={!projectId}
         projects={projects}
         onClose={() => setDetailId(null)}
-        onMove={(targetId) => {
-          if (detailTask) board.update(detailTask.id, { projectId: targetId });
-          setDetailId(null);
+        onMove={async (targetId) => {
+          if (detailTask && await board.update(detailTask.id, { projectId: targetId })) setDetailId(null);
         }}
         onEdit={() => {
           if (detailTask) {

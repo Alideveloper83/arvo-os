@@ -1,3 +1,5 @@
+import type { ProjectOwnedRecord, UserOwnedRecord } from "@/shared/types/record-contract";
+
 export const MEMORY_TYPES = ["FACT", "PREFERENCE", "DECISION", "CONTEXT", "LESSON"] as const;
 export type MemoryType = (typeof MEMORY_TYPES)[number];
 
@@ -24,6 +26,7 @@ export type MemoryConfidence = (typeof MEMORY_CONFIDENCES)[number];
  */
 export interface MemoryItem {
   id: string;
+  origin?: import("@/shared/types/record-contract").RecordOrigin;
   projectId: string;
   title: string;
   /** The remembered statement itself — one paragraph, plain text. */
@@ -42,6 +45,9 @@ export interface MemoryItem {
   /** ISO date (`YYYY-MM-DD`); an ACTIVE memory past this date is review-due. */
   reviewAfter?: string;
 }
+
+/** Production memory contract; source and lifecycle remain domain fields. */
+export type MemoryRecord = MemoryItem & UserOwnedRecord & ProjectOwnedRecord;
 
 export interface MemoryDraft {
   projectId: string;

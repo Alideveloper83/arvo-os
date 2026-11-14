@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -6,17 +6,26 @@ import { Label } from "@/shared/ui/label";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Separator } from "@/shared/ui/separator";
 import { AuthShell, OAuthButtons } from "@/shared/components/auth-shell";
-import { auth, sleep } from "@/infrastructure/auth";
+import { getSupabaseAuth } from "@/infrastructure/auth";
+import { providerErrorMessage } from "@/infrastructure/auth/auth-redirect";
+import { safeAuthDestination } from "@/infrastructure/auth/auth-redirect";
 import { toast } from "sonner";
 import { ArrowRight, Eye, EyeOff, Loader2, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { next?: string } => ({ next: safeAuthDestination(typeof search.next === "string" ? search.next : "/home") }),
+  beforeLoad: async ({ search }) => {
+    const result = await getSupabaseAuth().getSession();
+    if (result.ok && result.value) throw redirect({ to: "/home" });
+    void search;
+  },
   head: () => ({ meta: [{ title: "Sign in — Arvo" }] }),
   component: LoginPage,
 });
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -37,18 +46,27 @@ function LoginPage() {
     ev.preventDefault();
     if (!validate()) return;
     setState("loading");
-    await sleep(900);
-    // simulate error path for a specific email
-    if (email === "fail@arvo.app") {
+    let result;
+    try {
+      result = await getSupabaseAuth().signIn(email, password);
+    } catch (error) {
       setState("error");
-      toast.error("Invalid credentials", { description: "Check your email and password." });
+      toast.error(error instanceof Error ? error.message : "Authentication is not configured.");
       return;
     }
-    const user = auth.signIn(email);
+    if (!result.ok) {
+      setState("error");
+      toast.error(providerErrorMessage(result.error.message));
+      return;
+    }
+    if (!result.value) {
+      setState("error");
+      toast.error("Authentication did not return a session. Please try again.");
+      return;
+    }
     setState("success");
     toast.success("Welcome back");
-    await sleep(500);
-    navigate({ to: user.onboarded ? "/home" : "/onboarding/welcome" });
+    navigate({ to: next ?? "/home" as "/home" });
   };
 
   return (
@@ -57,7 +75,7 @@ function LoginPage() {
       subtitle="Sign in to your Arvo workspace."
       footer={<>Don't have an account? <Link to="/signup" className="text-foreground hover:underline">Sign up</Link></>}
     >
-      <OAuthButtons disabled={state === "loading"} />
+      <OAuthButtons disabled={state === "loading"} onError={(message) => toast.error(providerErrorMessage(message))} />
 
       <div className="my-6 flex items-center gap-3">
         <Separator className="flex-1" />

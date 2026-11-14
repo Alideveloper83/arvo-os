@@ -5,11 +5,13 @@ import {
 } from "lucide-react";
 import type { NavigateFn } from "./types.helper";
 import {
-  conversationWorkHash, conversationWorkPath, formatConversationTime, projectSnapshotFor,
+  conversationWorkHash, conversationWorkPath, DRAFT_CHAT_ID,
+  formatConversationTime, projectSnapshotFor,
 } from "@/app/read-models";
 import type { Conversation } from "@/domains/workspace";
 import type { Project } from "@/domains/projects";
-import { auth } from "@/infrastructure/auth";
+import { getSupabaseAuth } from "@/infrastructure/auth";
+import { providerErrorMessage } from "@/infrastructure/auth/auth-redirect";
 import type { PaletteItem, Recent } from "../types";
 
 function PreviewStat({ label, value }: { label: string; value: string }) {
@@ -28,27 +30,22 @@ export function buildPaletteItems(opts: {
   close: () => void;
   goto: (path: string, r?: Recent, hash?: string) => void;
   chats: Conversation[];
-  createChat: () => boolean;
   projects: Project[];
-  createProject: () => Project | null;
+  createProject: () => Promise<Project | null>;
 }): PaletteItem[] {
-  const { theme, toggle, navigate, close, goto, chats, createChat, projects, createProject } = opts;
+  const { theme, toggle, navigate, close, goto, chats, projects, createProject } = opts;
   const built: PaletteItem[] = [];
 
   built.push(
     { id: "qa-new-chat", label: "New chat", hint: "Start a fresh conversation", section: "Quick Actions", kind: "Action",
       icon: MessageSquare,
-      onRun: () => {
-        close();
-        if (createChat()) { toast.success("New chat created"); navigate({ to: "/workspace" }); }
-        else toast.error("Couldn't save — browser storage is full or blocked.");
-      },
-      preview: { title: "New chat", description: "Create a persisted conversation in the AI Workspace." } },
+      onRun: () => { close(); navigate({ to: "/workspace", hash: DRAFT_CHAT_ID }); },
+      preview: { title: "New chat", description: "Open an empty chat in the AI Workspace. It is saved when you send the first message." } },
     { id: "qa-new-project", label: "New project", hint: "Create a project", section: "Quick Actions", kind: "Action",
       icon: FolderPlus,
-      onRun: () => {
+      onRun: async () => {
         close();
-        const created = createProject();
+        const created = await createProject();
         if (created) { toast.success(`Created ${created.name}`); navigate({ to: "/projects" }); }
         else toast.error("Couldn't save — browser storage is full or blocked.");
       },
@@ -56,11 +53,11 @@ export function buildPaletteItems(opts: {
     { id: "qa-open-builder", label: "Open Forge", section: "Quick Actions", kind: "Action",
       icon: Hammer,
       onRun: () => { close(); navigate({ to: "/forge" }); },
-      preview: { title: "Forge", description: "Sample build and artifact preview; no build execution." } },
+      preview: { title: "Forge", description: "Build execution unavailable until integrations are connected." } },
     { id: "qa-open-workspace", label: "Open Workspace", section: "Quick Actions", kind: "Action",
       icon: MessageSquare,
       onRun: () => { close(); navigate({ to: "/workspace" }); },
-      preview: { title: "AI Workspace", description: "Saved conversations with canned local replies; no model connected." } },
+      preview: { title: "AI Workspace", description: "Saved conversations; AI replies unavailable until a provider is connected." } },
     { id: "qa-toggle-theme", label: "Toggle theme", section: "Quick Actions", kind: "Action",
       icon: theme === "dark" ? Sun : Moon, meta: theme,
       onRun: () => { toggle(); toast(`Theme: ${theme === "dark" ? "light" : "dark"}`); },
@@ -69,11 +66,11 @@ export function buildPaletteItems(opts: {
 
   const nav = [
     { path: "/home", label: "Home", icon: Home, desc: "Command center." },
-    { path: "/workspace", label: "AI Workspace", icon: MessageSquare, desc: "Saved chats with canned local replies." },
+    { path: "/workspace", label: "AI Workspace", icon: MessageSquare, desc: "Saved chats; AI replies unavailable." },
     { path: "/projects", label: "Projects", icon: FolderKanban, desc: "Project directory." },
     { path: "/inbox", label: "Inbox", icon: Inbox, desc: "Activity derived from current local records." },
-    { path: "/forge", label: "Forge", icon: Hammer, desc: "Sample build and artifact preview." },
-    { path: "/notifications", label: "Notifications", icon: Bell, desc: "Local task completions and labelled samples." },
+    { path: "/forge", label: "Forge", icon: Hammer, desc: "Build execution unavailable." },
+    { path: "/notifications", label: "Notifications", icon: Bell, desc: "Real task completion events only." },
     { path: "/settings", label: "Settings", icon: SettingsIcon, desc: "Preferences." },
   ];
   nav.forEach((n) => built.push({
@@ -110,7 +107,7 @@ export function buildPaletteItems(opts: {
       icon: MessageSquare, meta: formatConversationTime(c.updatedAt),
       onRun: () => goto(path, { id: `chat-${c.id}`, label: c.title, path, kind: "Chat" }, conversationWorkHash(c)),
       preview: { title: c.title, description: c.preview ?? "Continue this conversation.", body: (
-        <div className="text-[11px] text-muted-foreground font-mono">Updated {formatConversationTime(c.updatedAt)} · replies are canned local text</div>
+        <div className="text-[11px] text-muted-foreground font-mono">Updated {formatConversationTime(c.updatedAt)} · AI replies unavailable</div>
       ) },
     });
   });
@@ -123,7 +120,13 @@ export function buildPaletteItems(opts: {
       onRun: () => goto("/settings"),
       preview: { title: "Appearance", description: "Theme and motion preferences." } },
     { id: "set-signout", label: "Sign out", section: "Settings", kind: "Setting", icon: LogOut,
-      onRun: () => { auth.clear(); close(); toast.success("Signed out"); navigate({ to: "/login" }); },
+      onRun: () => {
+        close();
+        void getSupabaseAuth().signOut().then((result) => {
+          if (!result.ok) { toast.error(providerErrorMessage(result.error.message)); return; }
+          toast.success("Signed out");
+        }).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Logout could not be completed."));
+      },
       preview: { title: "Sign out", description: "End this session. Onboarding stays complete." } },
   );
 

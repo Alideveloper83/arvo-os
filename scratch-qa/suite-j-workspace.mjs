@@ -174,9 +174,12 @@ try {
   await installStubs();
 
   // ── J11: the artifact panel's Copy/Download really do the thing ──
-  // Seed chat c1 is the default active chat and carries a document artifact.
-  await clickWhere(`(()=>{const el=${leafW("Arvo Platform — PRD v0.1")}; return el?.closest('button') ?? null;})()`, "artifact card");
-  const panelOpen = await s.wait(`(()=>[...document.querySelectorAll('h3')].some(x=>/PRD v0\\.1/.test(x.textContent)&&x.getBoundingClientRect().width>0))()`, 5000).catch(() => false);
+  // The roadmap sample chat owns the seed document artifact, and the rail opens
+  // on the pinned sample, so the chat carrying it is selected first.
+  await clickWhere(`(()=>{const el=${leafW("Turn this quarter into a six-week roadmap")}; return el?.closest('button') ?? el;})()`, "roadmap sample chat");
+  await clickWhere(`(()=>{const el=${leafW("Six-week roadmap")}; return el?.closest('button') ?? el;})()`, "artifact card");
+  const panelOpen = await s.wait(`(()=>[...document.querySelectorAll('h3')].some(x=>/Six-week roadmap/.test(x.textContent)&&x.getBoundingClientRect().width>0))()`, 5000).catch(() => false);
+  ok("J11a artifact card opens the panel", !!panelOpen);
   ok("J11a artifact card opens the panel", !!panelOpen);
   await s.ev(`window.__qa.clip = []; window.__qa.dl = { blobs: [], clicks: [] }; true`);
   // Icon-only controls need accessible names before they can be driven at all.
@@ -186,11 +189,11 @@ try {
   ok("J11b artifact actions are named controls", namedActions, `copy=${await s.ev(`!!(${panelCopySel})`)} download=${await s.ev(`!!(${panelDlSel})`)}`);
   if (namedActions) {
     await clickWhere(panelCopySel, "panel Copy");
-    ok("J11c panel copy writes the artifact body", await s.wait(`(()=>window.__qa.clip[0]?.includes('Teams run agents, tasks and documents') ?? false)()`, 4000).catch(() => false));
+    ok("J11c panel copy writes the artifact body", await s.wait(`(()=>window.__qa.clip[0]?.includes('Five interviews with teams running the workflow') ?? false)()`, 4000).catch(() => false));
     await clickWhere(panelDlSel, "panel Download");
     const dlName = await s.ev(`window.__qa.dl.clicks[0]?.name ?? ''`);
     const panelBody = await s.ev(`(async()=>{const b=window.__qa.dl.blobs[0]; return b? await b.text() : '';})()`);
-    ok("J11d panel download emits a real markdown file", /.*\.md$/.test(dlName) && panelBody.includes("## Problem"), `name=${dlName}`);
+    ok("J11d panel download emits a real markdown file", /.*\.md$/.test(dlName) && panelBody.includes("## Discovery"), `name=${dlName}`);
   } else {
     ok("J11c panel copy writes the artifact body", false, "no named copy control");
     ok("J11d panel download emits a real markdown file", false, "no named download control");
@@ -242,9 +245,12 @@ try {
   await clickMenu("Rename");
   const renamedOpen = await s.wait(`(()=>!!(${sheet("dialog")}))()`, 3000).catch(() => false);
   ok("J2a rename opens a dialog, not a native prompt", renamedOpen && !(await s.ev("!!window.__qa.promptUsed")));
+  // The fixture chat's title is derived from its first prompt (Workspace V1), so
+  // the prefill is asserted against that stored title rather than the old fixed
+  // "New chat" record the click used to write.
   ok("J2b dialog prefills the current title",
-    await s.wait(`(()=>{const i=${dlgInput()}; return !!i && i.value==='New chat';})()`, 3000).catch(() => false),
-    await s.ev(`(${dlgInput()})?.value ?? 'no input'`));
+    await s.wait(`(()=>{const i=${dlgInput()}; return !!i && i.value===${JSON.stringify(alpha.title)};})()`, 3000).catch(() => false),
+    `${await s.ev(`(${dlgInput()})?.value ?? 'no input'`)} (title: ${alpha.title})`);
   await setInput(dlgInput(), "QA Alpha Renamed");
   await clickWhere(btn("Save"), "Save (rename)");
   await s.wait(`(()=>!document.querySelector('[role=dialog]'))()`, 5000);
@@ -312,7 +318,7 @@ try {
 
   // ── J5: export really downloads a file ───────────────────────────
   await s.ev(`window.__qa.dl = { blobs: [], clicks: [] }; true`);
-  await clickWhere(`[...document.querySelectorAll('button[title="Export"]')].find(b=>b.getBoundingClientRect().width>0)`, "Export action");
+  await clickWhere(`[...document.querySelectorAll('button[title="Export this message as Markdown"]')].find(b=>b.getBoundingClientRect().width>0)`, "Export action");
   const exported = await s.wait(`(()=>window.__qa.dl.blobs.length>0 && window.__qa.dl.clicks.length>0)()`, 4000).catch(() => false);
   const dlName = await s.ev(`window.__qa.dl.clicks[0]?.name ?? ''`);
   const dlBody = await s.ev(`(async()=>{const b=window.__qa.dl.blobs[0]; return b? await b.text() : '';})()`);
@@ -320,48 +326,60 @@ try {
   ok("J5a export produces a real markdown download", !!exported && /\.md$/.test(dlName), dlName);
   ok("J5b download body is the reply text", dlBody.includes(replyBody.slice(0, 40)), `${dlBody.slice(0, 50)} / ${replyBody.slice(0, 50)}`);
 
-  // ── J6: share copies a link that really selects the chat ─────────
+  // ── J6: the chat link really selects this chat ───────────────────
+  // Renamed from "Share": the control copies a deep link to the whole chat, so the
+  // label has to say that rather than imply the message itself is shareable.
   await s.ev(`window.__qa.clip = []; true`);
-  await clickWhere(`[...document.querySelectorAll('button[title="Share"]')].find(b=>b.getBoundingClientRect().width>0)`, "Share action");
+  await clickWhere(`[...document.querySelectorAll('button[title="Open link to this chat"]')].find(b=>b.getBoundingClientRect().width>0)`, "Chat link action");
   const shareLink = await s.wait(`(()=>window.__qa.clip[0] ?? '')()`, 4000).catch(() => "");
-  ok("J6a share copies a deep link to this chat", new RegExp(`#${beta.id.slice(0, 8)}`).test(shareLink), shareLink.slice(0, 120));
+  ok("J6a the chat-link action copies a deep link to this chat", new RegExp(`#${beta.id.slice(0, 8)}`).test(shareLink), shareLink.slice(0, 120));
 
-  // ── J7: regenerate re-answers without duplicating the prompt ─────
-  const beforeMsgs = (await byId(beta.id))?.messages ?? [];
-  const userCountBefore = beforeMsgs.filter((m) => m.role === "user").length;
-  await clickWhere(`[...document.querySelectorAll('button')].find(b=>b.getBoundingClientRect().width>0 && /^Regenerate/.test(b.title||''))`, "Regenerate action");
-  await settle(600);
-  const midMsgs = (await byId(beta.id))?.messages ?? [];
-  ok("J7a regenerate does not append a second user message",
-    midMsgs.filter((m) => m.role === "user").length === userCountBefore && midMsgs.length === beforeMsgs.length,
-    JSON.stringify(midMsgs.map((m) => `${m.role}${m.pending ? "*" : ""}`)));
-  const reReply = await awaitReply(beta.id);
-  ok("J7b regenerated reply completes", !!reReply && reReply.length > 5, (reReply ?? "").slice(0, 40));
+  // ── J7: Regenerate is retired, not merely hidden (Feature 003 D6) ─
+  // A canned reply cannot vary, so the button would be a control that pretends.
+  // What replaces it is the row the spec does keep: five actions that each do
+  // something real, plus attribution printed next to the text they belong to.
+  const regen = await s.ev(`(()=>[...document.querySelectorAll('button')]
+    .filter(b=>/regenerate/i.test(b.title||'')||/regenerate/i.test(b.textContent||'')).length)()`);
+  ok("J7a no regenerate control survives on the thread", regen === 0, `count=${regen}`);
+  const row = await s.ev(`(()=>{const g=[...document.querySelectorAll('main [aria-label="Message actions"]')].pop();
+    return g?[...g.querySelectorAll('button')].map(b=>b.title):null;})()`);
+  ok("J7b the reply row is exactly the five real actions",
+    !!row && row.join(",") === "Copy,Like,Dislike,Export this message as Markdown,Open link to this chat",
+    JSON.stringify(row));
+  const attribution = await s.ev(`(()=>{const m=[...document.querySelectorAll('main [aria-label="Demo reply"]')].pop();
+    return m?m.textContent.replace(/\\s+/g,' ').trim():null;})()`);
+  ok("J7c each reply carries its own inline demo attribution", /demo/i.test(String(attribution)) &&
+    /canned|no model/i.test(String(attribution)), JSON.stringify(attribution));
 
-  // ── J8: an attachment with no text is not a fake prompt ──────────
-  await s.ev(`(()=>{const el=document.querySelector('textarea')?.closest('.border-t');
+  // ── J8: attachments are removed, not merely hidden ───────────────
+  // Feature 003 D2 retires the paperclip, the dropzone and the chips, because
+  // Knowledge ingestion cannot yet read a stored file. These three replace the old
+  // attach-then-send pair: the contract being tested is now that nothing pretends.
+  const dropped = await s.ev(`(()=>{const el=document.querySelector('textarea')?.closest('div');
     if(!el) return false;
     const dt=new DataTransfer(); dt.items.add(new File(['qa attachment'],'notes.txt',{type:'text/plain'}));
     el.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
     return true;})()`);
-  const chip = await s.wait(`(()=>/notes\\.txt/.test(document.body.innerText))()`, 4000).catch(() => false);
-  ok("J8a dropped file attaches", !!chip);
-  await clickWhere(`[...document.querySelectorAll('button')].find(b=>b.querySelector('svg.lucide-send') && !b.disabled && b.getBoundingClientRect().width>0)`, "Send attachment");
-  const attachMsg = await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:conversations')||'[]').find(c=>c.id===${JSON.stringify(beta.id)}).messages||[]).find(m=>m.role==='user'&&m.attachments&&m.attachments.length>0)||null)()`, 6000).catch(() => null);
-  ok("J8b file-only send stores no invented text", !!attachMsg && attachMsg.content === "", JSON.stringify(attachMsg?.content ?? null));
-  await awaitReply(beta.id);
+  await settle(300);
+  ok("J8a a dropped file is inert — no chip reaches the screen",
+    dropped && !(await s.ev(`(()=>/notes\\.txt/.test(document.body.innerText))()`)));
+  ok("J8b no file input or attach control remains",
+    !(await s.ev(`(()=>!!document.querySelector('input[type=file],[title*="ttach" i],[aria-label*="ttach" i]'))()`)));
+  ok("J8c no stored message carries an attachments field",
+    !(await s.ev(`(()=>JSON.parse(localStorage.getItem('arvo:conversations')||'[]').some(c=>(c.messages||[]).some(m=>m.attachments)))()`)));
 
   // ── J9: unsupported actions are marked unavailable ───────────────
   const voice = await s.ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>/voice/i.test(x.title||''));
     return b?{disabled:b.disabled,title:b.title}:null;})()`);
   ok("J9a voice input marked unavailable, not enabled", !!voice && voice.disabled === true && /not available|unavailable/i.test(voice.title), JSON.stringify(voice));
 
-  // The sidebar promises ⌘N; the shortcut has to actually exist.
-  const beforeN = (await convs()).length;
+  // The sidebar promises ⌘N; the shortcut has to actually exist. Under the draft
+  // contract "exist" means it lands on the reserved fragment — writing a record
+  // on a shortcut press is exactly what Workspace V1 removed.
   await s.send("Input.dispatchKeyEvent", { type: "keyDown", key: "n", code: "KeyN", windowsVirtualKeyCode: 78, modifiers: 2, text: "n" });
   await s.send("Input.dispatchKeyEvent", { type: "keyUp", key: "n", code: "KeyN", windowsVirtualKeyCode: 78, modifiers: 2 });
-  ok("J9b the advertised New chat shortcut works", await s.wait(`(()=>(JSON.parse(localStorage.getItem('arvo:conversations')||'[]').length)>${beforeN})()`, 5000).catch(() => false),
-    `count ${beforeN} -> ${(await convs()).length}`);
+  ok("J9b the advertised New chat shortcut reaches the draft", await s.wait(`(()=>location.hash==='#new')()`, 5000).catch(() => false),
+    await s.ev("location.hash"));
 
   // ── J11: the delete confirmation states exactly what it destroys ──
   // Three fixture chats differing only in message count, so the copy is checked

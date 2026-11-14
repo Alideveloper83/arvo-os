@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { priorityLabel, statusDot as taskStatusDot, statusLabels } from "@/domains/tasks/data/tasks.mock";
+import { priorityLabel, statusDot as taskStatusDot, statusLabels } from "@/domains/tasks/data/task-config";
 import type { Task } from "@/domains/tasks/types/task.types";
 import { typeMeta as knowledgeTypeMeta } from "@/domains/knowledge/utils/format";
 import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";

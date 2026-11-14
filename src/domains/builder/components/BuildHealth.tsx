@@ -2,7 +2,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/utils/cn";
 import { ShieldCheck, AlertTriangle } from "lucide-react";
-import { health } from "../data/builder.mock";
+import { health } from "../data/builder-config";
 import type { BuilderState } from "../hooks/useBuilderState";
 import type { useBuilderActions } from "../hooks/useBuilderActions";
 

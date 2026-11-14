@@ -1,0 +1,17 @@
+PASS O1 baseline does not backfill samples as real notifications 
+PASS O2 failed completion changes neither task nor notification 
+PASS O3 failed completion does not enter Inbox 
+PASS O4 successful completion creates exactly one real notification [{"id":"task-completed:qa-o-task:2026-11-04T12:41:10.698Z","title":"Completed: QA completed locally","description":"Task completion saved in this browser.","time":"","read":false,"kind":"task","severity":"success","taskCompletion":{"taskId":"qa-o-task","projectId":"qa-o-project","completedAt":"2026-11-04T12:41:10.698Z"}}]
+PASS O5 completed task remains canonical 
+PASS O6 successful completion appears in Inbox 
+PASS O7 notification survives reload and is labelled local 
+PASS O8 notification opens its project task board /projects/qa-o-project/tasks
+PASS O9 opening notification persists read state 
+PASS O10 drawer links to the actual notification feed 
+PASS O11 removed notification does not resurrect on remount 
+PASS O12 notification-write failure does not roll back a saved task 
+PASS O13 notification-write failure is disclosed Task saved, but its notification couldn't be saved — browser storage is full or blocked.
+PASS O15a the delayed tab really did adopt the newer registry adopted=DONE
+PASS O15 delayed tab cannot resurrect a removed completion []
+PASS O14 no app errors  (harness freeze: network: WebSocket connection to 'ws://localhost:8080/?token=jcPhw2AmR6ip' failed: Page entered Back-Forward Cache. @ http://localhost:8080/projects/qa-o-project/tasks)
+SUITE-O: 16/16 pass

@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { readJSON, storageKeys } from "@/infrastructure/persistence";
 import { useTheme } from "@/shared/components/theme-provider";
-import { useRecentConversations } from "@/app/read-models";
-import { createConversation } from "@/domains/workspace";
+import { matchConversation, useRecentConversations } from "@/app/read-models";
 import { newProjectDraft, saveProject } from "@/domains/projects";
 import { useProjects } from "@/domains/projects";
 import { type PaletteItem, type Recent } from "../types";
@@ -51,15 +50,18 @@ export function useCommandPalette() {
   const goto = (path: string, r?: Recent, hash?: string) => { if (r) pushRecent(r); close(); navigate(hash ? { to: path, hash } : { to: path }); };
   const recentChats = useRecentConversations();
   const projects = useProjects();
-  const newChat = () =>
-    createConversation({ title: "New chat", model: readJSON(storageKeys.settings.defaultModel, "Claude Sonnet 4") }) !== null;
-  const newProject = () => {
+  const chatsById = useMemo(
+    () => new Map(recentChats.map((c) => [`chat-${c.id}`, c])),
+    [recentChats],
+  );
+  const newProject = async () => {
     const draft = newProjectDraft();
-    return saveProject(draft) ? draft : null;
+    const result = await saveProject(draft);
+    return result.ok ? draft : null;
   };
 
   const items: PaletteItem[] = useMemo(
-    () => buildPaletteItems({ theme, toggle, navigate, close, goto, chats: recentChats, createChat: newChat, projects, createProject: newProject }),
+    () => buildPaletteItems({ theme, toggle, navigate, close, goto, chats: recentChats, projects, createProject: newProject }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [theme, recentChats, projects],
   );
@@ -70,11 +72,25 @@ export function useCommandPalette() {
       return [...items].sort((a, b) => (rank.get(b.id) ?? 0) - (rank.get(a.id) ?? 0));
     }
     return items
-      .map((it) => ({ it, s: score(q, `${it.label} ${it.hint ?? ""} ${it.kind}`) }))
-      .filter((x) => x.s > 0)
+      .flatMap((it): { it: PaletteItem; s: number }[] => {
+        // Chat rows search titles *and* message bodies through the same matcher
+        // the rail uses, so a chat is findable by what was said in it from every
+        // surface. The snippet replaces the preview when only a body matched, and
+        // a body-only hit still scores low enough to sit under a title hit.
+        const chat = it.kind === "Chat" ? chatsById.get(it.id) : undefined;
+        if (chat) {
+          const hit = matchConversation(chat, q);
+          if (!hit) return [];
+          const hint = hit.snippet ?? it.hint;
+          const s = Math.max(score(q, `${it.label} ${it.hint ?? ""} ${it.kind}`), 1);
+          return [{ it: { ...it, hint }, s }];
+        }
+        const s = score(q, `${it.label} ${it.hint ?? ""} ${it.kind}`);
+        return s > 0 ? [{ it, s }] : [];
+      })
       .sort((a, b) => b.s - a.s)
       .map((x) => x.it);
-  }, [items, q, history]);
+  }, [items, q, history, chatsById]);
 
   const grouped = useMemo(() => {
     const byOrder: string[] = [];

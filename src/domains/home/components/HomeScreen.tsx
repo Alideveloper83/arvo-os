@@ -24,15 +24,14 @@ export function HomeScreen() {
         <HomeComposer
           prompt={s.prompt}
           setPrompt={s.setPrompt}
-          files={s.files}
-          removeFile={s.removeFile}
-          dragging={s.dragging}
-          setDragging={s.setDragging}
-          onDrop={s.onDrop}
           submit={s.submit}
           applyQuickAction={s.applyQuickAction}
           taRef={s.taRef}
           agentsSummary={s.agentsSummary}
+          scopeProjects={s.scopeProjects}
+          scopeProjectId={s.scopeProjectId}
+          scopeSuggested={s.scopeSuggested}
+          selectScope={s.selectScope}
         />
       </section>
 

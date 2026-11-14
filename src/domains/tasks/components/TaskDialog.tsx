@@ -14,7 +14,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/shared/ui/select";
 import { Textarea } from "@/shared/ui/textarea";
-import { priorityLabel, statusLabels } from "../data/tasks.mock";
+import { priorityLabel, statusLabels } from "../data/task-config";
 import { fromISODate, formatDueLong, toISODate } from "../utils/date";
 import {
   TASK_PRIORITIES, TASK_STATUSES,

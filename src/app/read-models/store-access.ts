@@ -22,31 +22,31 @@ import type { Agent } from "@/domains/agents/types/agent.types";
 
 /**
  * Typed store hooks — one per entity collection, registry-backed. The setters
- * hand back `void`, so they go through the notifying commit: a write storage
- * refused is reported instead of dropped on the floor.
+ * hand back a promise of the write outcome and go through the notifying commit:
+ * a write storage refused is reported instead of dropped on the floor.
  */
-export function useTasksStore(): [Task[], (updater: (prev: Task[]) => Task[]) => void] {
+export function useTasksStore(): [Task[], (updater: (prev: Task[]) => Task[]) => Promise<boolean>] {
   const state = useRegistry();
   const items = useMemo(() => flattenCollection(state, "tasks"), [state]);
-  return [items, (updater) => { setCollectionNotifying("tasks", updater); }];
+  return [items, async (updater) => (await setCollectionNotifying("tasks", updater)).ok];
 }
 
-export function useKnowledgeStore(): [KnowledgeItem[], (updater: (prev: KnowledgeItem[]) => KnowledgeItem[]) => void] {
+export function useKnowledgeStore(): [KnowledgeItem[], (updater: (prev: KnowledgeItem[]) => KnowledgeItem[]) => Promise<boolean>] {
   const state = useRegistry();
   const items = useMemo(() => flattenCollection(state, "documents"), [state]);
-  return [items, (updater) => { setCollectionNotifying("documents", updater); }];
+  return [items, async (updater) => (await setCollectionNotifying("documents", updater)).ok];
 }
 
-export function useMemoryStore(): [MemoryItem[], (updater: (prev: MemoryItem[]) => MemoryItem[]) => void] {
+export function useMemoryStore(): [MemoryItem[], (updater: (prev: MemoryItem[]) => MemoryItem[]) => Promise<boolean>] {
   const state = useRegistry();
   const items = useMemo(() => flattenCollection(state, "memories"), [state]);
-  return [items, (updater) => { setCollectionNotifying("memories", updater); }];
+  return [items, async (updater) => (await setCollectionNotifying("memories", updater)).ok];
 }
 
-export function useAgentsStore(): [Agent[], (updater: (prev: Agent[]) => Agent[]) => void] {
+export function useAgentsStore(): [Agent[], (updater: (prev: Agent[]) => Agent[]) => Promise<boolean>] {
   const state = useRegistry();
   const items = useMemo(() => flattenCollection(state, "agents"), [state]);
-  return [items, (updater) => { setCollectionNotifying("agents", updater); }];
+  return [items, async (updater) => (await setCollectionNotifying("agents", updater)).ok];
 }
 
 /** Non-hook reads for render-less call sites (command palette previews). */

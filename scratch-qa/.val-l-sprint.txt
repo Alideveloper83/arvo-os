@@ -1,0 +1,236 @@
+Export click target {
+  ready: false,
+  hit: '<li tabindex="0" class="group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg" data-sonner-toast="" data-rich-colors="true" data-styled="true" data-mounted="true" data-promise="false" data-swiped="false" data-removed="fa'
+}
+PASS L1a fixture registry readable — projects=5
+PASS L1b Sprint Agent QAL listed — A
+Arvo
+v1.0
+New
+ARVO
+Home
+Projects
+Workspace
+OS
+Inbox
+Skills
+Agents
+Connections
+
+PASS L1c directory row counts the registry task — development · sprint | sprint agent qal | qa sprint one | 1 open · 0 done · last active just now
+PASS L1d legacy flat keys stay unwritten — tasks=false knowledge=false memory=false
+PASS L1e detail sheet Current work shows the registry task — Close
+
+DEVELOPMENT
+· sprint
+
+Sprint Agent QAL
+ACTIVE
+·
+QA Sprint One
+·
+Updated just now
+
+OVERVIEW
+
+No brief recorded yet
+PASS L1f detail sheet lists the registry knowledge
+PASS L1g detail sheet lists the registry memory
+PASS L1h linked-task count is exactly the assigned one — count=1
+PASS L1i assignment copy unchanged
+PASS L2a blocked registry write surfaces the storage notice — toast="Couldn't save — browser storage is full or blocked."
+PASS L2b failure is not reported as a success — toast="Couldn't save — browser storage is full or blocked."
+PASS L2c document unchanged (write-first) — status=active
+PASS L2d no console error from the guarded write
+PASS L2e same write succeeds once storage works (positive control) — status=paused
+PASS L2f success path shows no failure notice — toast=""
+PASS L3a own project task visible — A
+Arvo
+v1.0
+New
+ARVO
+Home
+Projects
+Workspace
+OS
+Inbox
+Skills
+Agents
+Connections
+
+PASS L3b dead-project task stays out of this project
+PASS L3c project-less record does not leak into every project
+PASS L3d universal agent event stays visible
+PASS L3e global feed still shows the project-less record — A
+Arvo
+v1.0
+New
+ARVO
+Home
+Projects
+Workspace
+OS
+Inbox
+Skills
+Agents
+Connections
+
+PASS L3f global feed shows the dead-project record
+PASS L4a no fabricated completion claim in the feed — claims=""
+PASS L4b feed declares itself illustrative — notifications
+
+local task completions and labelled illustrative samples. no autonomous ai or deployment runs occur here.
+PASS L4c feed still functional (rows render) — controls=18
+PASS L5a overdue open task reads At risk — badge="At risk"
+PASS L5b closed board with nothing pending reads Healthy — badge="Healthy"
+PASS L5c a board with no tracked work carries no verdict — badge=""
+PASS L5d stage derives from the board, not the stored label — reviewing=false discovery=true
+PASS L5e no card claims a deploy action the product lacks — deploy=false
+PASS L5f no card repeats the frozen recency literal — opened=false
+PASS L5g gallery recency reads only this project's changes — risk="updated 3d ago" clear="updated just now"
+PASS L5g2 recency follows a change newer than creation — clear="updated just now"
+PASS L5h every project still renders in the gallery
+PASS L5i skills screen declares its figures are sample data — skills
+
+a fixed sample skill profile — this build records no practice, xp or progress of its own.
+
+a
+PASS L6a a workspace reply states it came from canned local text — demo replies · local canned text
+PASS L6b the workspace claims no live model behind the reply — powered=false
+PASS L6c palette chat preview names no model that never ran — preview="chat | qal l6 chat |  | drafting a prd now. |  | updated just now · replies are canned local text"
+PASS L6d palette chat preview marks the reply as mock — preview="chat | qal l6 chat |  | drafting a prd now. |  | updated just now · replies are canned local text"
+PASS L6e the assistant screen declares its thread is a sample — sample screen · canned replies · no model connected
+PASS L6f no online/connected badge implies a live agent — online=false connected=false
+PASS L6g route metadata promises no agent chat — ai assistant — arvo | a fixed sample assistant screen: canned replies, with no model connected in this build.
+PASS L7a Settings delete dialog says where the project's data goes — delete qa sprint one?
+
+this will remove the project from arvo. its name disappears from lists and search immediately and it will not come back on refresh. what's inside is kept, no
+PASS L7b archive really keeps the project and its data — archived=true tasks=1
+PASS L7c an archived project stays findable under Archived — hived · 1 · 🧪 · qa sprint one ·  · qa sprint one description ·  · sprint agent config event · just now · live · 0/1 tasks · 0% · paused · 2 active · updated just now
+PASS L7d unarchive restores the project — flag back
+PASS L7e a successful delete is not announced as an error — success:deleted qal empty project
+PASS L8a the shell menu's New project writes a project — projects=4->5 step="ok"
+PASS L8b the shell menu's New chat opens the draft and writes no conversation — chats=2->2 workspace#new=true step="ok"
+PASS L8c the shell menu performs a refresh it announces, or offers none — step="menu did not show the entry" document reloaded=true
+PASS L8d the palette lists no action whose result it cannot produce — present=""
+PASS L8d2 the palette keeps the actions that really write — esc | QUICK ACTIONS | New chat | New project | Open Forge | Open Workspace | Toggle theme | dark | NAVIGATION | Home | AI Workspace | Projects | Inbox | Forge |
+PASS L8e the sidebar create menu offers no item that goes nowhere — shown=true present="" items="CREATE | New project | More actions in ⌘K"
+PASS L8e2 it still offers the project it can create — CREATE | New project | More actions in ⌘K
+PASS L8f the sample skills screen renders no control it cannot serve
+PASS L8g the sample assistant screen renders no control it cannot serve
+PASS L8h a blocked Forge copy never claims success — Couldn't copy — the browser blocked clipboard access.
+PASS L8h2 the same button copies when the clipboard allows it — toast="Copied Design Brief" writes=1
+PASS L8h3 the artifact grid still renders its copy affordance — copy buttons=5
+PASS L8i preview clipboard rejection is reported honestly — Couldn't copy — the browser blocked clipboard access.
+PASS L8j preview copies the displayed content on success — payload=94 toast=Copied to clipboard
+PASS L8k unsupported export is explicit and cannot claim a download — Export build |  | Export is unavailable. This dialog is informational only; no file will be exported. |  | Format | Markdown bundle (.zip) | Close | Export | Close
+PASS L8l Home does not offer inert mode or model selectors
+PASS L8m Home composer makes its local reply mode explicit — good afternoon, alex/fri 6 nov
+you have 2 unfinished tasks
+all clear — no pending work
+view inbox →
+local demo
+canned replies · no model connected
+3 of 3 agents active
+unassigned
+build product
+research
+generate prd
+analyze repo
+↵ to send
+as
+PASS L8n failed shell project write leaves data unchanged and reports failure — Couldn't save — browser storage is full or blocked.
+PASS L8o the shell chat path writes nothing and claims nothing while storage is blocked — hash=#new toast=""
+PASS L9a global search opens the matched project — /projects/qa-L1
+PASS L9b palette advertises no unregistered action shortcuts — esc | QUICK ACTIONS | New chat | New project | Open Forge | Open Workspace | Toggle theme | dark | NAVIGATION | Home | AI Workspace | Projects | Inbox | Forge | Notifications | Settings | RECENT PROJECTS | QA Sprint One | Planning | QA Sprint Two | Complete | QAL Risk Project | Planning | QAL Cl
+PASS L9c palette searches projects beyond its recent slice — esc
+RECENT PROJECTS
+QAL Search Extra 9
+Discovery
+PROJECT
+🧪 QAL Search Extra 9
+
+QAL Empty Project description
+
+STAGE
+
+Discovery
+
+STATUS
+
+Active
+
+PROGRESS
+
+No Tasks
+
+HEALTH
+
+No Signal
+
+navigate
+select
+
+PASS L9d palette searches chats beyond its recent slice — esc
+RECENT CHATS
+QAL Older Chat 9
+just now
+CHAT
+QAL Older Chat 9
+
+Continue this conversation.
+
+Updated just now · replies are canned local text
+navigate
+select
+esc close
+K
+Close
+PASS L9e palette New chat opens the draft instead of a record — {"hash":"#new","path":"/workspace"}
+PASS L9f disabled global shortcut stays disabled — keyboard preference off
+PASS L9g mouse menu can open palette with keyboard shortcuts disabled — opened=true
+PASS L9h Home activity project link opens the actual Overview — /projects/qa-L1
+PASS L10a signup and verification never promise an email — replaced Notion, Linear, and three custom dashboards. It's the first tool that feels like an extension of how I think."
+
+— Maya Chen, Founder at Lattice AI
+
+Demo verification
+
+Local demo only. No email sent; simulate verification to continue.
+
+Simulate verification to continue this local demo.
+
+Simulate verification
+Resend verification email — unavailable
+Back to sign in
+Local demo account created
+No email sent. Continue to simulate verification.
+PASS L10b unavailable verification mail cannot be sent — resend enabled=false
+PASS L10c verification simulation remains usable and labelled —  verification was simulated. Continue to set up Arvo.
+
+Local demo verification simulated.
+
+Continue to onboarding
+Back to sign in
+Demo verification simulated
+No email sent. This is a local demo, not real email verification.
+Local demo account created
+No email sent. Continue to simulate verification.
+PASS L10d password reset explicitly sends no email — A
+Arvo
+"Arvo replaced Notion, Linear, and three custom dashboards. It's the first tool that feels like an extension of how I think."
+
+— Maya Chen, Founder at Lattice AI
+
+Demo reset simulation complete
+
+Local demo only. No email sent and no account password changed.
+
+Local reset flow simulated.
+
+No reset email was sent. No account password was changed.
+
+Try again
+Back to sign in
+PASS L11 no application errors across the interaction checks
+SUITE-L: 78/78 pass

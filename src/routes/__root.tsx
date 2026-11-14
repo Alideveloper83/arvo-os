@@ -9,6 +9,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { THEME_BOOT_SCRIPT } from "@/infrastructure/persistence";
 import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Toaster } from "@/shared/ui/sonner";
+import { AuthSessionProvider } from "@/infrastructure/auth";
 
 function NotFoundComponent() {
   return (
@@ -30,8 +31,19 @@ function NotFoundComponent() {
   );
 }
 
+function formatUnknownError(error: unknown): Error {
+  if (error instanceof Error) return error;
+  if (typeof error === "string") return new Error(error);
+  try {
+    const serialized = JSON.stringify(error);
+    return new Error(serialized === undefined ? "Unknown application error" : serialized);
+  } catch {
+    return new Error("Unknown application error");
+  }
+}
+
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
-  const err = error instanceof Error ? error : new Error(String(error));
+  const err = formatUnknownError(error);
   console.error(err);
   const router = useRouter();
   useEffect(() => {
@@ -115,7 +127,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <Outlet />
+        <AuthSessionProvider>
+          <Outlet />
+        </AuthSessionProvider>
         {/* offset keeps toasts below the 48px sticky TopBar so they never cover
             the bell/avatar actions at any viewport. */}
         <Toaster richColors position="top-right" offset={{ top: 60, right: 24 }} mobileOffset={{ top: 60, right: 16, left: 16 }} />

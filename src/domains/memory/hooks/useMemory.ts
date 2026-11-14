@@ -22,13 +22,13 @@ export interface MemoryBoard {
   /** Non-archived memories awaiting human confirmation. */
   reviewDue: MemoryItem[];
   summary: MemorySummary;
-  create: (draft: MemoryDraft) => void;
-  update: (id: string, patch: MemoryPatch) => void;
-  remove: (id: string) => void;
-  togglePin: (id: string) => void;
-  confirm: (id: string) => void;
-  archive: (id: string) => void;
-  restore: (id: string) => void;
+  create: (draft: MemoryDraft) => Promise<boolean>;
+  update: (id: string, patch: MemoryPatch) => Promise<boolean>;
+  remove: (id: string) => Promise<boolean>;
+  togglePin: (id: string) => Promise<boolean>;
+  confirm: (id: string) => Promise<boolean>;
+  archive: (id: string) => Promise<boolean>;
+  restore: (id: string) => Promise<boolean>;
 }
 
 export function useMemory(projectId: string): MemoryBoard {

@@ -1,0 +1,45 @@
+PASS G0a /dashboard redirects to /home — /home
+PASS G0b project nav has exactly 8 tabs — Overview,Forge,Workspace,Tasks,Knowledge,Memory,Agents,Activity
+PASS G7a Knowledge tab uses book-open-text — lucide lucide-book-open-text mr-1.5 h-3 w-3 group-hover:text-foreground
+PASS G7b Memory tab uses brain-circuit — lucide lucide-brain-circuit mr-1.5 h-3 w-3 group-hover:text-foreground
+PASS G7c Knowledge and Memory icons distinct — k=lucide lucide-book-open-text mr-1.5 h-3 w-3 group-hover:text-foreground m=lucide lucide-brain-circuit mr-1.5 h-3 w-3 group-hover:text-foreground
+PASS G8a kebab opens with Project Settings item
+PASS G8b kebab items include honest delete affordance — Project Settings|Integrations|Deployments|Archive|Danger zone — Delete
+PASS G8c Escape closes kebab
+PASS G8d kebab trigger has visible keyboard focus style
+PASS G8z kebab reopens deterministically
+PASS G8e Project Settings routes to section — /projects/p1/settings
+PASS G1a name persisted to identity key
+PASS G1b sidebar user menu reflects new name
+PASS G1c TopBar avatar initials follow identity — initials=ZT
+PASS G1d Home greeting uses identity first name
+PASS G1e name survives refresh
+PASS G2a Light card removes dark class
+PASS G2b light survives refresh
+PASS G2c System card resolves to OS preference — dark=true expect=true
+PASS G2d System selection survives refresh
+PASS G2e TopBar toggle flips applied theme — before=true after=false
+PASS G2f Appearance indicator matches applied theme — indicator=Light htmlDark=false
+PASS G3a reduce-motion class applied live
+PASS G3b reduce-motion persists across refresh
+PASS G4a deploys pref persisted false
+PASS G4b drawer hides deploy-kind items when pref off
+PASS G4c bell unread count matches visible items — bell=2
+PASS G4d /notifications screen hides deploys
+PASS G4e turning pref back on restores deploy rows
+PASS G5a no fake 'Save changes' button in General
+PASS G5b storage failure surfaces honest error toast — Couldn't save — browser storage is full or blocked.
+PASS G5c failed write leaves storage untouched
+PASS G6a no dead Help item in user menu — Profile|Settings|Log out
+PASS G6b user menu shows identity name
+PASS G6c Profile item navigates to /profile — /profile
+PASS G6d Settings item navigates to /settings — /settings
+PASS G9a toast does not overlap bell at 1440 — {"overlap":false,"bellHit":true}
+PASS G9b bell hit-testable while toast visible — {"overlap":false,"bellHit":true}
+PASS G9c bell click opens drawer with toast on screen
+PASS G10a toast does not overlap bell at 390 — {"overlap":false,"bellHit":true}
+PASS G10b bell hit-testable at 390 — {"overlap":false,"bellHit":true}
+PASS G11a enabled connection is marked demo
+PASS G11b no bare 'Connected' provider badge
+PASS G12 zero console errors (whole suite)
+SUITE-G: 44/44 pass

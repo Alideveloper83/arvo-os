@@ -175,8 +175,7 @@ const hardReload = async () => {
 
 const LABELS = [
   ["runtime", "Runtime"], ["health", "Project Health"], ["goals", "Goals"],
-  ["agents", "Active Agents"], ["knowledge", "Resources"], ["activity", "Timeline"],
-  ["memory", "Memory"],
+  ["knowledge", "Knowledge"], ["activity", "Activity"], ["memory", "Memory"],
 ];
 /** Collapsed sections keep their text out of innerText, so every section is
  *  opened before the absence checks run — otherwise a fabrication could hide. */
@@ -241,8 +240,10 @@ try {
   await check(`(()=>({pass: !!window.__k.panel(), detail: window.__k.panel() ? 'panel found' : 'NO PANEL'}))()`,
     "K0b ContextPanel is present on a project workspace");
   await check(`(()=>{const h=window.__k.sectionText('runtime','Runtime');
-    return {pass: /Claude Sonnet 4/.test(h), detail: h.replace(/\\s+/g,' ').slice(0,120)};})()`,
-    "K0c Runtime shows the real model and mode");
+    return {pass: /canned text/i.test(h) && /none connected/i.test(h)
+        && !/claude|sonnet|gpt|gemini/i.test(h) && !/Mode\\b/.test(h),
+      detail: h.replace(/\\s+/g,' ').slice(0,120)};})()`,
+    "K0c Runtime states canned text and names no model or mode");
   await check(`(()=>{const t=window.__k.panelText();
     return {pass: !t.includes('undefined') && !t.includes('NaN'), detail: t.replace(/\\s+/g,' ').slice(0,90)};})()`,
     "K0d panel renders no undefined or NaN leakage");
@@ -316,21 +317,25 @@ try {
   await panelOnProject("p1");
 
   // ── K2 (#122): the real store data is actually on screen ───────────────────
-  await check(`(()=>{const e=window.__k.expect('p1'); const sec=window.__k.sectionText('knowledge','Resources');
+  await check(`(()=>{const e=window.__k.expect('p1'); const sec=window.__k.sectionText('knowledge','Knowledge');
     const hits=e.docTitles.filter(x=>sec.includes(x));
     return {pass: hits.length>=2, detail: 'real docs shown=[' + hits.join(", ") + '] of ' + e.docTitles.length};})()`,
     "K2a the panel lists this project knowledge entries");
-  await check(`(()=>{const e=window.__k.expect('p1'); const sec=window.__k.sectionText('agents','Active Agents');
-    const persona=${lit(PERSONAS)}.concat(['Research Agent','Project Manager']);
-    const real=e.agentNames.filter(x=>persona.indexOf(x)<0);
-    const hits=real.filter(x=>sec.includes(x));
-    return {pass: hits.length>=2, detail: 'registry-only agents shown=[' + hits.join(", ") + '] of ' + real.length};})()`,
-    "K2b the panel lists registry agents by their real names");
+  // Feature 003 D1/D4: the rail reports project state, it does not staff a
+  // fictional crew. The Agents section is gone, so the section set is asserted
+  // exactly and no BASE_AGENTS persona may appear anywhere in the rail.
+  await check(`(()=>{const p=document.querySelector('[data-slot=context-panel]');
+    const secs=p?[...p.querySelectorAll('[data-section]')].map(x=>x.getAttribute('data-section')):[];
+    const t=window.__k.panelText(); const persona=${lit(PERSONAS)}.filter(x=>t.includes(x));
+    return {pass: JSON.stringify(secs)===JSON.stringify(['runtime','knowledge','memory','activity'])
+        && !/active agents/i.test(t) && persona.length===0,
+      detail: 'sections=' + JSON.stringify(secs) + ' persona=' + persona.join(", ")};})()`,
+    "K2b the rail is the four real sections with no agents and no personas");
   await check(`(()=>{const e=window.__k.expect('p1'); const sec=window.__k.sectionText('memory','Memory');
     const hits=e.memoryTitles.filter(x=>x && sec.includes(x));
     return {pass: hits.length>=1, detail: 'real memories shown=[' + hits.join(", ") + '] of ' + e.memoryTitles.length};})()`,
     "K2c the memory section shows this project stored memories");
-  await check(`(()=>{const e=window.__k.expect('p1'); const sec=window.__k.sectionText('activity','Timeline');
+  await check(`(()=>{const e=window.__k.expect('p1'); const sec=window.__k.sectionText('activity','Activity');
     const pool=e.taskTitles.concat(e.activityTexts);
     const hits=pool.filter(x=>x && sec.includes(x));
     return {pass: hits.length>=1, detail: 'derived events=[' + hits.join(", ").slice(0,80) + '] section=' + sec.replace(/\\s+/g,' ').slice(0,60)};})()`,
@@ -367,10 +372,17 @@ try {
     return {pass: window.__k.hasPct(t, e.pct) && !t.includes('68%'),
       detail: 'scoped derived=' + e.pct + 'pct (' + e.done + ' of ' + e.total + ') has68=' + t.includes('68%')};})()`,
     "K2e completion is re-derived per project, not a constant");
-  await check(`(()=>{const sec=window.__k.sectionText('agents','Active Agents');
-    return {pass: sec.includes('Scoped QA Agent') && !sec.includes('Platform PM'),
-      detail: 'scoped agent shown=' + sec.includes('Scoped QA Agent') + ' p1 agent leaked=' + sec.includes('Platform PM')};})()`,
-    "K2f the agent list is scoped to the opened project");
+  // The rail has no agents section any more, so the per-project guarantee moves
+  // to what it does show: this project's own knowledge, and none of p1's events.
+  await check(`(()=>{const R=${REG}; const U=(R.universalAgents||[]).flatMap(a=>(a.activity||[]).map(x=>x.text));
+    const own=(R.projects.find(x=>x.id==='p1').agents||[]).flatMap(a=>(a.activity||[]).map(x=>x.text)).filter(x=>U.indexOf(x)<0);
+    const t=window.__k.panelText(); const sec=window.__k.sectionText('knowledge','Knowledge');
+    const leaked=own.filter(x=>t.includes(x));
+    return {pass: leaked.length===0 && sec.includes('QA Scoped Document')
+        && !document.querySelector('[data-slot=context-panel] [data-section="agents"]'),
+      detail: 'p1-only events leaked=[' + leaked.join(", ").slice(0, 60) + '] scoped doc shown='
+        + sec.includes('QA Scoped Document')};})()`,
+    "K2f the rail is scoped to the opened project and leaks no other project events");
   await check(`(()=>{const t=window.__k.panelText(); const leaked=${lit(["Architecture Overview", "Product Requirements v2"])}.filter(x=>t.includes(x));
     return {pass: leaked.length===0, detail: leaked.join(", ")};})()`,
     "K2g the scoped project panel leaks no p1 documents");
@@ -504,9 +516,11 @@ try {
 
   // ── K4 (#112): one agent roster ────────────────────────────────────────────
   await panelOnProject("p1");
-  await check(`(()=>{const t=window.__k.sectionText('agents','Active Agents'); const hits=${lit(PERSONAS)}.filter(x=>t.includes(x));
+  // With no Agents section, the persona guard widens from one section to the
+  // whole rail: a BASE_AGENTS persona must not surface anywhere in the panel.
+  await check(`(()=>{const t=window.__k.panelText(); const hits=${lit(PERSONAS)}.filter(x=>t.includes(x));
     return {pass: hits.length===0, detail: 'invented personas in panel: ' + hits.join(", ")};})()`,
-    "K4a the panel shows no BASE_AGENTS chat personas");
+    "K4a the rail shows no BASE_AGENTS chat personas anywhere");
   await check(`(()=>{const t=window.__k.panelText();
     const hits=['Generating interface','Waiting on design','Requirements captured'].filter(x=>t.includes(x));
     return {pass: hits.length===0, detail: hits.join(", ")};})()`,

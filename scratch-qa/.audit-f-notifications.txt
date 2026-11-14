@@ -1,0 +1,40 @@
+PASS F1a store adopted 7 seeds — [{"id":"n1","title":"Sample: deploy alert","description":"Illustrative — Arvo has not deployed anything.","time":"2m","read":false,"kind":"deploy","severity":"success","bucket":"today"},{"id":"n2","title":"Sample: overdue task","description":"Real overdue tasks come from your board; this row is illustrative.","time":"1h","read":false,"kind":"task","severity":"critical","bucket":"today"},{"id":"n3","title":"Sample: agent result","description":"Illustrative — Arvo runs no agents in this build.","time":"3h","read":false,"kind":"ai","severity":"important","bucket":"today"},{"id":"n4","title":"Sample: research summary","description":"Illustrative — no research has been performed.","time":"5h","read":true,"kind":"ai","severity":"info","bucket":"today"},{"id":"n5","title":"Sample: preview build","description":"Illustrative — no branch has been built.","time":"Yesterday","read":true,"kind":"deploy","severity":"success","bucket":"yesterday"},{"id":"n6","title":"Sample: documentation update","description":"Illustrative — nothing has been generated.","time":"Yesterday","read":true,"kind":"ai","severity":"info","bucket":"yesterday"},{"id":"n7","title":"Sample: welcome notice","description":"Illustrative — shown so the feed shape is visible.","time":"2d","read":true,"kind":"system","severity":"info","bucket":"earlier"}]
+PASS F1b drawer lists seeded item
+PASS F1c bell badge shows unread count — bell="3"
+PASS F2a badge decremented to 2 — bell="2"
+PASS F2b store persisted read flag
+PASS F3a screen unread chip = 2
+PASS F3b n1 row rendered as read
+PASS F4a read state survives refresh
+PASS F4b clean reload hydration
+PASS F5a store all read
+PASS F5b bell badge cleared — bell=""
+PASS F5c drawer header count gone
+PASS F6a removed from store
+PASS F6b no resurrection after refresh — len=6
+PASS F6c absent from screen too
+PASS F7a navigated to /workspace (ai kind) — /workspace
+PASS F7b opened row marked read
+PASS F8a only deploy items
+PASS F8b unread-only filter
+PASS F9a destructive bulk asks confirmation
+PASS F9b store emptied
+PASS F9c screen empty state
+PASS F9d stays empty after refresh (no re-seed)
+PASS F9e drawer empty state matches
+PASS F10a inbox read-all does not touch bell count — bell="3"
+PASS F10b notification removal leaves activity intact — before="Build sidebar nav component" is overdue|"Wire up project ro
+PASS F11a failure toast shown — Couldn't save — browser storage is full or blocked.
+PASS F11b memory not advanced (badge still 3) — bell="3"
+PASS F11c storage untouched during failure
+PASS F11d storage unchanged after reload
+PASS F12a malformed re-seeds
+PASS F12b no console errors on malformed
+PASS F12c junk entries dropped from rendered feed — rows=1
+PASS F12d custom record renders with stable id/read
+PASS F12e bell counts custom store — bell="1"
+PASS F13a drawer usable at 390px
+PASS F13b no overflow after close
+PASS F14a workspace still renders
+PASS F15 zero console errors (whole suite)
+SUITE-F: 39/39 pass

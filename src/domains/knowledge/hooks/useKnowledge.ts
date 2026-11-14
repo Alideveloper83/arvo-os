@@ -11,10 +11,10 @@ import type { KnowledgeDraft, KnowledgeItem, KnowledgePatch } from "../types/kno
 export interface KnowledgeBoard {
   /** Items of this project only, newest update first. */
   items: KnowledgeItem[];
-  create: (draft: KnowledgeDraft) => void;
-  update: (id: string, patch: KnowledgePatch) => void;
-  remove: (id: string) => void;
-  togglePin: (id: string) => void;
+  create: (draft: KnowledgeDraft) => Promise<boolean>;
+  update: (id: string, patch: KnowledgePatch) => Promise<boolean>;
+  remove: (id: string) => Promise<boolean>;
+  togglePin: (id: string) => Promise<boolean>;
 }
 
 export function useKnowledge(projectId: string): KnowledgeBoard {

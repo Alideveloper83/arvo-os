@@ -1,0 +1,41 @@
+PASS J11a artifact card opens the panel
+PASS J11a artifact card opens the panel
+PASS J11b artifact actions are named controls :: copy=true download=true
+PASS J11c panel copy writes the artifact body
+PASS J11d panel download emits a real markdown file :: name=six-week-roadmap.md
+PASS J0a alpha chat created :: a1db47fe-4781-48d8-83c1-a436280f5cba
+PASS J0b beta chat created :: d4e01e9a-505c-4ee4-98df-f6e3f4f5c2c1
+PASS J1a draft does not leak into another chat :: composer=""
+PASS J1b own draft restored when returning :: composer="unsent draft that belongs to Alpha"
+PASS J1c other chat's draft never sent :: ["QA J Beta thread","Got it. Here's how I'd approac","beta-only message",""]
+PASS J1d draft survives another send :: composer="unsent draft that belongs to Alpha"
+PASS J2a rename opens a dialog, not a native prompt
+PASS J2b dialog prefills the current title :: QA J Alpha thread (title: QA J Alpha thread)
+PASS J2c rename persisted :: QA Alpha Renamed
+PASS J2d cancel leaves the title alone :: QA Alpha Renamed
+PASS J3a delete asks for confirmation :: Delete "QA Alpha Renamed"? This chat and its 2 messages are removed permanently from this browser. This cannot be undon
+PASS J3b nothing destroyed on cancel
+PASS J3c confirm deletes the chat
+PASS J3d stays deleted after reload
+PASS J4a copy writes the reply text :: Got it. Here's how I'd approach this: 1. Clarify the goal a
+PASS J4b blocked clipboard never claims success :: fresh="Couldn't copy — the browser blocked clipboard access" | measured against a drained region: saw prior success=true baseline empty=true stub armed=true
+PASS J5a export produces a real markdown download :: got-it-here-s-how-i-d-approach-this.md
+PASS J5b download body is the reply text :: Got it. Here's how I'd approach this: 1. Clarify / Got it. Here's how I'd approach this: 1. Clarify 
+PASS J6a share copies a deep link to this chat :: http://localhost:8080/workspace#d4e01e9a-505c-4ee4-98df-f6e3f4f5c2c1
+PASS J7a regenerate does not append a second user message :: ["user","assistant*","user","assistant"]
+PASS J7b regenerated reply completes :: Got it. Here's how I'd approach this: 1
+PASS J8a dropped file attaches
+PASS J8b file-only send stores no invented text :: ""
+PASS J9a voice input marked unavailable, not enabled :: {"disabled":true,"title":"Voice input is not available in demo mode"}
+PASS J9b the advertised New chat shortcut reaches the draft :: #new
+PASS J11a0 the dialog names this chat and its real message count :: open=true text="Delete "QA Delete Zero"? This chat is removed permanently from this browser. This cannot be undone. Cancel Delete"
+PASS J11b0 the copy agrees with the count and states permanent, local-only loss :: expected="This chat is removed permanently from this browser. This cannot be undone."
+PASS J11c0 cancelling leaves the chat and its 0 message(s) intact :: QA Delete Zero
+PASS J11a1 the dialog names this chat and its real message count :: open=true text="Delete "QA Delete One"? This chat and its 1 message is removed permanently from this browser. This cannot be undone. Cancel Delete"
+PASS J11b1 the copy agrees with the count and states permanent, local-only loss :: expected="This chat and its 1 message is removed permanently from this browser. This cannot be undone."
+PASS J11c1 cancelling leaves the chat and its 1 message(s) intact :: QA Delete One
+PASS J11a3 the dialog names this chat and its real message count :: open=true text="Delete "QA Delete Three"? This chat and its 3 messages are removed permanently from this browser. This cannot be undone. Cancel Delete"
+PASS J11b3 the copy agrees with the count and states permanent, local-only loss :: expected="This chat and its 3 messages are removed permanently from this browser. This cannot be undone."
+PASS J11c3 cancelling leaves the chat and its 3 message(s) intact :: QA Delete Three
+PASS J10 zero console errors
+SUITE-J: 40/40 pass

@@ -41,6 +41,7 @@ export function createTask(tasks: Task[], draft: TaskDraft): Task[] {
   const status = draft.status ?? "TODO";
   const task: Task = {
     id: newTaskId(),
+    origin: "user",
     projectId: draft.projectId,
     title: draft.title.trim(),
     description: draft.description?.trim() ?? "",

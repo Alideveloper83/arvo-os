@@ -140,6 +140,30 @@ Domains that are presentational (`assistant`, `dashboard`, `settings`, `skills`)
 have no `hooks/` folder; their state is local component state, and adding a hook
 layer purely for symmetry would be noise.
 
+### Ownership boundaries
+
+One owner per fact. The left column is what the code actually maintains today; the
+right column is what has been deliberately left un-built, recorded here so nobody
+infers a capability from the file layout.
+
+| Area | Owns (implemented) | Explicitly not in this build |
+| --- | --- | --- |
+| **Home** | The composer screen and its scope decision: the project suggestion it reads, the manual override the user makes, the title and `projectId` written when the chat is created, and the route it navigates to. Also the dashboard rails, all derived from app read models. | It does not store conversations (it calls `createConversation`) and does not decide matching rules (it calls `suggestProject`). |
+| **Projects** | The project model and lifecycle — create, rename, archive, duplicate, delete — plus the one `arvo:project-registry` document with tasks, documents, memories and agents embedded. Owns project identity, so it owns the deterministic name matcher (`utils/project-intent.ts`) and the derived signals (`state/project-signals.ts`). | No conversation state, no artifact or execution state, no per-project settings beyond the record's own fields. |
+| **Workspace** | Conversations: the `arvo:conversations` registry (messages, feedback, pin/archive/duplicate, rename, `reassignConversation`, paired user+assistant delete), the rail and its categories, the composer and its session drafts, the markdown subset renderer, the artifact reader panel for a chat's own artifact, and the project-scope control. | No model picker, no mode picker, no attachments, no slash commands, no regeneration. It reads project data only through `app/read-models`. The Tools Dock is deferred — see [Deferred surfaces](#deferred-surfaces). |
+| **Tasks** | The board model (`Task`, statuses, priorities, subtasks) and the pure transforms in `state/task-store.ts`; the screen renders and edits them. | Records live in the Projects registry, not a Tasks store; no assignee roster, no due-date automation. |
+| **Knowledge** | Document records, the graph derivation, the reader drawer and the add/edit flows for this project's documents. | No ingestion pipeline, no file parsing, no retrieval over a network. |
+| **Memory** | Memory records, their status/confidence model and the `needsReview` rule, plus the Memory Center and project Memory screens. | No automatic capture from chats, no model-written memories, no promotion or decay job. |
+| **Agents** | The agent roster records (`Agent`, role, scope, status, activity entries) inside the registry, plus the directory, detail sheet and create/edit dialog. | No execution: an agent never runs, and its activity list is stored history, not a live stream. |
+| **Connections / AI Router** | Nothing yet. Settings keeps a demo `connections` preference object, and `/connections` renders the labelled `SurfacePlaceholder`. | No provider client, no router, no API keys, no OAuth, no model catalogue. There is no `src/lib/ai` module; replies are local canned text (see [Demo honesty](#demo-honesty)). |
+| **Forge (`builder`)** | Build-scoped demo state keyed by `buildStorageKey(buildId, part)`, its own artifact/editor surfaces, and export that reports unavailability honestly. | No real build, deploy, repository access, or file system. |
+| **Settings** | User preferences: theme and reduce-motion, notifications, keyboard map, builder prefs, the default-model string (the only place the `"Claude Sonnet 4"` fallback may live), and the demo connections toggles. | No provider credentials, no sync, no account management beyond the local identity record. |
+| **Inbox / Notifications** | Notifications owns the `arvo:notifications` document and the severity map; the shell drawer and `/notifications` consume the same store. Inbox owns presentation only, over `app/read-models` attention + activity. | Inbox has no conversation event source (deferred with the Inbox/Notifications spec), and no notification claims a remote deploy or AI run. |
+
+Skills, Assistant, Profile and Onboarding are sample/leaf surfaces: their state is
+local or identity-scoped, and Skills says so on screen ("a fixed sample skill
+profile"). `dashboard` remains unrendered dead code.
+
 ### Public domain APIs
 
 There are **no wildcard exports** anywhere in `src/domains/` or `src/app/`.
@@ -170,12 +194,12 @@ instead of being duplicated by consumers; `ProjectActivity` and `ProjectSettings
 are exported because they are section screens the app-level project router
 composes, exactly like the other domain screens.
 
-`findProject`/`getProjects` are on the barrel rather than reachable only through
-`app/read-models` because `workspace/state/conversation-store.ts` needs project
-names, and routing that need through the read model would create a cycle
-(`conversation-store → read-model → workspace.read-model → conversation-store`).
-A domain reading another domain's **public barrel** is the sanctioned fallback
-when no read model can break the cycle.
+`findProject`/`getProjects` sit on the barrel for the server-side MCP handlers and
+the app layer's create/save flows. No feature domain imports them: a domain that
+needs project data goes through `app/read-models`, and every Workspace read does
+exactly that. `workspace/state/conversation-store.ts` reaches
+`app/read-models/projects.read-model` for `projectIdForName` and
+`retiredProjectSeeds`, so the store needs no projects-domain import at all.
 
 ## Application layer
 
@@ -212,12 +236,12 @@ Domain → App Read Model → Domain state/service
 
 | Module | Exposes | Consumed by |
 | --- | --- | --- |
-| `projects.read-model.ts` | `getProjectSummaries`, `getProjectStats`, `getProjectDirectory`, `findProject`, `useProjectSummaries`, `useProjectStats`, `useProjectSnapshots`, `useProjectSnapshot`, `useProject{Tasks,Knowledge,Memory,Agents}`, `buildProjectSnapshot`, `projectSnapshotFor` | Profile, Home, Inbox, global search, command palette, `/projects/$id` metadata, Tasks/Knowledge/Memory/Agents screens |
-| `workspace.read-model.ts` | `Conversation`, `useRecentConversations`, `useProjectChatCount`, `conversationWorkHash/Path`, `formatConversationTime` | Global search, command palette, Home, project delete copy |
-| `activity.read-model.ts` | `ActivityItem` + `useSystemActivity`, `bucketActivity`, `lastActivityAgo` | Home timeline, Projects Activity tab, Inbox |
+| `projects.read-model.ts` | `getProjectSummaries`, `getProjectStats`, `getProjectDirectory`, `useProjectDirectory`, `useAssignableProjects`, `findProject`, `projectIdForName`, `retiredProjectSeeds`, `suggestProject`, `useProjectSummaries`, `useProjectStats`, `useProjectSnapshots`, `useProjectSnapshot`, `useProject{Tasks,Knowledge,Memory,Agents}`, `buildProjectSnapshot`, `projectSnapshotFor` | Profile, Home, Inbox, global search, command palette, `/projects/$id` metadata, Tasks/Knowledge/Memory/Agents screens, the Workspace rail and scope control, Notifications, Knowledge/Memory/Tasks/Agents labels |
+| `workspace.read-model.ts` | `Conversation`, `useRecentConversations`, `useProjectChatCount`, `conversationWorkPath/Hash`, `formatConversationTime`, and the shared query surface (`rankConversations`, `searchConversations`, `matchConversation`, `deriveTitle`, bucket helpers, `DRAFT_CHAT_ID`) | Global search, command palette, Home, project delete copy, every surface that lists or ranks chats |
+| `activity.read-model.ts` | `ActivityItem` + `useSystemActivity`, `bucketActivity`, `lastActivityAgo` | Home timeline, Projects Activity tab, Inbox, Workspace context rail |
 | `home.read-model.ts` | `useHomeComposition` (`HomeComposition`, `HomeFocusTask`, `HomeWorkload`) | Home screen composition |
-| `agents.read-model.ts` | `useLinkedTasks`, `useLinkedKnowledge`, `useLinkedMemory`, `useAgentRoster`, `pickById` | Agent Center, Project Agents, ContextPanel |
-| `agent-identity.ts` | `agentIdentity`, `AGENT_GLYPH_LIBRARY` — the one role→glyph/colour map, with an unknown-role fallback | Home activity, Agents directory, project Overview, agent detail/dialog; `agents` domain state for new-agent defaults |
+| `agents.read-model.ts` | `useLinkedTasks`, `useLinkedKnowledge`, `useLinkedMemory`, `useAgentRoster`, `pickById` | the agent detail drawer's linked resources; Forge's build roster |
+| `agent-identity.ts` | `agentIdentity`, `AGENT_GLYPH_LIBRARY` — the one role→glyph/colour map, with an unknown-role fallback | Home activity, Agents directory/detail/dialog, project Overview; `agents` domain state for new-agent defaults |
 | `inbox.read-model.ts` | `useInboxAttention`, `useInboxReadState`, `useInboxProjects` | Inbox screen, shell badge |
 | `store-access.ts` | registry-backed typed collection hooks + `peek*` helpers | the other read models only — never a screen |
 
@@ -231,6 +255,11 @@ Two notes on deliberate design choices:
   (global search, ⌘K) intentionally keep archived projects findable by name.
   `getProjectSummaries()` and the `pinned` half of `getProjectStats()` filter to
   active projects.
+- **`useAssignableProjects()` is the only list an assignment control may render.**
+  A scope menu offers live projects, never an archived one, while the label of the
+  control still resolves through the full directory — so a chat whose owner was
+  archived keeps showing that owner's name without the owner becoming a
+  destination.
 - **Derived project signals are computed, not stored.** `deriveProjectHealth`,
   `deriveProjectStage`, `deriveResumeAction` and `deriveLastTouchedAt` live in
   `domains/projects/state/project-signals.ts` and feed the per-project snapshot
@@ -267,11 +296,12 @@ of it. Do not add a second identity hook.
   revisioned-document layer and the pre-hydration boot script.
 
 `infrastructure/persistence/storage.ts` is the **only** module in the entire
-application that touches `window.localStorage`. It exports `isBrowser`,
-`readJSON`/`writeJSON`, `writeJSONStrict`, `remove`, and
-`readString`/`writeString`. Every accessor is SSR-safe; best-effort writes never
-throw into the UI, while `writeJSONStrict` returns the truth so write-first
-stores can refuse to claim success.
+application that touches `window.localStorage` or `window.sessionStorage`. It
+exports `isBrowser`, `readJSON`/`writeJSON`, `writeJSONStrict`, `remove`, and
+`readString`/`writeString`, plus `readSessionJSON`/`writeSessionJSON`/
+`removeSession` for the two tab-scoped Workspace keys. Every accessor is SSR-safe;
+best-effort writes never throw into the UI, while `writeJSONStrict` returns the
+truth so write-first stores can refuse to claim success.
 
 ### Storage keys
 
@@ -321,6 +351,12 @@ Three **revisioned domain documents** use `createRevisionedDoc`:
 
 Other state persists separately, including settings, identity, theme, auth,
 onboarding, Inbox read IDs, palette history and build-scoped demo preferences.
+Two Workspace keys are deliberately **session-scoped** (`sessionStorage`, via
+`storageKeys.workspace.*`): `arvo:workspace:drafts` holds unsent composer text per
+chat, and `arvo:workspace:rails` holds which side rails this tab closed. Both
+survive a reload and die with the tab, which is the lifetime of a draft nobody
+asked the browser to keep — an unsent message is never written into the
+conversation registry, and a rail choice is never data about a chat.
 The `state/*-store.ts` modules for tasks, knowledge, memory and agents are **pure
 array transforms**: they hold no storage access and run inside the registry's
 `commit`/`setCollectionNotifying` transforms. Those entities have one writable
@@ -329,6 +365,113 @@ canonical document, not competing flat-key stores.
 Legacy flat keys (`arvo:tasks`, `arvo:knowledge`, `arvo:memory`, `arvo:agents`,
 `arvo:projects`, `arvo:projects:created`) are **read-only migration inputs**:
 the registry reads them once to seed records and never writes them back.
+
+## Conversation routing, categorisation and isolation
+
+Three decisions, three owners — detection, the user's choice, and later mutation.
+None of them is allowed to do another's job.
+
+**Detection — Projects owns it.** `suggestProject(prompt, projects)`
+(`domains/projects/utils/project-intent.ts`) is pure, deterministic and
+browser-free; `scratch-qa/unit-project-intent.mjs` asserts every rule through Node.
+As implemented:
+
+- Text is normalised — lower-cased, possessives and apostrophes dropped (so
+  `ArVO's`, `Arvo's` and `Arvo’s` all reduce to `arvo`), whitespace collapsed.
+- Only a project's **name** is consulted. Descriptions and categories never match.
+- A name splits into tokens on non-alphanumerics. Tokens in the generic list
+  (`platform`, `project`, `system`, `app`, `team`, `data`, `tool`, …) identify
+  nothing, and a token claimed by two live names is deleted outright instead of
+  resolved by priority — two "… Platform" projects must not make every "platform"
+  prompt a guess.
+- The sentence is the unit of connection: the prompt splits on `.`, `!`, `?` and
+  newlines, and a sentence only qualifies a project if it also carries one of the
+  nine approved work-intent verbs (`improve`, `fix`, `build`/`built`, `add`,
+  `refactor`, `debug`, `review`, `ship`, `clean up`).
+- Comparison phrasings veto a sentence rather than feed it: `compare … with`,
+  `versus`, `vs`, `how other`, `like the`, `examples of`.
+- Exactly one unambiguous answer or none. A sentence naming two projects
+  qualifies neither; two projects qualifying in different sentences returns
+  `undefined`.
+- Archived projects are filtered out *before* matching, so they can neither be
+  suggested nor make a live name ambiguous.
+- No model, no classifier, no fallback to recently-opened projects. Uncertainty
+  renders as Unassigned.
+
+**The decision — Home owns it.** Home may suggest, never assign. The composer
+shows the candidate *before* submission (the `HomeProjectScope` chip labels it
+`Suggested: <name>` and marks `data-suggested`), a manual pick always overrides it,
+and clearing it keeps the chat Unassigned. Nothing is written until submit:
+`submit()` calls `createConversation({ …, projectId, project })`, so the
+association lands inside the same registry write as the chat itself, then
+`stagePromptHandoff()` and `navigate(conversationWorkPath(chat))` —
+`/projects/<id>/workspace` when scoped, `/workspace` when not. An existing
+conversation is never re-routed automatically.
+
+**The mutation — Workspace owns it.** After creation the association changes only
+through `reassignConversation(id, projectId, name)` in
+`domains/workspace/state/conversation-store.ts`, the single writer of the
+`arvo:conversations` document. Both scope surfaces — the composer control and the
+context-rail control — call the same `setChatScope` action in
+`hooks/useWorkspaceActions.ts`, which resolves the name through `findProject`,
+writes the registry, and toasts `Moved to <project>` / `Unassigned from any
+project` or reports the failure. Reassignment moves `projectId` and the
+denormalised `project` label on the existing record; it never clones the chat and
+never touches its messages.
+
+**Categorisation.** The global rail groups chats with `ownershipGroups()`
+(`workspace/utils/conversation-query.ts`): `Normal Chats` holds the unassigned,
+then one heading per project that actually has chats, ordered by that group's
+newest activity with a name tiebreak. Each group ranks its own chats through
+`rankConversations` (pinned first, then Today / Yesterday / This Week / Older), so
+a pin tops its own category rather than the whole rail. Categories are a **view
+over the one registry** — a chat is counted once and only once, and search and the
+group headings read that same grouped source, so a move updates both at once.
+
+**Isolation.** `/projects/$id/workspace` renders the same `WorkspaceScreen` with
+`projectId`: the rail is filtered to that project's chats, and the scope control
+arrives as a static statement (`fixed`) because no action inside a project's own
+Workspace may take a chat out of it. The CDP suites assert this on the real
+DOM (`scratch-qa/suite-t-conversation-scope.mjs`, `suite-v-reassign.mjs`).
+
+Two lifecycle cases are deliberately asymmetric:
+
+- **Archiving is not deleting.** `ownerOf` resolves the heading through
+  `useProjectDirectory()`, which includes archived projects, so an archived
+  project still owns its chats: their association survives, stays grouped under
+  that project's heading, and remains fully readable. Archiving writes nothing to
+  the conversation registry. An archived project is only excluded from being a
+  *new* destination (`useAssignableProjects()`).
+- **Deletion orphans, visibly.** Deleting a project deliberately never writes to
+  the conversation registry. Its chats keep a `projectId` that resolves to
+  nothing, and `ownerOf` treats an unresolvable id as no owner — so they fall back
+  to `Normal Chats` and stay reachable instead of disappearing. That is the same
+  orphan semantics the registry applies to tasks, documents, memories and agents
+  (`suite-i-orphans.mjs`); recovering one is a normal reassignment.
+
+## Deferred surfaces
+
+Recorded here so an empty directory or a placeholder screen is never mistaken for
+a half-built feature, and so nobody codes against an architecture this build does
+not have.
+
+**Workspace Tools Dock — deferred by the product owner, not implemented, not
+stubbed.** The agreed direction is a per-conversation dock beside the thread that
+would expose working surfaces — Files, Terminal, Browser, Diff, and an environment
+/ repository binding. It needs a substrate this build does not have: no project
+record carries a working directory or repository binding, there is no file system,
+process, sandbox or backend, and `infrastructure/persistence` is browser storage.
+Files, Terminal, Browser, Diff, local execution, cloud execution and repository
+binding are therefore **not functional**, and this tree ships no dock UI, no tool
+tab, no dock service, no dependency, and no code shaped for an assumed execution
+architecture. `useWorkspaceState`'s visibility flags cover the conversation rail,
+the artifact panel and the context rail only — nothing reserves a dock slot.
+
+Everything else deferred is already labelled on screen, not hidden: `/connections`
+and `/deployments`, and the project `Integrations` / `Deployments` sections, render
+the named `SurfacePlaceholder`; Settings' Connections toggles are demo state with
+no provider behind them; Skills is a fixed sample profile; conversation events in
+Inbox are held back for the Inbox/Notifications spec; and no agent executes.
 
 ## Builder build identity
 
@@ -376,6 +519,13 @@ The product rule that the regression suites exist to protect:
 - Generated replies are labelled as demo/mock, and no mock AI, deploy or
   integration claims a real remote call. `create_note` over MCP returns an error
   rather than a fake success, because the server cannot reach browser storage.
+- Workspace carries that label wherever a reply appears — the header badge, the
+  permanent inline note on each assistant message ("Demo reply · local canned text
+  — no model ran"), the composer footnote and the context rail's `Replies` row —
+  and offers no affordance this build cannot honour: no attachment control, no
+  slash menu, no model or mode picker, no `Regenerate` or `Continue`, and a mic
+  button that is disabled and says why. The default-model string is a Settings
+  preference, not a claim about which model answered.
 - Destructive confirmations state the real count and the real scope ("this
   browser", "cannot be undone").
 
@@ -436,8 +586,15 @@ Current cross-domain edges, in full:
 | --- | --- | --- |
 | `home` | `ProjectMiniCard`, `ProjectSnapshotCard` (projects); `createConversation`, `stagePromptHandoff` (workspace) | project rails; the composer hands a prompt to a real chat |
 | `agents`, `knowledge`, `memory`, `tasks` | `useProjects`/`useProjectsState` + the matching `use*Collection` hook (projects) | their entities live inside the project registry, so the owning domain reads its collection through the registry hooks and keeps its own store transforms private |
-| `workspace` | `findProject`, `getProjects`, `useProjects` (projects); `AgentStatus` type (agents) | project label on each chat; agent status pills |
 | `onboarding` | `useProjectsState`, `Project` type (projects) | the onboarding project step creates a real project |
+
+`workspace` has **no** domain→domain edge. It labels chats with a project name,
+resolves an association back to a project and prunes retired demo chats, and does
+all three through `app/read-models` (`useProjectDirectory`, `useAssignableProjects`,
+`findProject`, `projectIdForName`, `retiredProjectSeeds`). Its context rail composes
+the project's tasks, knowledge, memory and activity through
+`useProjectSnapshot`, `useProjectKnowledge`, `useProjectMemory` and
+`useSystemActivity` — never an agents-domain import.
 
 Every one of those is a **public-barrel** import. The only internals a domain
 reaches into another domain's are the ones exception 1 allows, and they are all
@@ -446,12 +603,22 @@ or storage call.
 
 ## Validation
 
-There is **no unit/integration test runner by design** — the app is a browser
-product whose defects are all rendering, persistence and interaction defects.
-Regression coverage lives in `scratch-qa/` (untracked tooling, never shipped):
+There is **no test framework and no runner dependency** — the app is a browser
+product whose defects are rendering, persistence and interaction defects, so most
+coverage is live. Regression tooling lives in `scratch-qa/`: the suite sources are
+committed so the acceptance story is reviewable, but nothing there is imported by
+`src/`, so none of it ships. It runs on plain Node, one file per suite:
 
+- `unit-*.mjs` — five pure Node suites with no browser and no dev server:
+  `unit-project-intent.mjs` (every routing rule in
+  [Conversation routing](#conversation-routing-categorisation-and-isolation)),
+  `unit-conversation-query.mjs` (shared search, ranking, buckets, title derivation),
+  `unit-conversation-scope.mjs` (store scoping, reassignment and paired-delete
+  operations), `unit-markdown.mjs` (the renderer's supported subset) and
+  `unit-seed-prune.mjs` (ISO seeds plus the retired demo-chat prune). They import
+  the `.ts` sources through Node's type stripping.
 - `cdp.mjs` — a minimal CDP client driving the already-running headless Chrome
-  on `127.0.0.1:9333` against the dev server on `http://localhost:8080`. It
+  on `127.0.0.1:9333` against the dev server on `http://127.0.0.1:8080`. It
   disables the network cache, overrides the viewport, waits for real React
   hydration, and polls page-side predicates. Because one profile means one
   `localStorage`, it tracks the target ids it opened and, before creating a
@@ -459,7 +626,7 @@ Regression coverage lives in `scratch-qa/` (untracked tooling, never shipped):
   run shows up as a phantom failure, so it is reaped and printed rather than
   raced. A tab this process opened is never treated as a stranger, which is what
   keeps back-to-back sessions in one suite from tripping the check.
-- `suite-a…p` — behaviour suites: A identity/persistence, B projects, C project
+- `suite-a…w` — behaviour suites: A identity/persistence, B projects, C project
   navigation + settings + storage resilience, D workspace persistence,
   E mobile 390px, F notifications, G identity/settings/nav/toast, H P0 trust,
   I orphans, J workspace dialogs and message actions, K entity flows,
@@ -470,12 +637,36 @@ Regression coverage lives in `scratch-qa/` (untracked tooling, never shipped):
   **P** keyboard and focus accessibility — palette and dialog activation from
   the keyboard, focus containment and Escape, accessible names on every visible
   control, labelled form fields, and one `h1` plus one `main` per screen.
-- Suites whose assertions depend on *seeded* content — A, E, H, I, L, O, P — clear
+  Workspace V1 added: **Q** the recorded correction pass (single demo project,
+  tab order, theme-aware scrollbars, owner columns, one role identity map),
+  **R** the interrupted-reply lifecycle (Stop always keeps what arrived, never
+  drops or invents a reply, retry works from either state), **S** the Workspace V1
+  acceptance matrix (rail, thread, composer, context rail, artifact overlay,
+  session drafts, honesty labels), **T** global categorisation, strict project
+  isolation and orphan recovery, **U** the Home wiring — suggestion shown, manual
+  pick wins, clearing stays Unassigned, submit writes the one registry and lands
+  on that project's Workspace — and **V** browser-level reassignment acceptance:
+  the scope menu's contents, every move direction, reload survival, archive
+  behaviour, search and count following the association, and a storage-key
+  baseline delta proving no second persistence mechanism exists. **W** is the
+  acceptance walkthrough rather than a feature matrix: one conversation is walked
+  through every workflow at 1440, 768 and 390 — rail, search, scope control,
+  conversation and message menus, send, artifact overlay, the two rail toggles,
+  Tab/Shift+Tab/Escape/Arrow traversal with visible focus and `aria-current` /
+  `aria-pressed` state — and every width is checked for horizontal overflow,
+  clipped content and a still-visible demo label. It asserts properties the
+  screen must keep (no keyboard trap, no duplicate accessible name in the chrome,
+  no app console error) instead of pixel geometry, so it is the suite that fails
+  when a layout or a11y regression reaches a real user.
+- Suites whose assertions depend on *seeded* content — A, E, H, I, L, O, P, W — clear
   storage and reload first, because the profile otherwise holds whatever the
   previous run left behind: an emptied feed or a deleted project is honest
   persisted state, not a defect, and a layout or seed assertion cannot be judged
   against it. (N clears storage for the opposite reason — to prove that an
-  explicitly empty list survives migration and reload as empty.)
+  explicitly empty list survives migration and reload as empty.) S, T, U and V
+  instead wipe just the conversation and project keys they own, then build named
+  fixtures through the UI, so a rail's grouping is never judged against another
+  suite's leftovers.
 - Every suite prints `PASS`/`FAIL` per assertion plus a final `SUITE-X: n/m pass`
   line and exits non-zero on any failure. A rule change is landed RED-first:
   the assertion is added, observed to fail against the unfixed tree, and only then

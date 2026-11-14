@@ -6,10 +6,10 @@ import type { Agent, AgentDraft, AgentPatch, AgentStatus } from "../types/agent.
 export interface AgentsRoster {
   /** Full roster across every scope; callers filter by project. */
   agents: Agent[];
-  create: (draft: AgentDraft) => boolean;
-  update: (id: string, patch: AgentPatch, note?: string) => boolean;
-  remove: (id: string) => boolean;
-  setStatus: (id: string, status: AgentStatus) => boolean;
+  create: (draft: AgentDraft) => Promise<boolean>;
+  update: (id: string, patch: AgentPatch, note?: string) => Promise<boolean>;
+  remove: (id: string) => Promise<boolean>;
+  setStatus: (id: string, status: AgentStatus) => Promise<boolean>;
 }
 
 export function useAgents(): AgentsRoster {

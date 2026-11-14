@@ -8,6 +8,7 @@ export function createKnowledge(items: KnowledgeItem[], draft: KnowledgeDraft): 
   const stamp = new Date().toISOString();
   const item: KnowledgeItem = {
     id: newKnowledgeId(),
+    origin: "user",
     projectId: draft.projectId,
     title: draft.title.trim(),
     content: draft.content?.trim() ?? "",

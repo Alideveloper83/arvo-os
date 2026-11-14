@@ -1,6 +1,5 @@
 import { createRevisionedDoc, isBrowser, storageKeys } from "@/infrastructure/persistence";
 import { notifyStorageConflict } from "@/shared/state/storage-conflict";
-import { initialNotifications } from "../data/notifications.mock";
 import type { Notification } from "../types/notification.types";
 
 /**
@@ -36,7 +35,7 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 
 /** Server/hydration fallback — must stay referentially stable. */
-const serverSnapshot: Notification[] = initialNotifications;
+const serverSnapshot: Notification[] = [];
 
 let notifications: Notification[] = serverSnapshot;
 let loaded = false;
@@ -89,7 +88,7 @@ function ensureLoaded(): void {
   if (loaded || !isBrowser()) return;
   const stored = doc.load();
   if (stored == null) {
-    notifications = initialNotifications.map((seed) => ({ ...seed }));
+    notifications = [];
     doc.save(notifications);
   } else {
     notifications = stored;
@@ -166,6 +165,13 @@ export function getServerNotifications(): Notification[] {
   return serverSnapshot;
 }
 
+/** Reset only this tab's runtime snapshot; persisted notifications stay untouched. */
+export function resetNotificationRuntime(): void {
+  notifications = serverSnapshot;
+  loaded = true;
+  emit();
+}
+
 export function addTaskCompletion(event: {
   taskId: string;
   title: string;
@@ -175,6 +181,7 @@ export function addTaskCompletion(event: {
   const id = `task-completed:${event.taskId}:${event.completedAt}`;
   return mutate((prev) => prev.some((n) => n.id === id) ? prev : [{
     id,
+    origin: "system",
     title: `Completed: ${event.title}`,
     description: "Task completion saved in this browser.",
     time: "",

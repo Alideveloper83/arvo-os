@@ -33,3 +33,9 @@ dist-ssr
 
 # Vercel build output (nitro vercel preset)
 .vercel/
+/.axle/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
