@@ -6,3 +6,13 @@
  * `app/read-models/projects.read-model.ts`.
  */
 export { ProfileScreen } from "./components/ProfileScreen";
+export { completeAccountOnboarding, ensureAccountProfile, initializeSignupProfile, readAccountProfile, updateAccountProfile } from "./data/account-profile";
+export type {
+  AccountDeletionStatus,
+  AccountProfile,
+  AccountProfileCreationInput,
+  AccountProfileOnboardingStatus,
+  AccountProfilePatch,
+  AccountProfileProvider,
+  AccountProfileResult,
+} from "./types/account-profile.types";

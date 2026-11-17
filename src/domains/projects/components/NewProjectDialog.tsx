@@ -149,7 +149,7 @@ export function NewProjectDialog({
                 <Input
                   id="name" value={name}
                   onChange={(e) => { setName(e.target.value); if (errors.name) setErrors({}); }}
-                  placeholder="e.g. Arvo Platform"
+                  placeholder="e.g. Personal workspace"
                   className="h-9" autoFocus
                 />
                 {errors.name && <p className="text-[11px] text-destructive">{errors.name}</p>}

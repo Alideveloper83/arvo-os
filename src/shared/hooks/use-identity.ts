@@ -1,6 +1,6 @@
 import type { ChangeEvent } from "react";
 import { toast } from "sonner";
-import { auth } from "@/infrastructure/auth";
+import { useAuthSession } from "@/infrastructure/auth";
 import {
   IDENTITY_WRITE_FAILURE,
   setIdentityAvatar,
@@ -16,9 +16,10 @@ import {
  */
 export function useIdentity() {
   const { name, avatar } = useSyncedIdentity();
-  const user = auth.get();
-  const email = user?.email || "alex@arvo.dev";
-  const initials = name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
+  const authSession = useAuthSession();
+  const effectiveName = name === "Arvo" ? (authSession.session?.identity.displayName ?? "Arvo") : name;
+  const email = authSession.session?.identity.email ?? "";
+  const initials = effectiveName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 
   const setName = (next: string) => {
     if (!setIdentityName(next)) toast.error(IDENTITY_WRITE_FAILURE);
@@ -42,5 +43,5 @@ export function useIdentity() {
     reader.readAsDataURL(file);
   };
 
-  return { name, setName, avatar, setAvatar, initials, email, uploadAvatar };
+  return { name: effectiveName, setName, avatar, setAvatar, initials, email, uploadAvatar };
 }

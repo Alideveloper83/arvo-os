@@ -134,6 +134,17 @@ eq("S7b a user project is never pruned", pruned.projects.some((p) => p.id === "q
 eq("S7c the retired project's orphan goes with it", pruned.orphans.tasks.map((t) => t.id), ["keep"]);
 const once = pruneRetiredDemo(pruned, RETIRED);
 eq("S7d the prune is idempotent", once.projects.map((p) => p.id), ["p1", "qa-user"]);
+const approvedDemoCleanup = pruneRetiredDemo({
+  projects: [{ id: "p1" }, { id: "user-project" }],
+  orphans: {
+    tasks: [{ id: "demo-task", projectId: "p1" }, { id: "user-task", projectId: "user-project" }],
+    documents: [], memories: [], agents: [],
+  },
+}, ["p1"]);
+eq("S7e approved exact demo cleanup removes Arvo Platform only", approvedDemoCleanup, {
+  projects: [{ id: "user-project" }],
+  orphans: { tasks: [{ id: "user-task", projectId: "user-project" }], documents: [], memories: [], agents: [] },
+});
 
 // -- report -------------------------------------------------------------------
 const pass = results.filter(([, p]) => p).length;

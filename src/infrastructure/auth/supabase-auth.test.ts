@@ -18,6 +18,7 @@ const providerSession = {
 
 let mode: "ok" | "failure" = "ok";
 let unsubscribeCount = 0;
+let localSignOutScope: unknown = null;
 let authListener: ((event: string, session: typeof providerSession | null) => void) | null = null;
 
 const fakeClient = {
@@ -29,10 +30,11 @@ const fakeClient = {
     },
     async signInWithPassword() { return mode === "failure" ? { data: { session: null }, error: { message: "invalid credentials", code: "invalid_credentials", status: 400 } } : { data: { session: providerSession }, error: null }; },
     async signUp() { return mode === "failure" ? { data: { session: null }, error: { message: "signup failed", code: "signup_error", status: 400 } } : { data: { session: null }, error: null }; },
-    async signOut() { return mode === "failure" ? { error: { message: "signout failed", code: "signout_error", status: 500 } } : { error: null }; },
+    async signOut(options?: unknown) { localSignOutScope = options; return mode === "failure" ? { error: { message: "signout failed", code: "signout_error", status: 500 } } : { error: null }; },
     async signInWithOAuth() { return mode === "failure" ? { error: { message: "oauth failed", code: "oauth_error", status: 400 } } : { error: null }; },
     async resetPasswordForEmail() { return mode === "failure" ? { error: { message: "reset failed", code: "reset_error", status: 400 } } : { error: null }; },
     async resend() { return mode === "failure" ? { error: { message: "resend failed", code: "resend_error", status: 400 } } : { error: null }; },
+    async updateUser() { return mode === "failure" ? { data: { user: null }, error: { message: "password update failed", code: "password_update_error", status: 400 } } : { data: { user: providerSession.user }, error: null }; },
     async refreshSession() { return mode === "failure" ? { data: { session: null }, error: { message: "refresh failed", code: "refresh_error", status: 401 } } : { data: { session: providerSession }, error: null }; },
   },
 } as unknown as SupabaseClient;
@@ -49,6 +51,14 @@ const listener = authListener as ((event: string, session: typeof providerSessio
 assert.ok(listener);
 listener("SIGNED_IN", providerSession);
 assert.equal(states.at(-1), "signed-in");
+listener("PASSWORD_RECOVERY", providerSession);
+assert.equal(service.isPasswordRecoverySession(), true);
+const updatedPassword = await service.updatePassword("new-password");
+assert.equal(updatedPassword.ok, true);
+assert.equal(service.isPasswordRecoverySession(), false);
+const localSignOut = await service.signOutLocal();
+assert.equal(localSignOut.ok, true);
+assert.deepEqual(localSignOutScope, { scope: "local" });
 unsubscribe();
 assert.equal(unsubscribeCount, 1);
 
@@ -69,6 +79,7 @@ for (const operation of [
   service.signInWithOAuth("github"),
   service.requestPasswordReset("person@example.com"),
   service.resendVerification("person@example.com"),
+  service.updatePassword("new-password"),
   service.refreshSession(),
 ]) {
   const result = await operation;

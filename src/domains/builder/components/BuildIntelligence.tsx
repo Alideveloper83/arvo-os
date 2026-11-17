@@ -1,6 +1,5 @@
-import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/utils/cn";
-import { Sparkles, Layers, AlertTriangle, Zap, ShieldCheck, ArrowRight, Lightbulb } from "lucide-react";
+import { Sparkles, ArrowRight, Lightbulb } from "lucide-react";
 import type { BuilderState } from "../hooks/useBuilderState";
 import type { useBuilderActions } from "../hooks/useBuilderActions";
 
@@ -40,24 +39,16 @@ function Intel({
 }
 
 export function BuildIntelligence({ state, actions }: { state: BuilderState; actions: ReturnType<typeof useBuilderActions> }) {
-  const { current, setActive } = state;
-  const { approveDesignBrief } = actions;
+  void actions;
 
   return (
     <section className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
         <Sparkles className="h-3.5 w-3.5 text-primary" />
         <h2 className="text-xs font-medium uppercase tracking-widest">AI Build Intelligence</h2>
-        <Badge variant="outline" className="ml-auto h-5 gap-1 border-primary/30 text-[10px] text-primary">
-          <Sparkles className="h-2.5 w-2.5" /> Illustrative
-        </Badge>
       </div>
-      <div className="grid grid-cols-1 gap-px bg-border/60 sm:grid-cols-2 xl:grid-cols-4">
-        <Intel icon={Layers} label="Current stage" value={current.name} sub={`Owned by ${current.owner}`} onClick={() => setActive(current.id)} />
-        <Intel icon={AlertTriangle} label="Bottleneck" value="Waiting for UI approval" sub="Design brief · 12m idle" tone="warning" onClick={() => setActive("design")} />
-        <Intel icon={Zap} label="Suggested next action" value="Approve Design Brief" sub="Unblocks 3 agents" tone="primary" cta
-          onClick={approveDesignBrief} />
-        <Intel icon={ShieldCheck} label="Confidence" value="94%" sub="High · scope stable" tone="success" />
+      <div className="p-4 text-xs text-muted-foreground">
+        No build intelligence is available until a real build provider records stages, activity, and recommendations.
       </div>
     </section>
   );

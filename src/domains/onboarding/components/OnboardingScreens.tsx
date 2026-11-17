@@ -1,7 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Check, ExternalLink, FolderKanban, Sparkles } from "lucide-react";
-import { auth, onboarding } from "@/infrastructure/auth";
+import { onboarding } from "@/infrastructure/auth";
+import { completeAccountOnboarding } from "@/domains/profile";
+import { providerErrorMessage } from "@/infrastructure/auth/auth-redirect";
 import { useProjectsState } from "@/domains/projects";
 import type { Project } from "@/domains/projects";
 import { Button } from "@/shared/ui/button";
@@ -122,11 +125,16 @@ export function OnboardingCompleteScreen() {
   const navigate = useNavigate();
   const { state, hydrated } = useStepState();
   const [finishing, setFinishing] = useState(false);
-  const finish = () => {
+  const finish = async () => {
     if (finishing) return;
     setFinishing(true);
     onboarding.set(state);
-    auth.markOnboarded();
+    const result = await completeAccountOnboarding();
+    if (!result.ok) {
+      toast.error(providerErrorMessage(result.error.message));
+      setFinishing(false);
+      return;
+    }
     navigate({ to: "/home" });
   };
   return <OnboardingLayout step={6}>

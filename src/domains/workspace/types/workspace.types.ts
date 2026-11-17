@@ -22,7 +22,7 @@ export type Message = {
   role: MessageRole;
   content: string;
   createdAt: string;
-  /** True while a mock reply is still streaming in this tab. */
+  /** True while an unavailable reply request is still pending in this tab. */
   pending?: boolean;
   /** Stream ended before completion (cancelled, or the tab went away). Keeps whatever arrived. */
   interrupted?: boolean;

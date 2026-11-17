@@ -5,7 +5,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { ProjectScopeSelect } from "./ProjectScopeSelect";
 
 /**
- * The prompt box. It carries no affordance the demo cannot honour: no file
+ * The prompt box. It carries no affordance the current capability cannot honour: no file
  * attach, no dropzone, no slash commands — a name typed into the box is text, and
  * text is what gets stored. The one control beside it is the project this chat is
  * addressed to, which the conversation store really does record.
@@ -74,7 +74,7 @@ export function ChatComposer({
                 size="icon"
                 className="h-7 w-7"
                 disabled
-                title="Voice input is not available in demo mode"
+                title="Voice input is unavailable"
               >
                 <Mic className="h-3.5 w-3.5" />
               </Button>

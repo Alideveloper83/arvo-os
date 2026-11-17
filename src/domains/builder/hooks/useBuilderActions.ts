@@ -7,8 +7,8 @@ import type { BuilderState } from "./useBuilderState";
 
 /**
  * Handlers bound to a BuilderState instance. The pipeline, activity feed and
- * tools here are an illustrative demo — ArVO doesn't execute builds yet, so
- * nothing in this file may claim real agent or deployment effects.
+ * tools remain unavailable until a real build provider is connected, so nothing
+ * in this file may claim real agent or deployment effects.
  */
 export function useBuilderActions(state: BuilderState) {
   const {

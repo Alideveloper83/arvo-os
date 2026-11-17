@@ -11,9 +11,9 @@ export function safeAuthDestination(value: string | null | undefined): string {
     : DEFAULT_DESTINATION;
 }
 
-export function authCallbackUrl(next: string = DEFAULT_DESTINATION): string {
+export function authCallbackUrl(next: string = DEFAULT_DESTINATION, flow?: "signup"): string {
   const destination = safeAuthDestination(next);
-  const path = `/auth/callback?next=${encodeURIComponent(destination)}`;
+  const path = `/auth/callback?next=${encodeURIComponent(destination)}${flow ? `&flow=${flow}` : ""}`;
   return typeof window === "undefined" ? path : `${window.location.origin}${path}`;
 }
 

@@ -1,12 +1,9 @@
 import { useSyncExternalStore } from "react";
-import { auth } from "@/infrastructure/auth";
 import { isBrowser, readJSON, storageKeys, writeJSONStrict } from "@/infrastructure/persistence";
 
 /**
  * The single live identity store: display name + avatar, persisted at the
  * existing `arvo:settings:name` / `arvo:settings:avatar` keys. Identity here
- * is demo-only (mock auth fallback) — there is no real account service.
- *
  * Every surface (TopBar avatar, profile menu, Home greeting, Settings)
  * subscribes through this module, so a rename made anywhere is immediately
  * visible everywhere without a reload. Writes are write-first: memory and
@@ -18,8 +15,8 @@ export interface Identity {
   avatar: string | null;
 }
 
-/** SSR fallback: the seeded demo identity shown before client data loads. */
-const SERVER_IDENTITY: Identity = { name: "Alex Karpov", avatar: null };
+/** SSR fallback used before client identity data loads. */
+const SERVER_IDENTITY: Identity = { name: "Arvo", avatar: null };
 
 const FAIL = "Couldn't save — browser storage is full or blocked.";
 
@@ -32,7 +29,7 @@ let identity: Identity | null = null;
 function readStored(): Identity {
   const storedName = readJSON<string | null>(storageKeys.identity.name, null);
   return {
-    name: storedName ?? auth.get()?.name ?? "Alex Karpov",
+    name: storedName ?? "Arvo",
     avatar: readJSON<string | null>(storageKeys.identity.avatar, null),
   };
 }

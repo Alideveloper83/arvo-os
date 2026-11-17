@@ -138,35 +138,35 @@ export function BuilderHeader({ state, actions }: { state: BuilderState; actions
         <div className="relative flex items-start justify-between gap-6 flex-wrap">
           <div className="min-w-0 max-w-2xl">
             <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              <Hammer className="h-3 w-3" /> {realProject ? "Project forge" : "Sample build"}
+              <Hammer className="h-3 w-3" /> {realProject ? "Project forge" : "Build workspace"}
             </div>
             <h1 className="mt-2 text-[22px] font-semibold tracking-tight leading-tight">
-              {realProject?.name ?? "GPA Calculator for Nigerian Universities"}
+              {realProject?.name ?? "No project selected"}
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
               {realProject?.description ??
-                "A mobile-first web app that calculates CGPA across the WAEC / 4-point / 5-point grading scales used by NG universities, with semester history and PDF export."}
+                "Create or select a project to view its build workspace."}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-px rounded-xl overflow-hidden bg-border/60 sm:grid-cols-4 sm:w-[440px]">
-            <Kpi label="Completion" value={`${overall}%`} sub="demo pipeline" accent />
-            <Kpi label="Stage" value={current.name} sub={`${stagesState.findIndex(s => s.id === active) + 1}/${stagesState.length}`} />
-            <Kpi label="Health" value={`${overallHealth}%`} tone="success" sub="demo signal" />
+            <Kpi label="Completion" value={realProject ? `${overall}%` : "Unavailable"} sub="recorded state" accent />
+            <Kpi label="Stage" value={current?.name ?? "Unavailable"} sub={current ? `${stagesState.findIndex(s => s.id === active) + 1}/${stagesState.length}` : "No stages recorded"} />
+            <Kpi label="Health" value={realProject ? `${overallHealth}%` : "Unavailable"} tone="success" sub="recorded state" />
             <Kpi label="Agents" value={`${agentsActive}/${agentsTotal}`} sub={realProject ? "on this project" : "in workspace"} />
           </div>
         </div>
 
         <div className="relative mt-5">
           <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
-            <span>Demo pipeline progress</span>
+            <span>Build progress</span>
             <span>{overall}%</span>
           </div>
           <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
             <div className="h-full bg-gradient-to-r from-primary via-primary/80 to-primary/40 rounded-full transition-all motion-reduce:transition-none" style={{ width: `${overall}%` }} />
           </div>
           <p className="mt-2 text-[10px] text-muted-foreground">
-            Pipeline stages, health and quick actions are illustrative — ArVO doesn't execute builds yet. Agent counts and activity come from real workspace state.
+            Build execution is unavailable until a connected provider is configured. Agent counts and activity come from real workspace state.
           </p>
         </div>
         </section>

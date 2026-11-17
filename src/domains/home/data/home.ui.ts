@@ -5,7 +5,7 @@ import {
 import type { ActivityBucket, ActivityDomain } from "@/app/read-models";
 import type { InsightTone } from "../types/home.types";
 
-/** Quick-action prompt seeds shown inside the AI composer. */
+/** Quick-action prompts shown inside the AI composer. */
 export const quickActions = [
   { icon: Hammer, label: "Build product", prompt: "Build a product: " },
   { icon: Search, label: "Research", prompt: "Research: " },
