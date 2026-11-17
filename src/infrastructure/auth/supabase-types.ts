@@ -37,9 +37,12 @@ export interface AuthService {
   signIn(email: string, password: string): Promise<AuthResult<AuthSession | null>>;
   signUp(email: string, password: string, displayName?: string, emailRedirectTo?: string): Promise<AuthResult<AuthSession | null>>;
   signOut(): Promise<AuthResult<void>>;
+  signOutLocal(): Promise<AuthResult<void>>;
   signInWithOAuth(provider: Provider, redirectTo?: string): Promise<AuthResult<null>>;
   requestPasswordReset(email: string, redirectTo?: string): Promise<AuthResult<void>>;
   resendVerification(email: string, emailRedirectTo?: string): Promise<AuthResult<void>>;
+  isPasswordRecoverySession(): boolean;
+  updatePassword(password: string): Promise<AuthResult<void>>;
   refreshSession(): Promise<AuthResult<AuthSession | null>>;
 }
 

@@ -8,7 +8,7 @@ import type { Notification } from "../types/notification.types";
  * `arvo:notifications` holds the complete current list. On first run the
  * seed list is adopted once and committed immediately, so after that the
  * persisted registry is the truth: a dismissed, removed or read notification
- * never resurrects from `notifications.mock.ts` on a later load, and an
+ * never resurrects from a retired seed source on a later load, and an
  * explicitly emptied inbox (`[]`) stays empty.
  *
  * Every surface — the TopBar bell, the notifications drawer, the

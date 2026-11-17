@@ -6,13 +6,13 @@ import { z } from "zod";
  * handler has no store to write to and no user to write for. Recording a note
  * here would silently vanish, so the tool reports failure instead of claiming
  * a creation that never happened. Real note capture arrives with server-backed
- * persistence (post-demo milestone).
+ * persistence is available.
  */
 export default defineTool({
   name: "create_note",
   title: "Create note (unavailable)",
   description:
-    "Not available in this build: Arvo stores notes in the browser, so this endpoint cannot persist one. Every call returns an error rather than a fake success.",
+    "Not available: Arvo stores notes in the browser, so this endpoint cannot persist one. Every call returns an error rather than claiming success.",
   inputSchema: {
     title: z.string().min(1).max(200).describe("Short title for the note."),
     body: z.string().max(5000).optional().describe("Optional body content."),

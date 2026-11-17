@@ -1,6 +1,20 @@
 import { readJSON, remove, writeJSON } from "../persistence/storage";
 import { storageKeys } from "../persistence/storage-keys";
-import type { MockUser, OnboardingState } from "./auth-types";
+
+export type OnboardingState = {
+  version: 2;
+  roles: string[];
+  goals: string[];
+  tools: string[];
+  project: {
+    id?: string;
+    name: string;
+    description: string;
+    template: string;
+    icon: string;
+  };
+  aiPreference: "fast" | "balanced" | "quality";
+};
 
 const oldGoalIds: Record<string, string> = {
   build: "build-software",
@@ -56,10 +70,13 @@ export function normalizeOnboarding(raw: unknown): OnboardingState {
 }
 
 export const authStorage = {
-  readUser: () => readJSON<MockUser | null>(storageKeys.auth, null),
-  writeUser: (u: MockUser) => writeJSON(storageKeys.auth, u),
-  clearUser: () => remove(storageKeys.auth),
   readOnboarding: (): OnboardingState => normalizeOnboarding(readJSON<unknown>(storageKeys.onboarding, null)),
   writeOnboarding: (s: OnboardingState) => writeJSON(storageKeys.onboarding, s),
   clearOnboarding: () => remove(storageKeys.onboarding),
+};
+
+export const onboarding = {
+  get: authStorage.readOnboarding,
+  set: authStorage.writeOnboarding,
+  clear: authStorage.clearOnboarding,
 };

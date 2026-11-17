@@ -13,7 +13,7 @@ import type { Conversation, Message, MessageFeedback } from "../types/workspace.
 
 const FAIL = "Couldn't save — browser storage is full or blocked.";
 
-/** One mock reply in flight per tab; the ref identity doubles as its cancel token. */
+/** One pending reply request per tab; the ref identity doubles as its cancel token. */
 type Stream = {
   timer: number;
   conversationId: string;
@@ -60,7 +60,7 @@ function endStream(ref: { current: Stream | null }, reason: StreamEnd): void {
  * is deliberately separate from `projectId`, which decides what the rail *lists*:
  * picking a project for a draft must not narrow the rail to that project.
  *
- * Owns this tab's mock reply lifecycle: it can be stopped (`stopStream`) or
+ * Owns this tab's pending reply lifecycle: it can be stopped (`stopStream`) or
  * retried (`retryReply`), and either way the text already shown to the user is
  * persisted instead of discarded.
  */

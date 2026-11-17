@@ -16,8 +16,8 @@ import { DEFAULT_BUILD_ID, buildStorageKey } from "../data/build-context";
  * `buildId` scopes persisted state so each build keeps its own pause/tool
  * settings. Agent truth is NOT kept here: Forge reads the real agent roster
  * through the application read model, so "N agents active" always corresponds
- * to Agent records. The pipeline stages and tools remain an illustrative
- * demo — ArVO doesn't execute builds yet.
+ * to Agent records. Pipeline stages and tools remain unavailable until a real
+ * build provider is connected.
  */
 export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   const [active, setActive] = useState<StageId>("design");
@@ -60,7 +60,7 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   );
   const agentsActive = scopedAgents.filter((a) => a.status === "active").length;
 
-  const current = stagesState.find((s) => s.id === active)!;
+  const current = stagesState.find((s) => s.id === active);
   const overall = computeOverallProgress(stagesState);
   const overallHealth = computeOverallHealth(health);
 

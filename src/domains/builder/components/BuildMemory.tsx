@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { Badge } from "@/shared/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Brain, CheckSquare, FileText, Database, AlertTriangle } from "lucide-react";
 import { useProjectSnapshot } from "@/app/read-models";
@@ -19,7 +18,7 @@ function MemoryDialog({ category, onOpenChange }: { category: string | null; onO
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{category}</DialogTitle>
-          <DialogDescription>Demo build memory · searchable log</DialogDescription>
+          <DialogDescription>Build memory · searchable log</DialogDescription>
         </DialogHeader>
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="h-8 text-xs" />
         <div className="space-y-1 max-h-[50vh] overflow-y-auto">
@@ -75,7 +74,7 @@ export function BuildMemory({ state }: { state: BuilderState }) {
       <SidePanel
         title="Build Memory"
         icon={Brain}
-        badge={<Badge variant="outline" className="text-[9px] h-4 font-mono">Demo</Badge>}
+        badge={undefined}
       >
         <div className="grid grid-cols-2 gap-1.5">
           {memory.map((m) => (
@@ -86,6 +85,7 @@ export function BuildMemory({ state }: { state: BuilderState }) {
             </button>
           ))}
         </div>
+        {memory.length === 0 && <p className="mt-3 text-[11px] text-muted-foreground">No build memory recorded.</p>}
       </SidePanel>
       <MemoryDialog category={memoryOpen} onOpenChange={() => setMemoryOpen(null)} />
     </>

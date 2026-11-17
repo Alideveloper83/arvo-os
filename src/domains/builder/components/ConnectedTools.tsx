@@ -1,5 +1,4 @@
 import { cn } from "@/shared/utils/cn";
-import { Badge } from "@/shared/ui/badge";
 import { Boxes } from "lucide-react";
 import { SidePanel } from "./SidePanel";
 import type { BuilderState } from "../hooks/useBuilderState";
@@ -10,7 +9,7 @@ export function ConnectedTools({ state, actions }: { state: BuilderState; action
   const { toggleTool } = actions;
 
   return (
-    <SidePanel title="Connected Tools" icon={Boxes} badge={<Badge variant="outline" className="text-[9px] h-4 font-mono">Demo</Badge>}>
+    <SidePanel title="Connected Tools" icon={Boxes}>
       <div className="space-y-1">
         {toolsState.map((t) => {
           const Icon = t.icon;

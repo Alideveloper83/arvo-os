@@ -40,6 +40,7 @@ export function createAuthService(client: SupabaseClient): AuthService {
   let state: AuthSessionState = { status: "loading", session: null, error: null };
   let signOutInFlight: Promise<AuthResult<void>> | null = null;
   let authEventVersion = 0;
+  let passwordRecoverySession = false;
   const listeners = new Set<(next: AuthSessionState) => void>();
   const emit = (next: AuthSessionState) => {
     state = next;
@@ -71,8 +72,10 @@ export function createAuthService(client: SupabaseClient): AuthService {
     subscribe(listener) {
       listeners.add(listener);
       listener(state);
-      const { data } = client.auth.onAuthStateChange((_event: AuthChangeEvent, session) => {
+      const { data } = client.auth.onAuthStateChange((event: AuthChangeEvent, session) => {
         authEventVersion += 1;
+        if (event === "PASSWORD_RECOVERY") passwordRecoverySession = Boolean(session);
+        else if (event === "SIGNED_IN" || event === "SIGNED_OUT") passwordRecoverySession = false;
         emit(apply(session));
       });
       return () => {
@@ -121,6 +124,13 @@ export function createAuthService(client: SupabaseClient): AuthService {
         signOutInFlight = null;
       }
     },
+    async signOutLocal() {
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error) return failure(providerError(error));
+      passwordRecoverySession = false;
+      emit(apply(null));
+      return success(undefined);
+    },
     async signInWithOAuth(provider, redirectTo) {
       const { error } = await client.auth.signInWithOAuth({
         provider,
@@ -140,6 +150,15 @@ export function createAuthService(client: SupabaseClient): AuthService {
       });
       return error ? failure(providerError(error)) : success(undefined);
     },
+    isPasswordRecoverySession() {
+      return passwordRecoverySession;
+    },
+    async updatePassword(password) {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) return failure(providerError(error));
+      passwordRecoverySession = false;
+      return success(undefined);
+    },
     async refreshSession() {
       const { data, error } = await client.auth.refreshSession();
       if (error) {
@@ -151,5 +170,32 @@ export function createAuthService(client: SupabaseClient): AuthService {
       emit(next);
       return success(next.session);
     },
+  };
+}
+
+/**
+ * Public routes remain usable when deployment configuration is absent. The
+ * unavailable service preserves the AuthService contract while ensuring no
+ * Supabase client is created and every operation returns the same typed error.
+ */
+export function createUnavailableAuthService(error: AuthProviderError): AuthService {
+  const unavailable = async <T>(): Promise<AuthResult<T>> => failure(error);
+  const state: AuthSessionState = { status: "signed-out", session: null, error };
+  return {
+    getSession: () => unavailable<AuthSession | null>(),
+    subscribe(listener) {
+      listener(state);
+      return () => {};
+    },
+    signIn: () => unavailable<AuthSession | null>(),
+    signUp: () => unavailable<AuthSession | null>(),
+    signOut: () => unavailable<void>(),
+    signOutLocal: () => unavailable<void>(),
+    signInWithOAuth: () => unavailable<null>(),
+    requestPasswordReset: () => unavailable<void>(),
+    resendVerification: () => unavailable<void>(),
+    isPasswordRecoverySession: () => false,
+    updatePassword: () => unavailable<void>(),
+    refreshSession: () => unavailable<AuthSession | null>(),
   };
 }

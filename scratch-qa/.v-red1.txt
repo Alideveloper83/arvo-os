@@ -1,6 +1,0 @@
-PASS V00a fixture: three distinct project ids — 173d5af0-de16-46d5-ae7f-0fd2f9795f1a|76e849d4-554d-47ba-ad10-b7b056fef074|ec221a4d-f3c3-4cee-9f6f-69a90ff72247
-PASS V00b the third project is archived — ec221a4d-f3c3-4cee-9f6f-69a90ff72247
-PASS V01a the global rail groups each chat under its own owner — got ["Normal Chats=QA Move Free","QA Move Alpha=QA Move Alpha Chat","QA Move Vault=QA Move Vault Chat"] want ["Normal Chats=QA Move Free","QA Move Alpha=QA Move Alpha Chat","QA Move Vault=QA Move Vault Chat"]
-PASS V01b exactly three conversations are registered — got 3 want 3
-FAIL SUITE-EXEC — not found: QA Move Free row
-SUITE-V: 4/5 pass

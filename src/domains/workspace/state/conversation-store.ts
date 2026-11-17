@@ -11,7 +11,7 @@ import type { Conversation, Message, MessageFeedback } from "../types/workspace.
  * on first run, user-created global and project chats, and every
  * create/rename/pin/archive/delete/message mutation. After migration the
  * persisted registry is the truth: deleted seed chats never resurrect from
- * `workspace.mock.ts` on a later load.
+ * removed seed source on a later load.
  *
  * Migration: there is no legacy persisted chat state (conversations used to
  * live only in component state), so first run adopts the seeds once and
@@ -58,13 +58,13 @@ let loaded = false;
 
 const BUCKETS = new Set(["today", "yesterday", "week", "older"]);
 
-/** Demo chats carry their own id when they have one; a bare name is resolved. */
+/** Legacy chats carry their own id when they have one; a bare name is resolved. */
 function seedChats(): Conversation[] {
   return [];
 }
 
 /**
- * Chats seeded against a demo project that has since been retired, and chats
+ * Chats seeded against a retired project, and chats
  * from the superseded seed set, cannot vanish by shrinking the seed list — this
  * registry adopts its seeds once, exactly like the project registry — so they
  * are pruned from the stored document instead. Matching is on the resolved
@@ -78,7 +78,7 @@ function pruneSeedChatsFromStorage(list: Conversation[]): Conversation[] {
 }
 
 /**
- * Add any current demo chat the document has never carried. Only reached after a
+ * Add any retained legacy chat the document has never carried. Only reached after a
  * prune actually removed a sample, i.e. when the document was still on the old
  * seed set — so a chat the user deleted stays deleted instead of resurrecting.
  */

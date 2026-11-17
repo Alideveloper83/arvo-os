@@ -9,6 +9,13 @@ export class SupabaseConfigurationError extends Error {
   }
 }
 
+export function isSupabaseConfigurationError(error: { code?: string } | unknown): boolean {
+  return error instanceof SupabaseConfigurationError || (
+    typeof error === "object" && error !== null && "code" in error
+    && error.code === "supabase_configuration_missing"
+  );
+}
+
 export interface SupabasePublicConfig {
   url: string;
   publishableKey: string;
@@ -57,11 +64,11 @@ export function readSupabaseConfig(env?: PublicAuthEnv): SupabasePublicConfig {
   ].filter(Boolean) as string[];
   if (missing.length) {
     throw new SupabaseConfigurationError(
-      `Supabase authentication is not configured. Set ${missing.join(" and ")} in the local environment.`,
+      `Supabase authentication is not configured for this deployment. An administrator must configure ${missing.join(" and ")}.`,
     );
   }
   if (!isSupabaseUrl(url)) {
-    throw new SupabaseConfigurationError("Supabase authentication is not configured: the Supabase URL is not a valid HTTP(S) URL.");
+    throw new SupabaseConfigurationError("Supabase authentication is not configured for this deployment: the Supabase URL is not a valid HTTP(S) URL.");
   }
   return { url, publishableKey };
 }

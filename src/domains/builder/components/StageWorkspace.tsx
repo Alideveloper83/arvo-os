@@ -10,6 +10,15 @@ export function StageWorkspace({ state }: { state: BuilderState }) {
   const { current, active, stagesState, setArtifactPreview } = state;
   const items = artifacts[active];
 
+  if (!current) {
+    return (
+      <section className="rounded-xl border border-border bg-card p-6 text-center">
+        <p className="text-sm font-medium">No build stages recorded</p>
+        <p className="mt-1 text-xs text-muted-foreground">Connect a build provider to populate this workspace.</p>
+      </section>
+    );
+  }
+
   return (
     <section className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-gradient-to-r from-primary/[0.03] to-transparent">

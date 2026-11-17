@@ -42,7 +42,7 @@ export function WorkspaceHeader({
       {/* A label, not a control: what runs here is fixed local text, and there is
           no model or mode to choose. The thread and composer say the same. */}
       <span
-        data-slot="demo-badge"
+        data-slot="capability-status"
         title="Replies are unavailable because no model is connected."
         className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-1 text-[10px] font-medium text-muted-foreground"
       >

@@ -17,10 +17,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const status = useRegistryStatus();
   useEffect(() => {
-    if (authSession.status !== "signed-out") return;
+    if (authSession.status !== "signed-out" || authSession.error) return;
     const next = safeAuthDestination(`${window.location.pathname}${window.location.search}`);
     navigate({ to: "/login", search: { next } });
-  }, [authSession.status, navigate]);
+  }, [authSession.error, authSession.status, navigate]);
 
   useEffect(() => {
     const snapshot = () => {

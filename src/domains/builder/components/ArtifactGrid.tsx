@@ -8,7 +8,7 @@ export function ArtifactGrid({ items, onPreview }: { items: Artifact[]; onPrevie
       {items.map((a) => (
         <ArtifactCard key={a.name} {...a}
           onAction={(action) => {
-            const body = `# ${a.name}\n\nType: ${a.kind}\nVersion: ${a.version}\n\n_Mock preview — this would render the real artifact._`;
+            const body = `# ${a.name}\n\nType: ${a.kind}\nVersion: ${a.version}\n\n_Preview unavailable until a real artifact is recorded._`;
             if (action === "Preview") onPreview({ name: a.name, kind: a.kind, body });
             else if (action === "Copy") void copyText(body, `Copied ${a.name}`);
           }}

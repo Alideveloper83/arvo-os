@@ -15,7 +15,7 @@ import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
 import { normalizeMemory } from "@/domains/memory/state/memory-store";
 import type { MemoryItem } from "@/domains/memory/types/memory.types";
 import type { Task } from "@/domains/tasks/types/task.types";
-import { initialProjects, RETIRED_DEMO_SEEDS } from "../data/projects.mock";
+import { RETIRED_DEMO_SEEDS } from "../data/projects.mock";
 import type { Project } from "../types/project.types";
 import {
   SCHEMA_VERSION,
@@ -478,7 +478,7 @@ function buildMigrationDocument():
   const created = readList(storageKeys.projects.created) as Project[];
   const metas: Project[] = v1metas.length
     ? (v1metas.filter((m) => m && typeof (m as Project).id === "string") as Project[])
-    : [...created, ...initialProjects.filter((seed) => !created.some((c) => c.id === seed.id))];
+    : created;
   const entities = {
     tasks: readList(storageKeys.tasks.board),
     documents: readList(storageKeys.knowledge.items),
