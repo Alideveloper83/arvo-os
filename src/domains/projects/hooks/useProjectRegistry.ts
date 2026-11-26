@@ -8,7 +8,7 @@ import {
   getRegistry,
   getServerRegistry,
   setCollectionNotifying,
-  subscribeRegistry,
+  subscribeRegistrySnapshot,
   type CollectionUpdater,
   type EntityCollection,
   type ProjectRecord,
@@ -22,7 +22,7 @@ import {
  */
 
 export function useRegistry(): RegistryState {
-  return useSyncExternalStore(subscribeRegistry, getRegistry, getServerRegistry);
+  return useSyncExternalStore(subscribeRegistrySnapshot, getRegistry, getServerRegistry);
 }
 
 /** The full project record (meta + embedded collections) for one project. */

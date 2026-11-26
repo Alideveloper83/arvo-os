@@ -32,9 +32,8 @@ export interface AccountProfileCreationInput {
 }
 
 export interface SignupProfileInput {
-  fullName: string | null;
+  fullName: string;
   signupProvider: Exclude<AccountProfileProvider, "unknown">;
-  ageDeclaredAt: string | null;
   termsVersion: string;
   privacyPolicyVersion: string;
   legalAcceptedAt: string;

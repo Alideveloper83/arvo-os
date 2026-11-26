@@ -4,13 +4,14 @@ import { toast } from "sonner";
 import { getRegistry, subscribeRegistry } from "@/domains/projects";
 import { addTaskCompletion } from "@/domains/notifications";
 import { SidebarProvider } from "@/shared/ui/sidebar";
-import { CommandPalette } from "@/app/command-palette";
+import { DeferredCommandPalette } from "@/app/command-palette/DeferredCommandPalette";
 import { AppSidebar } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { ShellContextMenu } from "./components/ShellContextMenu";
 import { RegistryGate, useRegistryStatus } from "./components/RegistryGate";
 import { useAuthSession } from "@/infrastructure/auth";
 import { safeAuthDestination } from "@/infrastructure/auth/auth-redirect";
+import { AppShellSkeleton } from "./components/AppShellSkeleton";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const authSession = useAuthSession();
@@ -66,15 +67,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <TopBar />
           <ShellContextMenu>{children}</ShellContextMenu>
         </div>
-        <CommandPalette />
+        <DeferredCommandPalette />
       </div>
     </SidebarProvider>
   );
 }
 
-function SessionLoading() {
-  return <div className="min-h-screen bg-background" aria-busy="true" />;
-}
+function SessionLoading() { return <AppShellSkeleton />; }
 
 function SessionTransition() {
   return <div className="min-h-screen bg-background" aria-busy="true" />;

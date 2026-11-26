@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { setSupabaseClientForTests } from "@/infrastructure/auth";
-import { ensureAccountProfile, readAccountProfile, updateAccountProfile } from "./account-profile";
+import { ensureAccountProfile, initializeSignupProfile, readAccountProfile, updateAccountProfile } from "./account-profile";
+import type { SignupProfileInput } from "../types/account-profile.types";
 
 type Row = Record<string, unknown>;
 
 const rows = new Map<string, Row>();
 let currentUser: string | null = "user-a";
 let duplicateNextInsert = false;
+let signupRpcInput: Record<string, unknown> | null = null;
 
 function profileRow(id: string, patch: Row = {}): Row {
   return {
@@ -75,7 +77,34 @@ const fakeClient = {
       return builder;
     },
   }),
+  rpc: async (name: string, input: Record<string, unknown>) => {
+    if (name !== "initialize_signup_profile") return { data: null, error: { message: "unexpected rpc" } };
+    if (!currentUser) return { data: null, error: { message: "unauthenticated" } };
+    signupRpcInput = input;
+    const existing = rows.get(currentUser);
+    if (existing) return { data: existing, error: null };
+    const row = profileRow(currentUser, {
+      full_name: input.p_full_name,
+      signup_provider: input.p_signup_provider,
+      terms_version: input.p_terms_version,
+      privacy_policy_version: input.p_privacy_policy_version,
+      legal_accepted_at: input.p_legal_accepted_at,
+    });
+    rows.set(currentUser, row);
+    return { data: row, error: null };
+  },
 } as never;
+
+const validSignupInput: SignupProfileInput = {
+  fullName: "Valid Name",
+  signupProvider: "email",
+  termsVersion: "2026-01",
+  privacyPolicyVersion: "2026-01",
+  legalAcceptedAt: "2026-11-15T00:00:00.000Z",
+};
+// @ts-expect-error Signup profile names cannot be nullable.
+const nullableSignupInput: SignupProfileInput = { ...validSignupInput, fullName: null };
+void nullableSignupInput;
 
 setSupabaseClientForTests(fakeClient);
 
@@ -95,6 +124,22 @@ if (repeated.ok) assert.equal(repeated.value.fullName, "Alice Example", "repeate
 
 const updated = await updateAccountProfile({ fullName: "Alice Updated" });
 assert.equal(updated.ok, true);
+
+currentUser = "user-d";
+const initialized = await initializeSignupProfile({ ...validSignupInput, fullName: "  Dana Person  " });
+assert.equal(initialized.ok, true, "a valid signup name is accepted");
+assert.equal((signupRpcInput as Record<string, unknown> | null)?.["p_full_name"], "Dana Person", "signup names are trimmed before the RPC");
+assert.equal((await initializeSignupProfile({ ...validSignupInput, fullName: "" })).ok, false, "empty signup names are rejected");
+assert.equal((await initializeSignupProfile({ ...validSignupInput, fullName: "   " })).ok, false, "whitespace-only signup names are rejected");
+assert.equal(
+  (await initializeSignupProfile({ ...validSignupInput, fullName: null } as never)).ok,
+  false,
+  "runtime-corrupt nullable signup names are rejected",
+);
+const initializedAgain = await initializeSignupProfile({ ...validSignupInput, fullName: "Replacement Name" });
+assert.equal(initializedAgain.ok, true, "repeated signup initialization is idempotent");
+if (initializedAgain.ok) assert.equal(initializedAgain.value.fullName, "Dana Person", "existing signup profile data is preserved");
+
 assert.equal((await updateAccountProfile({})).ok, false, "empty patch is rejected");
 assert.equal((await updateAccountProfile({ countryCode: "GB" })).ok, false, "country pair cannot be partial");
 assert.equal((await updateAccountProfile({ countryName: "United Kingdom", countryCode: "gbr" })).ok, false, "invalid country code is rejected");

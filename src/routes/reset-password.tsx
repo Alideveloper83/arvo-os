@@ -1,13 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Check, Eye, EyeOff, Link2Off, Loader2 } from "lucide-react";
+import { ArrowLeft, Check, Link2Off, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { evaluatePasswordStrength } from "./signup";
 import { getSupabaseAuth } from "@/infrastructure/auth";
 import { consumeRecoveryFlow, isRecoveryFlowConsumed, readActiveRecoveryFlow, recoveryCredential, recoveryFlowId, setActiveRecoveryFlow } from "@/infrastructure/auth/recovery-flow";
 import { AuthShell } from "@/shared/components/auth-shell";
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { AuthFieldError } from "@/shared/components/auth/AuthFieldError";
+import { AuthSubmitButton } from "@/shared/components/auth/AuthSubmitButton";
+import { PasswordInput } from "@/shared/components/auth/PasswordInput";
+import { PasswordStrengthIndicator } from "@/shared/components/auth/PasswordStrengthIndicator";
 import { Label } from "@/shared/ui/label";
 
 type ResetView = "verifying" | "form" | "expired" | "success";
@@ -188,7 +190,7 @@ function ResetPasswordPage() {
       <div className="motion-safe:animate-fade-up text-center">
         <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-[#F5B14C]/80 to-[#D98727] shadow-[0_0_30px_rgba(245,177,76,0.2)]" aria-hidden="true"><Link2Off className="h-8 w-8 text-white" /></div>
         <p className="sr-only" aria-live="polite">This password reset link has expired.</p>
-        <Link to="/forgot-password" className="inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-gradient-to-b from-primary to-primary/80 text-sm font-medium text-primary-foreground shadow-glow transition-transform hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Request a new link</Link>
+        <Link to="/forgot-password" className="inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-primary text-sm font-medium text-primary-foreground shadow transition-transform hover:bg-primary/90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Request a new link</Link>
         <Link to="/login" className="mt-3 inline-flex h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="h-4 w-4" /> Back to sign in</Link>
       </div>
     </AuthShell>;
@@ -198,25 +200,20 @@ function ResetPasswordPage() {
     return <AuthShell quiet brandLabel="ArVO" centerHeader headingRef={headingRef} title="Password updated" subtitle="You're all set. Taking you to your workspace...">
       <div className="motion-safe:animate-fade-up text-center">
         <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-[#5CE1C6] to-[#3FC9AC] shadow-[0_0_30px_rgba(92,225,198,0.2)]" aria-hidden="true"><Check className="h-8 w-8 text-[#071016]" /></div>
-        <Link to="/home" className="inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-gradient-to-b from-primary to-primary/80 text-sm font-medium text-primary-foreground shadow-glow transition-transform hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Continue</Link>
+        <Link to="/home" className="inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-primary text-sm font-medium text-primary-foreground shadow transition-transform hover:bg-primary/90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Continue</Link>
       </div>
     </AuthShell>;
   }
-
-  const level = password ? Math.min(4, Math.max(1, strength.score)) : 0;
-  const strengthLabel = ["", "Weak", "Fair", "Good", "Strong"][level];
-  const strengthColor = level === 1 ? "bg-[#F87171]" : level === 2 ? "bg-[#F5B14C]" : level === 3 ? "bg-primary" : "bg-[#5CE1C6]";
-  const strengthTextColor = level === 1 ? "text-[#F87171]" : level === 2 ? "text-[#F5B14C]" : level === 3 ? "text-primary" : "text-[#5CE1C6]";
 
   return <AuthShell quiet brandLabel="ArVO" headingRef={headingRef} title="Set a new password" subtitle="Choose a strong password for your ArVO account.">
     <form onSubmit={(event) => void submit(event)} className="space-y-4" noValidate>
       <div className="space-y-1">
         <Label htmlFor="new-password" className="text-[13px] font-medium text-white">New password</Label>
-        <div className="relative"><Input id="new-password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} autoComplete="new-password" autoFocus aria-invalid={Boolean(error)} aria-describedby={error ? "password-error" : "password-strength"} className="h-11 border-input bg-background/50 pr-10 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring" /><button type="button" onClick={() => setShowPassword((current) => !current)} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
-        <div id="password-strength" aria-live="polite" className="space-y-1"><div className="flex gap-1.5" role="meter" aria-label={password ? `Password strength: ${strengthLabel}` : "Password strength: empty"} aria-valuemin={0} aria-valuemax={4} aria-valuenow={level}>{[0, 1, 2, 3].map((segment) => <span key={segment} className={`h-1 flex-1 rounded-sm ${segment < level ? strengthColor : "bg-muted/60"}`} />)}</div><div className="flex items-center justify-between text-xs"><span className="text-muted-foreground">{password ? strength.unmet.slice(0, 1).join(" ") || "Password meets the basic requirements." : "At least 8 characters"}</span>{password && <span className={`font-medium ${strengthTextColor}`}>{strengthLabel}</span>}</div></div>
-        {error && <p id="password-error" className="flex items-center gap-1 text-[13px] text-[#F87171]" role="alert"><AlertCircle className="h-3.5 w-3.5" />{error}</p>}
+        <PasswordInput id="new-password" value={password} visible={showPassword} onVisibilityChange={() => setShowPassword((current) => !current)} onChange={(event) => { setPassword(event.target.value); setError(""); }} autoComplete="new-password" autoFocus aria-invalid={Boolean(error)} aria-describedby={error ? "password-error" : "password-strength"} className="h-11 border-input bg-background/50 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring" />
+        <PasswordStrengthIndicator password={password} strength={strength} />
+        <AuthFieldError id="password-error" message={error} />
       </div>
-      <Button type="submit" disabled={loading || password.length < 8} className="h-11 w-full rounded-[10px] bg-gradient-to-b from-primary to-primary/80 text-primary-foreground shadow-glow transition-transform hover:brightness-110 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring">{loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Updating...</> : "Update password"}</Button>
+      <AuthSubmitButton loading={loading} loadingLabel="Updating..." variant="default" disabled={password.length < 8}>Update password</AuthSubmitButton>
     </form>
   </AuthShell>;
 }

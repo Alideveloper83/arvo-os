@@ -3,7 +3,7 @@ import { AppShell } from "@/app/layouts";
 import { getSupabaseAuth } from "@/infrastructure/auth";
 import { safeAuthDestination } from "@/infrastructure/auth/auth-redirect";
 import { isSupabaseConfigurationError } from "@/infrastructure/auth/supabase-config";
-import { ensureAccountProfile, readAccountProfile } from "@/domains/profile";
+import { postAuthDestination } from "@/domains/profile";
 
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location }) => {
@@ -24,14 +24,8 @@ export const Route = createFileRoute("/_app")({
     if (!result.value.identity.emailVerified && location.pathname !== "/verify-email") {
       throw redirect({ to: "/verify-email", search: { next: safeAuthDestination(location.href) } });
     }
-    const profile = await readAccountProfile();
-    if (profile.ok && profile.value && profile.value.onboardingStatus === "incomplete") {
-      throw redirect({ to: "/onboarding/welcome" });
-    }
-    if (profile.ok && !profile.value) {
-      const created = await ensureAccountProfile({ fullName: result.value.identity.displayName });
-      if (created.ok && created.value.onboardingStatus === "incomplete") throw redirect({ to: "/onboarding/welcome" });
-    }
+    const destination = await postAuthDestination(location.href, result.value.identity.displayName);
+    if (destination === "/onboarding/welcome") throw redirect({ to: "/onboarding/welcome" });
   },
   component: () => (
     <AppShell>

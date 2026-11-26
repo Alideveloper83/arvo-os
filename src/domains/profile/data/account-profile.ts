@@ -187,20 +187,15 @@ export async function updateAccountProfile(patch: AccountProfilePatch): Promise<
 export async function initializeSignupProfile(input: SignupProfileInput): Promise<AccountProfileResult<AccountProfile>> {
   const user = await currentUserId();
   if (!user.ok) return user;
-  if (input.fullName !== null && !input.fullName.trim()) {
+  if (typeof input.fullName !== "string" || !input.fullName.trim()) {
     return failure("Signup profile details are invalid.", "profile_invalid_signup");
   }
-  if (input.ageDeclaredAt !== null && !Number.isFinite(Date.parse(input.ageDeclaredAt))) {
-    return failure("Signup consent timestamps are invalid.", "profile_invalid_consent");
-  }
+  const fullName = input.fullName.trim();
   if (!input.termsVersion.trim() || !input.privacyPolicyVersion.trim()) return failure("Signup legal versions are required.", "profile_invalid_consent");
   try {
     const { data, error } = await getSupabaseClient().rpc("initialize_signup_profile", {
-      p_full_name: input.fullName?.trim() ?? null,
-      p_country_name: null,
-      p_country_code: null,
+      p_full_name: fullName,
       p_signup_provider: input.signupProvider,
-      p_age_declared_at: input.ageDeclaredAt,
       p_terms_version: input.termsVersion.trim(),
       p_privacy_policy_version: input.privacyPolicyVersion.trim(),
       p_legal_accepted_at: input.legalAcceptedAt,

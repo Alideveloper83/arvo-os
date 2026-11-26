@@ -5,6 +5,7 @@ const original = readFileSync("supabase/migrations/20261114000100_create_profile
 const hardening = readFileSync("supabase/migrations/20261115000100_harden_profiles_client_permissions.sql", "utf8");
 const finalHardening = readFileSync("supabase/migrations/20261115000200_finalize_profiles_client_permissions.sql", "utf8");
 const signupInitialization = readFileSync("supabase/migrations/20261115000300_initialize_signup_profile.sql", "utf8");
+const signupContract = readFileSync("supabase/migrations/20261115000400_align_signup_profile_contract.sql", "utf8");
 
 assert.match(original, /create table if not exists public\.profiles/);
 assert.match(original, /id uuid primary key references auth\.users \(id\) on delete cascade/);
@@ -41,5 +42,13 @@ assert.match(signupInitialization, /grant execute on function .* to authenticate
 assert.doesNotMatch(signupInitialization, /grant .* to anon/);
 assert.match(signupInitialization, /create or replace function public\.complete_account_onboarding/);
 assert.match(signupInitialization, /onboarding_status = 'completed'/);
+assert.match(signupContract, /p_full_name text/);
+assert.match(signupContract, /p_signup_provider text/);
+assert.match(signupContract, /p_terms_version text/);
+assert.match(signupContract, /p_privacy_policy_version text/);
+assert.match(signupContract, /p_legal_accepted_at timestamptz/);
+assert.doesNotMatch(signupContract, /p_country_name|p_country_code|p_age_declared_at/);
+assert.match(signupContract, /grant execute on function public\.initialize_signup_profile\(text, text, text, text, timestamptz\) to authenticated/);
+assert.match(signupContract, /grant execute on function public\.complete_account_onboarding\(\) to authenticated/);
 
 console.log("ACCOUNT-PROFILE-SCHEMA: ownership, RLS and restricted browser grants pass");

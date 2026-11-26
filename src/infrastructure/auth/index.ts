@@ -9,6 +9,7 @@ export type {
   AuthResult,
   AuthService,
   AuthSession,
+  AuthSignupResult,
   AuthSessionState,
   AuthenticatedIdentity,
 } from "./supabase-types";

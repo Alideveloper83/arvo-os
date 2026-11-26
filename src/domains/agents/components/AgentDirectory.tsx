@@ -1,14 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/shared/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { pickById, type LinkedTask } from "@/app/read-models";
 import { useProjects } from "@/domains/projects";
 import { AGENT_ROLES, AGENT_STATUSES, type Agent, type AgentStatus } from "../types/agent.types";
 import { matchesAgent } from "../state/agent-store";
 import { AgentRow } from "./AgentRow";
+import { SectionLabel } from "@/shared/components/section-label";
 
 type StatusFilter = "ALL" | AgentStatus;
 type ScopeFilter = "ALL" | "universal" | "project";
@@ -18,22 +17,22 @@ const statusRank: Record<AgentStatus, number> = { active: 0, idle: 1, paused: 2,
 /** Shared group key for project agents whose project no longer exists. */
 const UNASSIGNED_GROUP = "__unassigned__";
 
-function SectionLabel({ label, count }: { label: string; count: number }) {
-  return (
-    <div className="flex items-center gap-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
-      <div className="h-px flex-1 border-b border-border/60" aria-hidden="true" />
-      <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{count}</span>
-    </div>
-  );
-}
-
 /**
  * The roster itself: summary band, instant filters, and the directory rows.
  * Shared by the global Agent Center (grouped by scope) and the project view
  * (flat, pre-filtered by projectId — isolation lives in the caller's filter).
  */
-export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, onTogglePause, onDelete, onAdd }: {
+export function AgentDirectory({
+  agents,
+  tasks,
+  grouped,
+  query,
+  onOpen,
+  onEdit,
+  onTogglePause,
+  onDelete,
+  onAdd,
+}: {
   agents: Agent[];
   tasks: LinkedTask[];
   /** Group rows into Universal + per-project sections (global view). */
@@ -51,10 +50,7 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
   const [projectFilter, setProjectFilter] = useState<string>("ALL");
 
   const projects = useProjects();
-  const projectNames = useMemo(
-    () => new Map(projects.map((p) => [p.id, p.name])),
-    [projects],
-  );
+  const projectNames = useMemo(() => new Map(projects.map((p) => [p.id, p.name])), [projects]);
   const workloadOf = useMemo(() => {
     return (agent: Agent) => {
       const assigned = pickById(tasks, agent.assignedTaskIds);
@@ -88,17 +84,24 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
   );
 
   const searching = query.trim() !== "";
-  const filtersActive = statusFilter !== "ALL" || scopeFilter !== "ALL" || roleFilter !== "ALL" || projectFilter !== "ALL";
+  const filtersActive =
+    statusFilter !== "ALL" ||
+    scopeFilter !== "ALL" ||
+    roleFilter !== "ALL" ||
+    projectFilter !== "ALL";
 
   const filtered = useMemo(() => {
-    const list = agents.filter((a) =>
-      (statusFilter === "ALL" || a.status === statusFilter) &&
-      (scopeFilter === "ALL" || a.scope === scopeFilter) &&
-      (roleFilter === "ALL" || a.role === roleFilter) &&
-      (projectFilter === "ALL" || a.projectId === projectFilter) &&
-      matchesAgent(a, query),
+    const list = agents.filter(
+      (a) =>
+        (statusFilter === "ALL" || a.status === statusFilter) &&
+        (scopeFilter === "ALL" || a.scope === scopeFilter) &&
+        (roleFilter === "ALL" || a.role === roleFilter) &&
+        (projectFilter === "ALL" || a.projectId === projectFilter) &&
+        matchesAgent(a, query),
     );
-    return [...list].sort((x, y) => statusRank[x.status] - statusRank[y.status] || x.name.localeCompare(y.name));
+    return [...list].sort(
+      (x, y) => statusRank[x.status] - statusRank[y.status] || x.name.localeCompare(y.name),
+    );
   }, [agents, statusFilter, scopeFilter, roleFilter, projectFilter, query]);
 
   const counts = useMemo(() => {
@@ -120,7 +123,9 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
       key={agent.id}
       agent={agent}
       workload={workloadOf(agent)}
-      projectName={agent.scope === "project" ? projectNames.get(agent.projectId ?? "") ?? "Unassigned" : null}
+      projectName={
+        agent.scope === "project" ? (projectNames.get(agent.projectId ?? "") ?? "Unassigned") : null
+      }
       onOpen={onOpen}
       onEdit={onEdit}
       onTogglePause={onTogglePause}
@@ -131,7 +136,9 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
   if (agents.length === 0) {
     return (
       <div className="border-y border-border/50 py-12 text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Agents</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Agents
+        </p>
         <p className="mt-2 text-sm font-medium">No agents yet.</p>
         <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
           Assign specialists here, and their work, context and history gather in one roster.
@@ -153,7 +160,15 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
             <BandStat
               key={s}
               value={counts[s]}
-              label={s === "active" ? "Active" : s === "idle" ? "Idle" : s === "paused" ? "Paused" : "Draft"}
+              label={
+                s === "active"
+                  ? "Active"
+                  : s === "idle"
+                    ? "Idle"
+                    : s === "paused"
+                      ? "Paused"
+                      : "Draft"
+              }
               live={s === "active"}
             />
           ))}
@@ -197,9 +212,13 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
               <SelectContent>
                 <SelectItem value="ALL">All projects</SelectItem>
                 {/* Dead project ids are never offered as a filter — they only surface as "Unassigned". */}
-                {projectsWithAgents.filter((p) => projectNames.has(p)).map((p) => (
-                  <SelectItem key={p} value={p}>{projectNames.get(p)}</SelectItem>
-                ))}
+                {projectsWithAgents
+                  .filter((p) => projectNames.has(p))
+                  .map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {projectNames.get(p)}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           </div>
@@ -211,7 +230,9 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
           <SelectContent>
             <SelectItem value="ALL">All roles</SelectItem>
             {(roles.length === AGENT_ROLES.length ? AGENT_ROLES : roles).map((r) => (
-              <SelectItem key={r} value={r}>{r}</SelectItem>
+              <SelectItem key={r} value={r}>
+                {r}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -219,7 +240,9 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
           <button
             type="button"
             className="h-7 rounded-md px-2 text-xs text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
-            onClick={() => { clearFilters(); }}
+            onClick={() => {
+              clearFilters();
+            }}
           >
             Clear filters
           </button>
@@ -240,30 +263,30 @@ export function AgentDirectory({ agents, tasks, grouped, query, onOpen, onEdit, 
       {filtered.length === 0 ? (
         <div className="border-y border-border/50 py-10 text-center">
           <p className="text-sm font-medium">No agents match.</p>
-          <p className="mt-1 text-xs text-muted-foreground">Try another word, or adjust the filters.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Try another word, or adjust the filters.
+          </p>
         </div>
       ) : showGroups ? (
         <div className="space-y-5">
           {groupOrder.map((key) => {
             const groupAgents = filtered.filter((a) => groupKeyOf(a) === key);
             if (groupAgents.length === 0) return null;
-            const label = key === "universal"
-              ? "Universal agents"
-              : projectNames.get(key) ?? "Unassigned";
+            const label =
+              key === "universal" ? "Universal agents" : (projectNames.get(key) ?? "Unassigned");
             return (
-              <section key={key} aria-label={key === "universal" ? "Universal agents" : `Agents for ${label}`}>
-                <SectionLabel label={label} count={groupAgents.length} />
-                <ul className="mt-1.5 divide-y divide-border/50">
-                  {groupAgents.map(rowFor)}
-                </ul>
+              <section
+                key={key}
+                aria-label={key === "universal" ? "Universal agents" : `Agents for ${label}`}
+              >
+                <SectionLabel count={groupAgents.length}>{label}</SectionLabel>
+                <ul className="mt-1.5 divide-y divide-border/50">{groupAgents.map(rowFor)}</ul>
               </section>
             );
           })}
         </div>
       ) : (
-        <ul className="divide-y divide-border/50">
-          {filtered.map(rowFor)}
-        </ul>
+        <ul className="divide-y divide-border/50">{filtered.map(rowFor)}</ul>
       )}
     </div>
   );
@@ -275,7 +298,10 @@ function BandStat({ value, label, live }: { value: number; label: string; live?:
       <p className="text-[13px] font-semibold leading-tight tabular-nums">{value}</p>
       <p className="mt-0.5 flex items-center gap-1 text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
         {live && value > 0 && (
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" aria-hidden="true" />
+          <span
+            className="h-1.5 w-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         )}
         {label}
       </p>

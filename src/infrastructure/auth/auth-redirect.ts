@@ -17,6 +17,12 @@ export function authCallbackUrl(next: string = DEFAULT_DESTINATION, flow?: "sign
   return typeof window === "undefined" ? path : `${window.location.origin}${path}`;
 }
 
+export function hasSupabaseCallbackFragment(hash: string): boolean {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  return ["access_token", "refresh_token", "code", "error", "error_code", "error_description"].some((key) => params.has(key))
+    && (params.has("type") || params.has("code") || params.has("error"));
+}
+
 export function providerErrorMessage(message: string): string {
   const normalized = message.toLowerCase();
   if (normalized.includes("email not confirmed") || normalized.includes("email_not_confirmed")) {

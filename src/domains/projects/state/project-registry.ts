@@ -17,6 +17,29 @@ import type { MemoryItem } from "@/domains/memory/types/memory.types";
 import type { Task } from "@/domains/tasks/types/task.types";
 import { RETIRED_DEMO_SEEDS } from "../data/projects.mock";
 import type { Project } from "../types/project.types";
+import type {
+  CollectionItem,
+  CollectionUpdater,
+  EntityCollection,
+  OrphanBag,
+  ProjectRecord,
+  RecoveryReason,
+  RegistryState,
+  RegistryStatus,
+  WriteFailure,
+  WriteResult,
+} from "./registry-types";
+export type {
+  CollectionUpdater,
+  EntityCollection,
+  OrphanBag,
+  ProjectRecord,
+  RecoveryReason,
+  RegistryState,
+  RegistryStatus,
+  WriteFailure,
+  WriteResult,
+} from "./registry-types";
 import {
   SCHEMA_VERSION,
   parseRegistryDocument,
@@ -30,6 +53,7 @@ import {
   type RegistryOrigin,
   type ParseFailure,
 } from "./registry-schema";
+import { combineRegistrySubscriptions } from "./registry-subscription";
 
 /**
  * The single authoritative Project Registry (Task 001B cutover).
@@ -50,57 +74,6 @@ import {
  * - Subscribers see a new snapshot only after persistence succeeds.
  */
 
-export interface ProjectRecord extends Project {
-  tasks: Task[];
-  documents: KnowledgeItem[];
-  memories: MemoryItem[];
-  agents: Agent[];
-  sprints: unknown[];
-  milestones: unknown[];
-  integrations: unknown[];
-}
-
-export type EntityCollection = "tasks" | "documents" | "memories" | "agents";
-
-type CollectionItem = {
-  tasks: Task;
-  documents: KnowledgeItem;
-  memories: MemoryItem;
-  agents: Agent;
-};
-
-export interface OrphanBag {
-  tasks: Task[];
-  documents: KnowledgeItem[];
-  memories: MemoryItem[];
-  agents: Agent[];
-}
-
-export interface RegistryState {
-  version: 2;
-  projects: ProjectRecord[];
-  universalAgents: Agent[];
-  orphans: OrphanBag;
-  [field: string]: unknown;
-}
-
-/** Functional updater only: a replacement array could carry a stale snapshot. */
-export type CollectionUpdater<K extends EntityCollection> =
-  (prev: CollectionItem[K][]) => CollectionItem[K][];
-
-export type WriteFailure =
-  | "storage"
-  | "conflict"
-  | "unsupported"
-  | "invalid-data"
-  | "unsupported-schema"
-  | "not-ready"
-  | "not-found";
-
-export type WriteResult<T = void> =
-  | { ok: true; value: T }
-  | { ok: false; reason: WriteFailure };
-
 const ok = (): WriteResult => ({ ok: true, value: undefined });
 const okValue = <T>(value: T): WriteResult<T> => ({ ok: true, value });
 const fail = (reason: WriteFailure): WriteResult => ({ ok: false, reason });
@@ -116,27 +89,6 @@ export function writeFailureMessage(reason: WriteFailure): string {
     case "not-found": return "That item no longer exists. Reload and try again.";
   }
 }
-
-export type RecoveryReason =
-  | "corrupt-destination"
-  | "unsupported-destination"
-  | "invalid-destination"
-  | "corrupt-legacy"
-  | "unsupported-legacy"
-  | "invalid-legacy"
-  | "removed-after-cutover"
-  | "marker-corrupt";
-
-export type RegistryStatus =
-  | { phase: "checking" }
-  | { phase: "ready" }
-  | { phase: "reconciliation-required"; source: "unified" | "flat" }
-  | { phase: "migrating" }
-  | { phase: "migrated" }
-  | { phase: "failed"; reason: WriteFailure }
-  | { phase: "recovery-required"; reason: RecoveryReason }
-  | { phase: "blocked" }
-  | { phase: "unsupported" };
 
 const AUTH_KEY = storageKeys.projects.authoritative;
 const LEGACY_KEY = storageKeys.projects.unified;
@@ -213,6 +165,20 @@ function setStatus(next: RegistryStatus): void {
 export function subscribeRegistry(listener: Listener): () => void {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
+}
+
+/**
+ * Subscribe to the complete registry lifecycle. A client can adopt persisted
+ * data and become ready in the same bootstrap turn, so project readers must
+ * observe both notifications. This also covers hydration where the server
+ * snapshot is intentionally empty but the browser snapshot is already loaded.
+ */
+export function subscribeRegistrySnapshot(listener: Listener): () => void {
+  return combineRegistrySubscriptions(
+    (notify) => subscribeRegistry(() => notify()),
+    subscribeRegistryStatus,
+    () => listener(false),
+  );
 }
 
 export function subscribeRegistryStatus(listener: () => void): () => void {

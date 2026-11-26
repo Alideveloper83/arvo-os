@@ -1,35 +1,36 @@
 import { ArchiveRestore, Check, Pin, PinOff } from "lucide-react";
-import type { ReactNode } from "react";
 import { Button } from "@/shared/ui/button";
-import {
-  Sheet, SheetContent, SheetDescription, SheetTitle,
-} from "@/shared/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/shared/ui/sheet";
 import { needsReview } from "../state/memory-store";
 import type { MemoryItem } from "../types/memory.types";
 import {
-  confidenceMeta, dateShort, daysSince, formatStamp, importanceMeta, sourceLabel, statusMeta, timeAgo, typeMeta, whyItMatters,
+  confidenceMeta,
+  dateShort,
+  daysSince,
+  formatStamp,
+  importanceMeta,
+  sourceLabel,
+  statusMeta,
+  timeAgo,
+  typeMeta,
+  whyItMatters,
 } from "../utils/format";
-
-function Section({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="border-t border-border/50 pt-4 first:border-t-0 first:pt-0">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
-      <div className="mt-1.5">{children}</div>
-    </div>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 py-0.5 text-[12.5px]">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <span className="min-w-0 break-words text-right text-foreground/90">{value}</span>
-    </div>
-  );
-}
+import { DetailSection } from "@/shared/components/detail-section";
+import { DetailRow } from "@/shared/components/detail-row";
 
 /** Memory reader drawer — content, deterministic context, lifecycle, and actions. */
-export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdit, onTogglePin, onConfirm, onArchive, onRestore, onDelete }: {
+export function MemoryDetailSheet({
+  item,
+  related,
+  onOpenRelated,
+  onClose,
+  onEdit,
+  onTogglePin,
+  onConfirm,
+  onArchive,
+  onRestore,
+  onDelete,
+}: {
   item: MemoryItem | null;
   /** Same-project non-archived memories sharing tags or type, computed by the caller. */
   related: MemoryItem[];
@@ -49,7 +50,12 @@ export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdi
   const archived = item?.status === "ARCHIVED";
 
   return (
-    <Sheet open={item !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Sheet
+      open={item !== null}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <SheetContent
         side="right"
         className="flex w-full flex-col gap-0 border-l border-border p-0 sm:max-w-[420px] lg:max-w-[460px]"
@@ -57,21 +63,31 @@ export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdi
         {item && (
           <>
             <div className="relative shrink-0 border-b border-border/60 px-5 pb-4 pt-5">
-              <p className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${accent}`}>
+              <p
+                className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${accent}`}
+              >
                 <Icon className="h-3 w-3" aria-hidden="true" />
                 {label}
               </p>
-              <SheetTitle className="mt-1.5 max-w-[85%] font-display text-[17px] leading-snug font-semibold break-words">{item.title}</SheetTitle>
+              <SheetTitle className="mt-1.5 max-w-[85%] font-display text-[17px] leading-snug font-semibold break-words">
+                {item.title}
+              </SheetTitle>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
                   {tone.label}
                 </span>
-                <span aria-hidden="true" className="text-border">·</span>
+                <span aria-hidden="true" className="text-border">
+                  ·
+                </span>
                 <span className={status.className}>{status.label}</span>
-                <span aria-hidden="true" className="text-border">·</span>
+                <span aria-hidden="true" className="text-border">
+                  ·
+                </span>
                 <span>Updated {timeAgo(item.updatedAt)}</span>
-                <span aria-hidden="true" className="text-border">·</span>
+                <span aria-hidden="true" className="text-border">
+                  ·
+                </span>
                 <span>{sourceLabel[item.source]}</span>
               </div>
               <button
@@ -91,39 +107,54 @@ export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdi
                     This memory may need confirmation.
                     {item.lastConfirmedAt && (
                       <span className="text-muted-foreground">
-                        {" "}Last confirmed {daysSince(item.lastConfirmedAt)} days ago.
+                        {" "}
+                        Last confirmed {daysSince(item.lastConfirmedAt)} days ago.
                       </span>
                     )}
                   </p>
-                  <Button size="sm" variant="outline" className="mt-2.5 h-7 gap-1.5 text-xs" onClick={onConfirm}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-2.5 h-7 gap-1.5 text-xs"
+                    onClick={onConfirm}
+                  >
                     <Check className="h-3 w-3" aria-hidden="true" /> Confirm
                   </Button>
                 </div>
               )}
 
-              <Section label="Content">
+              <DetailSection label="Content">
                 <p className="text-[13.5px] leading-[1.65] whitespace-pre-line break-words text-foreground/90">
-                  {item.content || <span className="text-muted-foreground">Nothing recorded yet.</span>}
+                  {item.content || (
+                    <span className="text-muted-foreground">Nothing recorded yet.</span>
+                  )}
                 </p>
-              </Section>
+              </DetailSection>
 
               {!archived && (
-                <Section label="Why it matters">
-                  <p className="text-[12.5px] leading-relaxed text-muted-foreground">{whyItMatters[item.type]}</p>
-                </Section>
+                <DetailSection label="Why it matters">
+                  <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                    {whyItMatters[item.type]}
+                  </p>
+                </DetailSection>
               )}
 
-              <Section label="Memory details">
+              <DetailSection label="Memory details">
                 <div className="space-y-0.5">
                   <DetailRow label="Confidence" value={confidenceMeta[item.confidence].label} />
                   <DetailRow label="Source" value={sourceLabel[item.source]} />
-                  <DetailRow label="Last confirmed" value={item.lastConfirmedAt ? dateShort(item.lastConfirmedAt) : "Never"} />
-                  {item.reviewAfter && <DetailRow label="Review after" value={dateShort(item.reviewAfter)} />}
+                  <DetailRow
+                    label="Last confirmed"
+                    value={item.lastConfirmedAt ? dateShort(item.lastConfirmedAt) : "Never"}
+                  />
+                  {item.reviewAfter && (
+                    <DetailRow label="Review after" value={dateShort(item.reviewAfter)} />
+                  )}
                 </div>
-              </Section>
+              </DetailSection>
 
               {related.length > 0 && (
-                <Section label="Related memory">
+                <DetailSection label="Related memory">
                   <ul className="space-y-0.5">
                     {related.map((r) => {
                       const { Icon: RIcon, label: RLabel, accent: RAccent } = typeMeta[r.type];
@@ -135,7 +166,9 @@ export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdi
                             className="flex w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-left text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50 hover:bg-accent/50"
                           >
                             <RIcon className={`h-3 w-3 shrink-0 ${RAccent}`} aria-hidden="true" />
-                            <span className="line-clamp-1 min-w-0 flex-1 break-words">{r.title}</span>
+                            <span className="line-clamp-1 min-w-0 flex-1 break-words">
+                              {r.title}
+                            </span>
                             <span className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                               {RLabel}
                             </span>
@@ -144,19 +177,22 @@ export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdi
                       );
                     })}
                   </ul>
-                </Section>
+                </DetailSection>
               )}
 
               {item.tags.length > 0 && (
-                <Section label="Tags">
+                <DetailSection label="Tags">
                   <div className="flex flex-wrap gap-1">
                     {item.tags.map((t) => (
-                      <span key={t} className="rounded bg-accent/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      <span
+                        key={t}
+                        className="rounded bg-accent/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                      >
                         {t}
                       </span>
                     ))}
                   </div>
-                </Section>
+                </DetailSection>
               )}
 
               <div className="space-y-1 border-t border-border/60 pt-3.5 text-[11px] text-muted-foreground">
@@ -182,9 +218,16 @@ export function MemoryDetailSheet({ item, related, onOpenRelated, onClose, onEdi
                 </>
               ) : (
                 <>
-                  <Button size="sm" variant="outline" className="h-8" onClick={onEdit}>Edit</Button>
+                  <Button size="sm" variant="outline" className="h-8" onClick={onEdit}>
+                    Edit
+                  </Button>
                   <div className="flex items-center gap-1">
-                    <Button size="sm" variant="ghost" className="h-8 text-muted-foreground" onClick={onArchive}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 text-muted-foreground"
+                      onClick={onArchive}
+                    >
                       Archive
                     </Button>
                     <Button
