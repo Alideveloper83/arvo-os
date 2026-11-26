@@ -5,19 +5,10 @@ import { WorkspaceHeader } from "./WorkspaceHeader";
 import { ChatThread } from "./ChatThread";
 import { ChatRenameDialog } from "./ChatRenameDialog";
 import { DeleteMessageDialog } from "./DeleteMessageDialog";
-import { ArtifactPanel } from "./ArtifactPanel";
+import { WorkspaceArtifactOverlay } from "./WorkspaceArtifactOverlay";
 import { ContextPanel } from "./ContextPanel";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import type { Conversation } from "../types/workspace.types";
+import { DeleteChatDialog } from "./DeleteChatDialog";
 
 /**
  * One screen, two contexts: mounted without `projectId` it is the global
@@ -201,31 +192,15 @@ export function WorkspaceScreen({ projectId }: { projectId?: string }) {
           column, full-screen below that. It overlays the whole workspace, so the
           artifact never depends on what the context rail is doing. */}
       {artifact && (
-        <div
-          className="absolute inset-0 z-30 flex justify-end bg-background/70 backdrop-blur-[2px]"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setArtifact(null);
-              setFullscreen(false);
-            }
+        <WorkspaceArtifactOverlay
+          artifact={artifact}
+          fullscreen={fullscreen}
+          onClose={() => {
+            setArtifact(null);
+            setFullscreen(false);
           }}
-        >
-          <div
-            className={`flex h-full w-full flex-col border-l border-border bg-card shadow-xl ${
-              fullscreen ? "" : "lg:w-[620px]"
-            }`}
-          >
-            <ArtifactPanel
-              artifact={artifact}
-              onClose={() => {
-                setArtifact(null);
-                setFullscreen(false);
-              }}
-              fullscreen={fullscreen}
-              onToggleFullscreen={() => setFullscreen((v) => !v)}
-            />
-          </div>
-        </div>
+          onToggleFullscreen={() => setFullscreen((v) => !v)}
+        />
       )}
 
       {rightOpen && (
@@ -244,37 +219,16 @@ export function WorkspaceScreen({ projectId }: { projectId?: string }) {
         onSave={renameChat}
       />
 
-      <AlertDialog
+      <DeleteChatDialog
+        chat={deleteTarget}
         open={!!deleteTarget}
-        onOpenChange={(v) => {
-          if (!v) setDeleteId(null);
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete &quot;{deleteTarget?.title ?? "this chat"}&quot;?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteTarget && deleteTarget.messages.length > 0
-                ? `This chat and its ${deleteTarget.messages.length} message${deleteTarget.messages.length === 1 ? " is" : "s are"} removed permanently from this browser.`
-                : "This chat is removed permanently from this browser."}{" "}
-              This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                if (deleteTarget) deleteChat(deleteTarget.id);
-              }}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onConfirm={() => {
+          if (deleteTarget) deleteChat(deleteTarget.id);
+        }}
+      />
 
       <DeleteMessageDialog
         open={!!deleteMsg}

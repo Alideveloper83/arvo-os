@@ -2,11 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Pin, Plus, Search } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/shared/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { useMemory, type MemoryBoard } from "../hooks/useMemory";
-import { isActive, matchesQuery, memoryEvents, needsReview, relatedMemory } from "../state/memory-store";
+import {
+  isActive,
+  matchesQuery,
+  memoryEvents,
+  needsReview,
+  relatedMemory,
+} from "../state/memory-store";
 import {
   MEMORY_IMPORTANCES,
   type MemoryDraft,
@@ -23,6 +27,7 @@ import { MemoryDialog } from "./MemoryDialog";
 import { MemoryOverview } from "./MemoryOverview";
 import { MemoryTimeline } from "./MemoryTimeline";
 import { NeedsReviewSection } from "./NeedsReviewSection";
+import { SectionLabel } from "@/shared/components/section-label";
 
 type TypeFilter = "ALL" | MemoryType;
 type ImportanceFilter = "ALL" | MemoryImportance;
@@ -32,17 +37,14 @@ const TYPE_FILTERS: TypeFilter[] = ["ALL", "FACT", "PREFERENCE", "DECISION", "CO
 const SUPPORTING_LIMIT = 4;
 const EVENT_LIMIT = 6;
 
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <div className="mb-2 flex items-center gap-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</p>
-      <div className="h-px flex-1 bg-border/60" aria-hidden="true" />
-    </div>
-  );
-}
-
 /** One row of memory wired to the board's lifecycle operations. */
-function MemoryRow({ item, board, setDetailId, setEditingItem, removeItem }: {
+function MemoryRow({
+  item,
+  board,
+  setDetailId,
+  setEditingItem,
+  removeItem,
+}: {
   item: MemoryItem;
   board: MemoryBoard;
   setDetailId: (id: string | null) => void;
@@ -97,7 +99,7 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [dialogOpen]);
 
-  const detail = detailId ? board.items.find((i) => i.id === detailId) ?? null : null;
+  const detail = detailId ? (board.items.find((i) => i.id === detailId) ?? null) : null;
   const related = useMemo(
     () => (detail ? relatedMemory(board.items.filter(isActive), detail) : []),
     [board.items, detail],
@@ -132,7 +134,11 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
     [board.items, typeFilter, importanceFilter, statusFilter, pinnedOnly, query],
   );
   const filtersActive =
-    searching || typeFilter !== "ALL" || importanceFilter !== "ALL" || statusFilter !== "ALL" || pinnedOnly;
+    searching ||
+    typeFilter !== "ALL" ||
+    importanceFilter !== "ALL" ||
+    statusFilter !== "ALL" ||
+    pinnedOnly;
 
   const closeDialog = () => {
     setEditingItem(null);
@@ -140,12 +146,14 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
   };
 
   const handleSubmit = async (draft: MemoryDraft) => {
-    const saved = editingItem ? await board.update(editingItem.id, draft) : await board.create(draft);
+    const saved = editingItem
+      ? await board.update(editingItem.id, draft)
+      : await board.create(draft);
     if (saved) closeDialog();
   };
 
   const removeItem = async (id: string) => {
-    if (await board.remove(id) && detailId === id) setDetailId(null);
+    if ((await board.remove(id)) && detailId === id) setDetailId(null);
   };
 
   const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) =>
@@ -166,7 +174,8 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-lg font-semibold tracking-tight">Project Memory</h1>
           <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-            The decisions, preferences, context and lessons ArVO keeps as persistent project context.
+            The decisions, preferences, context and lessons ArVO keeps as persistent project
+            context.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 pt-0.5">
@@ -189,22 +198,32 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
 
       {board.items.length === 0 ? (
         <div className="flex min-h-52 flex-col items-start justify-center border-y border-border/50 py-8 pl-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Project memory</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Project memory
+          </p>
           <p className="mt-2 text-sm font-medium">Nothing remembered yet.</p>
           <p className="mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-muted-foreground">
-            Once important decisions, preferences, context and lessons are added, they'll live here as
-            persistent project context for ArVO.
+            Once important decisions, preferences, context and lessons are added, they'll live here
+            as persistent project context for ArVO.
           </p>
-          <Button size="sm" variant="outline" className="mt-4 h-8 gap-1.5" onClick={() => setCreating(true)}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="mt-4 h-8 gap-1.5"
+            onClick={() => setCreating(true)}
+          >
             <Plus className="h-3.5 w-3.5" /> Add first memory
           </Button>
         </div>
       ) : searching ? (
         <section aria-label="Search results" className="animate-fade-up">
           <div className="mb-2 flex flex-wrap items-center gap-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Search results</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Search results
+            </p>
             <p className="text-xs text-muted-foreground tabular-nums">
-              {filtered.length} {filtered.length === 1 ? "memory" : "memories"} matching &ldquo;{query.trim()}&rdquo;
+              {filtered.length} {filtered.length === 1 ? "memory" : "memories"} matching &ldquo;
+              {query.trim()}&rdquo;
             </p>
             <button
               type="button"
@@ -217,12 +236,21 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
           {filtered.length === 0 ? (
             <div className="flex min-h-32 flex-col items-center justify-center gap-1 text-center">
               <p className="text-sm font-medium">No memories match &ldquo;{query.trim()}&rdquo;.</p>
-              <p className="max-w-xs text-xs text-muted-foreground">Try another word, or remember it as a new memory.</p>
+              <p className="max-w-xs text-xs text-muted-foreground">
+                Try another word, or remember it as a new memory.
+              </p>
             </div>
           ) : (
             <ul className="divide-y divide-border/50">
               {filtered.map((item) => (
-                <MemoryRow key={item.id} item={item} board={board} setDetailId={setDetailId} setEditingItem={setEditingItem} removeItem={removeItem} />
+                <MemoryRow
+                  key={item.id}
+                  item={item}
+                  board={board}
+                  setDetailId={setDetailId}
+                  setEditingItem={setEditingItem}
+                  removeItem={removeItem}
+                />
               ))}
             </ul>
           )}
@@ -236,28 +264,45 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
             decisionsActive={typeFilter === "DECISION"}
             reviewActive={statusFilter === "NEEDS_REVIEW"}
             onShowImportant={() => scrollTo(importantRef)}
-            onShowDecisions={() => { setTypeFilter(typeFilter === "DECISION" ? "ALL" : "DECISION"); scrollTo(allRef); }}
-            onShowReview={() => { setStatusFilter(statusFilter === "NEEDS_REVIEW" ? "ALL" : "NEEDS_REVIEW"); scrollTo(allRef); }}
+            onShowDecisions={() => {
+              setTypeFilter(typeFilter === "DECISION" ? "ALL" : "DECISION");
+              scrollTo(allRef);
+            }}
+            onShowReview={() => {
+              setStatusFilter(statusFilter === "NEEDS_REVIEW" ? "ALL" : "NEEDS_REVIEW");
+              scrollTo(allRef);
+            }}
           />
 
           {/* Primary composition: the memory to read first, and the trace of activity beside it. */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-8">
             <div ref={importantRef} className="min-w-0">
-              <SectionLabel>Important</SectionLabel>
+              <SectionLabel className="mb-2">Important</SectionLabel>
               {board.important.length === 0 ? (
                 <p className="pl-1 text-xs leading-relaxed text-muted-foreground">
                   Nothing pinned or high-importance yet. Pin a memory to keep it here.
                 </p>
               ) : (
                 <>
-                  <HeroMemory item={board.important[0]} onOpen={(i) => setDetailId(i.id)} onTogglePin={board.togglePin} />
+                  <HeroMemory
+                    item={board.important[0]}
+                    onOpen={(i) => setDetailId(i.id)}
+                    onTogglePin={board.togglePin}
+                  />
                   {board.important.length > 1 && (
                     <ul className="mt-2 divide-y divide-border/50">
                       {(showAllImportant
                         ? board.important.slice(1)
                         : board.important.slice(1, 1 + SUPPORTING_LIMIT)
                       ).map((item) => (
-                        <MemoryRow key={item.id} item={item} board={board} setDetailId={setDetailId} setEditingItem={setEditingItem} removeItem={removeItem} />
+                        <MemoryRow
+                          key={item.id}
+                          item={item}
+                          board={board}
+                          setDetailId={setDetailId}
+                          setEditingItem={setEditingItem}
+                          removeItem={removeItem}
+                        />
                       ))}
                     </ul>
                   )}
@@ -275,7 +320,7 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
             </div>
 
             <aside className="min-w-0" aria-label="Memory activity">
-              <SectionLabel>Memory activity</SectionLabel>
+              <SectionLabel className="mb-2">Memory activity</SectionLabel>
               <MemoryTimeline events={events} onOpen={(item) => setDetailId(item.id)} />
             </aside>
           </div>
@@ -287,13 +332,21 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
             <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">All memory</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    All memory
+                  </p>
                   <div className="hidden h-px flex-1 bg-border/60 sm:block" aria-hidden="true" />
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">Everything ArVO remembers about this project.</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Everything ArVO remembers about this project.
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-1">
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by memory type">
+                <div
+                  className="flex flex-wrap gap-1"
+                  role="group"
+                  aria-label="Filter by memory type"
+                >
                   {TYPE_FILTERS.map((f) => (
                     <button
                       key={f}
@@ -321,7 +374,10 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
                 >
                   <Pin className="h-3 w-3" aria-hidden="true" /> Pinned
                 </button>
-                <Select value={importanceFilter} onValueChange={(v) => setImportanceFilter(v as ImportanceFilter)}>
+                <Select
+                  value={importanceFilter}
+                  onValueChange={(v) => setImportanceFilter(v as ImportanceFilter)}
+                >
                   <SelectTrigger
                     className="h-7 w-[118px] px-2 text-xs text-muted-foreground"
                     aria-label="Filter by importance"
@@ -331,11 +387,16 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
                   <SelectContent>
                     <SelectItem value="ALL">Any importance</SelectItem>
                     {MEMORY_IMPORTANCES.map((level) => (
-                      <SelectItem key={level} value={level}>{importanceMeta[level].label} importance</SelectItem>
+                      <SelectItem key={level} value={level}>
+                        {importanceMeta[level].label} importance
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+                <Select
+                  value={statusFilter}
+                  onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+                >
                   <SelectTrigger
                     className="h-7 w-[118px] px-2 text-xs text-muted-foreground"
                     aria-label="Filter by lifecycle status"
@@ -355,7 +416,9 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
             {filtered.length === 0 ? (
               <div className="flex min-h-40 flex-col items-center justify-center gap-1 text-center">
                 <p className="text-sm font-medium">
-                  {statusFilter === "ARCHIVED" ? "Nothing archived yet." : "No memories match these filters."}
+                  {statusFilter === "ARCHIVED"
+                    ? "Nothing archived yet."
+                    : "No memories match these filters."}
                 </p>
                 <p className="max-w-xs text-xs text-muted-foreground">
                   {statusFilter === "ARCHIVED"
@@ -375,7 +438,14 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
             ) : (
               <ul className="divide-y divide-border/50">
                 {filtered.map((item) => (
-                  <MemoryRow key={item.id} item={item} board={board} setDetailId={setDetailId} setEditingItem={setEditingItem} removeItem={removeItem} />
+                  <MemoryRow
+                    key={item.id}
+                    item={item}
+                    board={board}
+                    setDetailId={setDetailId}
+                    setEditingItem={setEditingItem}
+                    removeItem={removeItem}
+                  />
                 ))}
               </ul>
             )}
