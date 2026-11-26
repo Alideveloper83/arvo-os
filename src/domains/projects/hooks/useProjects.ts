@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { getProjects, getServerProjects, subscribeProjects } from "../state/project-store";
+import { getProjects, getServerProjects } from "../state/project-store";
+import { subscribeRegistrySnapshot } from "../state/project-registry";
 import type { Project } from "../types/project.types";
 
 /**
@@ -10,5 +11,5 @@ import type { Project } from "../types/project.types";
  * archive, delete — updates all mounted consumers without remounting them.
  */
 export function useProjects(): Project[] {
-  return useSyncExternalStore(subscribeProjects, getProjects, getServerProjects);
+  return useSyncExternalStore(subscribeRegistrySnapshot, getProjects, getServerProjects);
 }
