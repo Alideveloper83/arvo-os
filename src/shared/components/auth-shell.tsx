@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { XosLogo } from "@/shared/components/xos-logo";
+import { Button } from "@/shared/ui/button";
 import { getSupabaseAuth } from "@/infrastructure/auth";
 import { authCallbackUrl } from "@/infrastructure/auth/auth-redirect";
 import type { ReactNode, RefObject } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 export function AuthShell({
@@ -33,7 +34,6 @@ export function OAuthButtons({
   redirectTo,
   compact = false,
   split = false,
-  rememberLastProvider = false,
 }: {
   disabled?: boolean;
   onError?: (message: string) => void;
@@ -41,22 +41,10 @@ export function OAuthButtons({
   redirectTo?: string;
   compact?: boolean;
   split?: boolean;
-  rememberLastProvider?: boolean;
 }) {
   const [providerLoading, setProviderLoading] = useState<"github" | "google" | null>(null);
-  const [lastProvider, setLastProvider] = useState<"github" | "google" | null>(null);
-  useEffect(() => {
-    if (!rememberLastProvider) return;
-    try {
-      const stored = window.localStorage.getItem("arvo:last-auth-provider");
-      if (stored === "github" || stored === "google") setLastProvider(stored);
-    } catch { /* unavailable storage does not block OAuth */ }
-  }, [rememberLastProvider]);
   const handle = async (provider: "github" | "google") => {
     setProviderLoading(provider);
-    if (rememberLastProvider) {
-      try { window.localStorage.setItem("arvo:last-auth-provider", provider); } catch { /* unavailable storage is harmless */ }
-    }
     try {
       if (onBeforeStart && !(await onBeforeStart(provider))) return;
       const result = await getSupabaseAuth().signInWithOAuth(provider, redirectTo ?? authCallbackUrl("/home"));
@@ -69,26 +57,26 @@ export function OAuthButtons({
   };
   return (
     <div className={split ? "grid grid-cols-2 gap-3" : compact ? "space-y-2" : "space-y-2.5"}>
-      <button
+      <Button
         type="button"
+        variant="outline"
         disabled={disabled || Boolean(providerLoading)}
         onClick={() => void handle("github")}
-        className={`relative inline-flex w-full items-center justify-center gap-2 rounded-[10px] border border-input bg-background/60 text-sm font-medium transition-colors hover:border-foreground/20 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${split ? "h-11" : compact ? "h-10" : "h-11"}`}
+        className={`relative w-full rounded-[10px] bg-background/60 font-medium hover:border-foreground/20 hover:bg-accent ${split ? "h-11" : compact ? "h-10" : "h-11"}`}
       >
         {providerLoading === "github" ? <Loader2 className="h-4 w-4 animate-spin" /> : <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18.92-.26 1.91-.39 2.9-.39s1.98.13 2.9.39c2.21-1.49 3.18-1.18 3.18-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.25 5.69.41.35.78 1.05.78 2.11v3.13c0 .31.21.67.8.56 4.56-1.53 7.85-5.83 7.85-10.91C23.5 5.65 18.35.5 12 .5z"/></svg>}
         <span className="max-[360px]:hidden">{split ? "GitHub" : "Continue with GitHub"}</span>
-        {rememberLastProvider && lastProvider === "github" && <span className="absolute -right-2 top-0 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">Last used</span>}
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="outline"
         disabled={disabled || Boolean(providerLoading)}
         onClick={() => void handle("google")}
-        className={`relative inline-flex w-full items-center justify-center gap-2 rounded-[10px] border border-input bg-background/60 text-sm font-medium transition-colors hover:border-foreground/20 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${split ? "h-11" : compact ? "h-10" : "h-11"}`}
+        className={`relative w-full rounded-[10px] bg-background/60 font-medium hover:border-foreground/20 hover:bg-accent ${split ? "h-11" : compact ? "h-10" : "h-11"}`}
       >
         {providerLoading === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <svg className="h-4 w-4" viewBox="0 0 24 24"><path fill="currentColor" d="M21.35 11.1H12v3.2h5.35c-.23 1.4-1.65 4.1-5.35 4.1-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.57-2.48C16.9 4.05 14.7 3 12 3 6.95 3 2.85 7.05 2.85 12.1S6.95 21.2 12 21.2c6.9 0 9.5-4.83 9.5-9.18 0-.62-.07-1.1-.15-1.92z"/></svg>}
         <span className="max-[360px]:hidden">{split ? "Google" : "Continue with Google"}</span>
-        {rememberLastProvider && lastProvider === "google" && <span className="absolute -right-2 top-0 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">Last used</span>}
-      </button>
+      </Button>
     </div>
   );
 }

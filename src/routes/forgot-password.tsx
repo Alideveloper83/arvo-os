@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AuthShell } from "@/shared/components/auth-shell";
+import { AuthSubmitButton } from "@/shared/components/auth/AuthSubmitButton";
 import { getSupabaseAuth } from "@/infrastructure/auth";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { Label } from "@/shared/ui/label";
+import { AuthTextField } from "@/shared/components/auth/AuthTextField";
 import { VerifyIcon } from "./-verify-icon";
 
 const COOLDOWN_KEY = "arvo:forgot-password-cooldown-until:v1";
@@ -50,12 +50,14 @@ function openEmailApp(email: string): void {
   }
 }
 
-function friendlyError(message: string, status?: number, code?: string): string {
+export function friendlyError(message: string, status?: number, code?: string): string {
   const value = `${message} ${code ?? ""}`.toLowerCase();
   return status === 429 || value.includes("rate") || value.includes("too many")
     ? "Too many attempts. Please wait a moment."
     : "We couldn't send the reset link. Please try again.";
 }
+
+export const forgotPasswordSuccessMessage = "If an account exists for this email, we'll send you a password reset link. Check your inbox and spam folder.";
 
 function ForgotPage() {
   const { email: queryEmail } = Route.useSearch();
@@ -149,14 +151,14 @@ function ForgotPage() {
     >
       {sent ? <div className="motion-safe:animate-fade-up text-center" aria-live="polite">
         <VerifyIcon />
-        <p className="mx-auto mt-5 max-w-[300px] text-sm leading-relaxed text-muted-foreground">If an account exists for <span className="break-all font-semibold text-primary">{email}</span>, we've sent a link to reset your password.</p>
-        <Button type="button" onClick={() => openEmailApp(email)} className="mt-6 h-11 w-full rounded-[10px] bg-gradient-to-b from-primary to-primary/80 text-primary-foreground shadow-glow transition-transform hover:brightness-110 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring">Open email app</Button>
+        <p className="mx-auto mt-5 max-w-[300px] text-sm leading-relaxed text-muted-foreground">If an account exists for <span className="break-all font-semibold text-primary">{email}</span>, we'll send you a password reset link. Check your inbox and spam folder.</p>
+        <Button type="button" variant="default" onClick={() => openEmailApp(email)} className="mt-6 h-11 w-full rounded-[10px] font-medium shadow-glow transition-transform hover:brightness-110 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring">Open email app</Button>
         <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">Didn't get it? <button type="button" onClick={() => void resend()} disabled={loading || cooldownSeconds > 0} className="font-medium text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-60">{loading ? <><Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />Sending...</> : cooldownSeconds > 0 ? `Resend in 0:${String(cooldownSeconds).padStart(2, "0")}` : "Resend link"}</button></p>
         <div className="mt-6 border-t border-border pt-5"><Link to="/login" className="inline-flex h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="h-4 w-4" /> Back to sign in</Link></div>
         <button type="button" onClick={() => { setSent(false); setError(""); }} className="mt-4 text-[13px] text-muted-foreground hover:text-primary hover:underline">Use a different email</button>
       </div> : <form onSubmit={(event) => { event.preventDefault(); void sendResetLink(); }} className="space-y-4" noValidate>
-        <div className="space-y-1.5"><Label htmlFor="email" className="text-[13px] font-medium text-white">Email</Label><Input id="email" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="you@company.com" autoComplete="email" autoFocus aria-invalid={Boolean(error)} aria-describedby={error ? "email-error" : undefined} className="h-11 border-input bg-background/50 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring" />{error && <p id="email-error" className="flex items-center gap-1 text-[13px] text-[#F87171]" aria-live="polite"><AlertCircle className="h-3.5 w-3.5" />{error}</p>}</div>
-        <Button type="submit" disabled={loading} className="h-11 w-full gap-2 rounded-[10px] bg-gradient-to-b from-primary to-primary/80 text-primary-foreground shadow-glow transition-transform hover:brightness-110 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring">{loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending...</> : "Send reset link"}</Button>
+        <AuthTextField id="email" label="Email" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="you@company.com" autoComplete="email" autoFocus error={error} errorId="email-error" />
+        <AuthSubmitButton loading={loading} loadingLabel="Sending..." variant="default">Send reset link</AuthSubmitButton>
         <Link to="/login" className="mx-auto flex h-11 items-center justify-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="h-4 w-4" /> Back to sign in</Link>
       </form>}
     </AuthShell>

@@ -30,6 +30,7 @@ export function validateSignupIntent(value: unknown, now = Date.now()): SignupIn
   if (!value || typeof value !== "object") return failure("Signup consent is missing or invalid.");
   const candidate = value as Partial<SignupIntent>;
   if (candidate.method !== "email" && candidate.method !== "google" && candidate.method !== "github") return failure("Signup method is invalid.");
+  if (candidate.method === "email" && (typeof candidate.fullName !== "string" || !candidate.fullName.trim())) return failure("Full name is required.");
   if (typeof candidate.termsVersion !== "string" || !candidate.termsVersion.trim()) return failure("Terms acceptance is required.");
   if (typeof candidate.privacyVersion !== "string" || !candidate.privacyVersion.trim()) return failure("Privacy Policy acceptance is required.");
   if (typeof candidate.acceptedAt !== "string" || !Number.isFinite(Date.parse(candidate.acceptedAt))) return failure("Consent timestamp is invalid.");
@@ -37,8 +38,7 @@ export function validateSignupIntent(value: unknown, now = Date.now()): SignupIn
   if (acceptedAt > now + 60_000 || now - acceptedAt > SIGNUP_INTENT_TTL_MS) return failure("Signup consent has expired.");
   const expiresAt = typeof candidate.expiresAt === "string" ? Date.parse(candidate.expiresAt) : NaN;
   if (!Number.isFinite(expiresAt) || expiresAt < now) return failure("Signup consent has expired.");
-  const fullName = candidate.fullName == null ? null : candidate.fullName.trim();
-  if (fullName !== null && !fullName) return failure("Full name is invalid.");
+  const fullName = typeof candidate.fullName === "string" ? candidate.fullName.trim() || null : null;
   return {
     ok: true,
     value: {

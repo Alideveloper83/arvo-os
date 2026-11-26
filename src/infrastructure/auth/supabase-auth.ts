@@ -1,6 +1,7 @@
 import type { AuthChangeEvent, SupabaseClient } from "@supabase/supabase-js";
-import type { AuthProviderError, AuthResult, AuthService, AuthSession, AuthSessionState, AuthenticatedIdentity } from "./supabase-types";
+import type { AuthProviderError, AuthResult, AuthService, AuthSession, AuthSessionState, AuthenticatedIdentity, AuthSignupResult } from "./supabase-types";
 import type { Session } from "@supabase/supabase-js";
+import { resolveOAuthDisplayName } from "./oauth-name";
 
 function providerError(error: { message?: string; code?: string; status?: number } | null | undefined): AuthProviderError {
   return {
@@ -12,11 +13,8 @@ function providerError(error: { message?: string; code?: string; status?: number
 
 function identityFromSession(session: Session): AuthenticatedIdentity {
   const user = session.user;
-  const displayName = typeof user.user_metadata?.display_name === "string"
-    ? user.user_metadata.display_name
-    : typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name
-      : null;
+  const provider = typeof user.app_metadata?.provider === "string" ? user.app_metadata.provider : "email";
+  const displayName = resolveOAuthDisplayName(provider === "google" || provider === "github" ? provider : "email", user.user_metadata);
   return {
     id: user.id,
     email: user.email ?? null,
@@ -102,7 +100,7 @@ export function createAuthService(client: SupabaseClient): AuthService {
       if (error) return failure(providerError(error));
       const next = apply(data.session);
       emit(next);
-      return success(next.session);
+      return success<AuthSignupResult>({ session: next.session, userCreated: Boolean(data.user && (!Array.isArray(data.user.identities) || data.user.identities.length > 0)) });
     },
     async signOut() {
       if (signOutInFlight) return signOutInFlight;
@@ -188,7 +186,7 @@ export function createUnavailableAuthService(error: AuthProviderError): AuthServ
       return () => {};
     },
     signIn: () => unavailable<AuthSession | null>(),
-    signUp: () => unavailable<AuthSession | null>(),
+    signUp: () => unavailable<AuthSignupResult>(),
     signOut: () => unavailable<void>(),
     signOutLocal: () => unavailable<void>(),
     signInWithOAuth: () => unavailable<null>(),

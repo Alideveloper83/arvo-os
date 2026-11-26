@@ -29,7 +29,7 @@ const fakeClient = {
       return { data: { subscription: { unsubscribe: () => { unsubscribeCount++; } } } };
     },
     async signInWithPassword() { return mode === "failure" ? { data: { session: null }, error: { message: "invalid credentials", code: "invalid_credentials", status: 400 } } : { data: { session: providerSession }, error: null }; },
-    async signUp() { return mode === "failure" ? { data: { session: null }, error: { message: "signup failed", code: "signup_error", status: 400 } } : { data: { session: null }, error: null }; },
+    async signUp() { return mode === "failure" ? { data: { session: null, user: null }, error: { message: "signup failed", code: "signup_error", status: 400 } } : { data: { session: null, user: { ...providerSession.user, identities: [{ id: "identity-1" }] } }, error: null }; },
     async signOut(options?: unknown) { localSignOutScope = options; return mode === "failure" ? { error: { message: "signout failed", code: "signout_error", status: 500 } } : { error: null }; },
     async signInWithOAuth() { return mode === "failure" ? { error: { message: "oauth failed", code: "oauth_error", status: 400 } } : { error: null }; },
     async resetPasswordForEmail() { return mode === "failure" ? { error: { message: "reset failed", code: "reset_error", status: 400 } } : { error: null }; },
@@ -70,6 +70,9 @@ if (signedIn.ok) {
   assert.equal(signedIn.value?.identity.displayName, "Person");
   assert.equal("accessToken" in (signedIn.value ?? {}), false);
 }
+const signup = await service.signUp("new@example.com", "password", "New Person");
+assert.equal(signup.ok, true);
+if (signup.ok) assert.equal(signup.value.userCreated, true, "a provider user with an identity is treated as a new signup");
 
 mode = "failure";
 for (const operation of [

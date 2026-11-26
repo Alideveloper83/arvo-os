@@ -15,6 +15,11 @@ export interface AuthSession {
   expiresAt: number | null;
 }
 
+export interface AuthSignupResult {
+  session: AuthSession | null;
+  userCreated: boolean;
+}
+
 export interface AuthProviderError {
   message: string;
   code?: string;
@@ -35,7 +40,7 @@ export interface AuthService {
   getSession(): Promise<AuthResult<AuthSession | null>>;
   subscribe(listener: (state: AuthSessionState) => void): () => void;
   signIn(email: string, password: string): Promise<AuthResult<AuthSession | null>>;
-  signUp(email: string, password: string, displayName?: string, emailRedirectTo?: string): Promise<AuthResult<AuthSession | null>>;
+  signUp(email: string, password: string, displayName?: string, emailRedirectTo?: string): Promise<AuthResult<AuthSignupResult>>;
   signOut(): Promise<AuthResult<void>>;
   signOutLocal(): Promise<AuthResult<void>>;
   signInWithOAuth(provider: Provider, redirectTo?: string): Promise<AuthResult<null>>;
