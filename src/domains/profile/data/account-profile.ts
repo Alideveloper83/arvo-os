@@ -1,4 +1,10 @@
 import { getSupabaseClient } from "@/infrastructure/auth";
+import { subscribeAccountRuntimeGeneration } from "@/infrastructure/auth/account-generation";
+import {
+  getValidatedAccountIdentity,
+  isValidatedAccountIdentityCurrent,
+  type ValidatedAccountIdentity,
+} from "@/infrastructure/auth/validated-account-identity";
 import type {
   AccountProfile,
   AccountProfileCreationInput,
@@ -29,6 +35,15 @@ const providers = new Set<AccountProfileProvider>(["email", "google", "github", 
 const EDITABLE_FIELDS = new Set(["fullName", "countryName", "countryCode"]);
 const MAX_NAME_LENGTH = 200;
 const MAX_COUNTRY_NAME_LENGTH = 120;
+type CachedProfile = { identity: ValidatedAccountIdentity; value: AccountProfile | null };
+type PendingProfile = { identity: ValidatedAccountIdentity; promise: Promise<AccountProfileResult<AccountProfile | null>> };
+let cachedProfile: CachedProfile | null = null;
+let pendingProfile: PendingProfile | null = null;
+
+subscribeAccountRuntimeGeneration(() => {
+  cachedProfile = null;
+  pendingProfile = null;
+});
 
 function failure<T>(message: string, code?: string): AccountProfileResult<T> {
   return { ok: false, error: { message, ...(code ? { code } : {}) } };
@@ -63,15 +78,8 @@ function mapProfile(row: ProfileRow): AccountProfile | null {
   };
 }
 
-async function currentUserId(): Promise<AccountProfileResult<string>> {
-  try {
-    const { data, error } = await getSupabaseClient().auth.getUser();
-    if (error) return failure(error.message, error.code);
-    if (!data.user?.id) return failure("You must be signed in to access the account profile.", "profile_auth_required");
-    return { ok: true, value: data.user.id };
-  } catch (error) {
-    return errorResult(error);
-  }
+async function currentIdentity(): Promise<AccountProfileResult<ValidatedAccountIdentity>> {
+  return getValidatedAccountIdentity();
 }
 
 async function readProfileForUser(userId: string): Promise<AccountProfileResult<AccountProfile | null>> {
@@ -80,16 +88,44 @@ async function readProfileForUser(userId: string): Promise<AccountProfileResult<
     if (error) return failure(error.message, error.code);
     if (!data) return { ok: true, value: null };
     const profile = mapProfile(data as ProfileRow);
+    if (profile && profile.id !== userId) return failure("Supabase returned a profile for a different account.", "profile_account_mismatch");
     return profile ? { ok: true, value: profile } : failure("Supabase returned an invalid account profile.", "profile_invalid");
   } catch (error) {
     return errorResult(error);
   }
 }
 
+function sameIdentity(a: ValidatedAccountIdentity, b: ValidatedAccountIdentity): boolean {
+  return a.userId === b.userId && a.generation === b.generation;
+}
+
+function cacheProfile(identity: ValidatedAccountIdentity, value: AccountProfile | null): void {
+  if (isValidatedAccountIdentityCurrent(identity)) cachedProfile = { identity, value };
+}
+
+async function resolveProfile(identity: ValidatedAccountIdentity): Promise<AccountProfileResult<AccountProfile | null>> {
+  if (!isValidatedAccountIdentityCurrent(identity)) return failure("The authenticated account changed.", "account_changed");
+  if (cachedProfile && sameIdentity(cachedProfile.identity, identity)) return { ok: true, value: cachedProfile.value };
+  if (pendingProfile && sameIdentity(pendingProfile.identity, identity)) return pendingProfile.promise;
+
+  const promise = (async () => {
+    const result = await readProfileForUser(identity.userId);
+    if (!isValidatedAccountIdentityCurrent(identity)) return failure<AccountProfile | null>("The authenticated account changed while the profile was loading.", "account_changed");
+    if (result.ok) cacheProfile(identity, result.value);
+    return result;
+  })();
+  pendingProfile = { identity, promise };
+  try {
+    return await promise;
+  } finally {
+    if (pendingProfile && sameIdentity(pendingProfile.identity, identity)) pendingProfile = null;
+  }
+}
+
 export async function readAccountProfile(): Promise<AccountProfileResult<AccountProfile | null>> {
-  const user = await currentUserId();
-  if (!user.ok) return user;
-  return readProfileForUser(user.value);
+  const identity = await currentIdentity();
+  if (!identity.ok) return identity;
+  return resolveProfile(identity.value);
 }
 
 function validateCreation(input: AccountProfileCreationInput): AccountProfileResult<{ fullName?: string | null }> {
@@ -103,28 +139,39 @@ function validateCreation(input: AccountProfileCreationInput): AccountProfileRes
 export async function ensureAccountProfile(
   input: AccountProfileCreationInput = {},
 ): Promise<AccountProfileResult<AccountProfile>> {
-  const user = await currentUserId();
-  if (!user.ok) return user;
+  const identity = await currentIdentity();
+  if (!identity.ok) return identity;
   const valid = validateCreation(input);
   if (!valid.ok) return valid;
 
   try {
-    const existing = await readProfileForUser(user.value);
+    const existing = await resolveProfile(identity.value);
     if (!existing.ok) return existing;
+    if (!isValidatedAccountIdentityCurrent(identity.value)) return failure("The authenticated account changed.", "account_changed");
     if (existing.value) return { ok: true, value: existing.value };
 
-    const payload = { id: user.value, ...(valid.value.fullName !== undefined ? { full_name: valid.value.fullName } : {}) };
+    if (!isValidatedAccountIdentityCurrent(identity.value)) return failure("The authenticated account changed.", "account_changed");
+    const payload = { id: identity.value.userId, ...(valid.value.fullName !== undefined ? { full_name: valid.value.fullName } : {}) };
     const { data, error } = await getSupabaseClient().from("profiles").insert(payload).select("*").single();
     if (!error) {
       const profile = mapProfile(data as ProfileRow);
-      return profile ? { ok: true, value: profile } : failure("Supabase returned an invalid account profile.", "profile_invalid");
+      if (!profile) return failure("Supabase returned an invalid account profile.", "profile_invalid");
+      if (profile.id !== identity.value.userId) return failure("Supabase returned a profile for a different account.", "profile_account_mismatch");
+      cacheProfile(identity.value, profile);
+      return isValidatedAccountIdentityCurrent(identity.value)
+        ? { ok: true, value: profile }
+        : failure("The authenticated account changed while the profile was being created.", "account_changed");
     }
 
     // Another tab may have won the insert between our read and insert. Read
     // the row back and preserve it instead of retrying with an overwrite.
     if (error.code === "23505" || error.code === "409") {
-      const raced = await readProfileForUser(user.value);
-      if (raced.ok && raced.value) return { ok: true, value: raced.value };
+      const raced = await readProfileForUser(identity.value.userId);
+      if (raced.ok && raced.value) {
+        if (!isValidatedAccountIdentityCurrent(identity.value)) return failure("The authenticated account changed while the profile was being created.", "account_changed");
+        cacheProfile(identity.value, raced.value);
+        return { ok: true, value: raced.value };
+      }
       if (!raced.ok) return raced;
     }
     return failure(error.message, error.code);
@@ -164,8 +211,8 @@ function validatePatch(patch: AccountProfilePatch): AccountProfileResult<Account
 }
 
 export async function updateAccountProfile(patch: AccountProfilePatch): Promise<AccountProfileResult<AccountProfile>> {
-  const user = await currentUserId();
-  if (!user.ok) return user;
+  const identity = await currentIdentity();
+  if (!identity.ok) return identity;
   const valid = validatePatch(patch);
   if (!valid.ok) return valid;
 
@@ -175,18 +222,24 @@ export async function updateAccountProfile(patch: AccountProfilePatch): Promise<
       ...(valid.value.countryName !== undefined ? { country_name: valid.value.countryName } : {}),
       ...(valid.value.countryCode !== undefined ? { country_code: valid.value.countryCode } : {}),
     };
-    const { data, error } = await getSupabaseClient().from("profiles").update(update).eq("id", user.value).select("*").single();
+    const { data, error } = await getSupabaseClient().from("profiles").update(update).eq("id", identity.value.userId).select("*").single();
     if (error) return failure(error.message, error.code);
     const profile = mapProfile(data as ProfileRow);
-    return profile ? { ok: true, value: profile } : failure("Supabase returned an invalid account profile.", "profile_invalid");
+    if (!profile) return failure("Supabase returned an invalid account profile.", "profile_invalid");
+    if (profile.id !== identity.value.userId) return failure("Supabase returned a profile for a different account.", "profile_account_mismatch");
+    if (!isValidatedAccountIdentityCurrent(identity.value)) return failure("The authenticated account changed while the profile was being updated.", "account_changed");
+    cacheProfile(identity.value, profile);
+    return isValidatedAccountIdentityCurrent(identity.value)
+      ? { ok: true, value: profile }
+      : failure("The authenticated account changed while the profile was being updated.", "account_changed");
   } catch (error) {
     return errorResult(error);
   }
 }
 
 export async function initializeSignupProfile(input: SignupProfileInput): Promise<AccountProfileResult<AccountProfile>> {
-  const user = await currentUserId();
-  if (!user.ok) return user;
+  const identity = await currentIdentity();
+  if (!identity.ok) return identity;
   if (typeof input.fullName !== "string" || !input.fullName.trim()) {
     return failure("Signup profile details are invalid.", "profile_invalid_signup");
   }
@@ -202,20 +255,28 @@ export async function initializeSignupProfile(input: SignupProfileInput): Promis
     });
     if (error) return failure(error.message, error.code);
     const profile = mapProfile(data as ProfileRow);
-    return profile ? { ok: true, value: profile } : failure("Supabase returned an invalid account profile.", "profile_invalid");
+    if (!profile) return failure("Supabase returned an invalid account profile.", "profile_invalid");
+    if (profile.id !== identity.value.userId) return failure("Supabase returned a profile for a different account.", "profile_account_mismatch");
+    if (!isValidatedAccountIdentityCurrent(identity.value)) return failure("The authenticated account changed while onboarding was being completed.", "account_changed");
+    cacheProfile(identity.value, profile);
+    return { ok: true, value: profile };
   } catch (error) {
     return errorResult(error);
   }
 }
 
 export async function completeAccountOnboarding(): Promise<AccountProfileResult<AccountProfile>> {
-  const user = await currentUserId();
-  if (!user.ok) return user;
+  const identity = await currentIdentity();
+  if (!identity.ok) return identity;
   try {
     const { data, error } = await getSupabaseClient().rpc("complete_account_onboarding");
     if (error) return failure(error.message, error.code);
     const profile = mapProfile(data as ProfileRow);
-    return profile ? { ok: true, value: profile } : failure("Supabase returned an invalid account profile.", "profile_invalid");
+    if (!profile) return failure("Supabase returned an invalid account profile.", "profile_invalid");
+    if (profile.id !== identity.value.userId) return failure("Supabase returned a profile for a different account.", "profile_account_mismatch");
+    if (!isValidatedAccountIdentityCurrent(identity.value)) return failure("The authenticated account changed while onboarding was being completed.", "account_changed");
+    cacheProfile(identity.value, profile);
+    return { ok: true, value: profile };
   } catch (error) {
     return errorResult(error);
   }
