@@ -34,9 +34,18 @@ function sessionFromProvider(session: Session | null): AuthSession | null {
 function success<T>(value: T): AuthResult<T> { return { ok: true, value }; }
 function failure<T>(error: AuthProviderError): AuthResult<T> { return { ok: false, error }; }
 
+const SESSION_REUSE_SKEW_SECONDS = 60;
+
+function sessionCanBeReused(session: AuthSessionState["session"]): session is NonNullable<AuthSessionState["session"]> {
+  return session !== null
+    && session.expiresAt !== null
+    && session.expiresAt > Math.floor(Date.now() / 1000) + SESSION_REUSE_SKEW_SECONDS;
+}
+
 export function createAuthService(client: SupabaseClient): AuthService {
   let state: AuthSessionState = { status: "loading", session: null, error: null };
   let signOutInFlight: Promise<AuthResult<void>> | null = null;
+  let getSessionInFlight: Promise<AuthResult<AuthSession | null>> | null = null;
   let authEventVersion = 0;
   let passwordRecoverySession = false;
   const listeners = new Set<(next: AuthSessionState) => void>();
@@ -50,19 +59,34 @@ export function createAuthService(client: SupabaseClient): AuthService {
     error,
   });
 
-  const getSession = async (): Promise<AuthResult<AuthSession | null>> => {
+  const getSession = (): Promise<AuthResult<AuthSession | null>> => {
+    // The provider state is kept current by Supabase auth events. Reuse it while
+    // the access token is safely away from expiry instead of emitting `loading`
+    // and unmounting the protected shell on every client-side route transition.
+    if (state.status === "signed-in" && sessionCanBeReused(state.session)) {
+      return Promise.resolve(success(state.session));
+    }
+    if (getSessionInFlight) return getSessionInFlight;
+
     const requestEventVersion = authEventVersion;
     emit({ ...state, status: "loading", error: null });
-    const { data, error } = await client.auth.getSession();
-    if (authEventVersion !== requestEventVersion) return success(state.session);
-    if (error) {
-      const issue = providerError(error);
-      emit(apply(null, issue));
-      return failure(issue);
-    }
-    const next = apply(data.session);
-    emit(next);
-    return success(next.session);
+    const request = (async (): Promise<AuthResult<AuthSession | null>> => {
+      const { data, error } = await client.auth.getSession();
+      if (authEventVersion !== requestEventVersion) return success(state.session);
+      if (error) {
+        const issue = providerError(error);
+        emit(apply(null, issue));
+        return failure(issue);
+      }
+      const next = apply(data.session);
+      emit(next);
+      return success(next.session);
+    })();
+    const tracked = request.finally(() => {
+      if (getSessionInFlight === tracked) getSessionInFlight = null;
+    });
+    getSessionInFlight = tracked;
+    return tracked;
   };
 
   return {
