@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { getSupabaseAuth } from "./index";
 import { resetAccountScopedRuntime } from "./account-runtime";
 import type { AuthSessionState } from "./supabase-types";
@@ -8,7 +7,6 @@ const INITIAL_STATE: AuthSessionState = { status: "loading", session: null, erro
 const AuthSessionContext = createContext<AuthSessionState>(INITIAL_STATE);
 
 export function AuthSessionProvider({ children }: { children: ReactNode }) {
-  const queryClient = useQueryClient();
   const [state, setState] = useState<AuthSessionState>(INITIAL_STATE);
   const previousUserId = useRef<string | null>(null);
 
@@ -21,8 +19,6 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       if (nextUserId !== previousUserId.current && (previousUserId.current !== null || nextUserId !== null)) {
         previousUserId.current = nextUserId;
         resetAccountScopedRuntime();
-        void queryClient.cancelQueries();
-        queryClient.clear();
       }
       setState(next);
     };
@@ -50,7 +46,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       active = false;
       unsubscribe();
     };
-  }, [queryClient]);
+  }, []);
 
   const value = useMemo(() => state, [state]);
   return <AuthSessionContext.Provider value={value}>{children}</AuthSessionContext.Provider>;
