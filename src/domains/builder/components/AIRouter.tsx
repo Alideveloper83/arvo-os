@@ -1,11 +1,13 @@
 import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { cn } from "@/shared/utils/cn";
 import { Wand2, Command, CornerDownLeft, Send, Sparkles, X } from "lucide-react";
-import { models } from "../data/builder-config";
 import type { BuilderState } from "../hooks/useBuilderState";
 import type { useBuilderActions } from "../hooks/useBuilderActions";
+
+const DEFAULT_MODELS = [
+  { name: "Auto", tag: "auto", hint: "Automatic routing" },
+];
 
 export function AIRouter({ state, actions }: { state: BuilderState; actions: ReturnType<typeof useBuilderActions> }) {
   const { prompt, setPrompt, selectedModel, setSelectedModel, routing, setRouting } = state;
@@ -32,25 +34,20 @@ export function AIRouter({ state, actions }: { state: BuilderState; actions: Ret
         />
         <div className="mt-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex flex-wrap items-center gap-1">
-            {models.map((m) => {
+            {DEFAULT_MODELS.map((m) => {
               const sel = m.name === selectedModel;
               return (
-                <Tooltip key={m.name}>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => setSelectedModel(m.name)}
-                      className={cn(
-                        "h-7 rounded-md px-2.5 text-[11px] font-mono border transition-all",
-                        sel ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-background hover:border-foreground/20 text-muted-foreground",
-                        m.name === "Auto" && sel && "bg-gradient-to-r from-primary/15 to-primary/5",
-                      )}
-                    >
-                      {m.name === "Auto" && <Sparkles className="inline h-2.5 w-2.5 mr-1 -mt-0.5" />}
-                      {m.name}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="text-[10px]">{m.hint}</TooltipContent>
-                </Tooltip>
+                <span
+                  key={m.name}
+                  className={cn(
+                    "h-7 rounded-md px-2.5 text-[11px] font-mono border transition-all",
+                    sel ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-background hover:border-foreground/20 text-muted-foreground",
+                    m.name === "Auto" && sel && "bg-gradient-to-r from-primary/15 to-primary/5",
+                  )}
+                >
+                  {m.name === "Auto" && <Sparkles className="inline h-2.5 w-2.5 mr-1 -mt-0.5" />}
+                  {m.name}
+                </span>
               );
             })}
           </div>

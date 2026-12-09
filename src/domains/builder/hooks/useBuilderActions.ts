@@ -1,5 +1,4 @@
 import { toast } from "sonner";
-import { stages } from "../data/builder-config";
 import { routeExplanation } from "../utils/router.utils";
 import { nowTime } from "../utils/builder.utils";
 import type { AgentStatus } from "../types/agent.types";

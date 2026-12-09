@@ -28,7 +28,6 @@ import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAssistantRouteImport } from './routes/_app.assistant'
 import { Route as AppBuilderRouteImport } from './routes/_app.builder'
 import { Route as AppConnectionsRouteImport } from './routes/_app.connections'
-import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppDeploymentsRouteImport } from './routes/_app.deployments'
 import { Route as AppForgeRouteImport } from './routes/_app.forge'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
@@ -150,11 +149,6 @@ const AppBuilderRoute = AppBuilderRouteImport.update({
 const AppConnectionsRoute = AppConnectionsRouteImport.update({
   id: '/connections',
   path: '/connections',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDeploymentsRoute = AppDeploymentsRouteImport.update({
@@ -308,7 +302,6 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AppAssistantRoute
   '/builder': typeof AppBuilderRoute
   '/connections': typeof AppConnectionsRoute
-  '/dashboard': typeof AppDashboardRoute
   '/deployments': typeof AppDeploymentsRoute
   '/forge': typeof AppForgeRoute
   '/home': typeof AppHomeRoute
@@ -355,7 +348,6 @@ export interface FileRoutesByTo {
   '/assistant': typeof AppAssistantRoute
   '/builder': typeof AppBuilderRoute
   '/connections': typeof AppConnectionsRoute
-  '/dashboard': typeof AppDashboardRoute
   '/deployments': typeof AppDeploymentsRoute
   '/forge': typeof AppForgeRoute
   '/home': typeof AppHomeRoute
@@ -404,7 +396,6 @@ export interface FileRoutesById {
   '/_app/assistant': typeof AppAssistantRoute
   '/_app/builder': typeof AppBuilderRoute
   '/_app/connections': typeof AppConnectionsRoute
-  '/_app/dashboard': typeof AppDashboardRoute
   '/_app/deployments': typeof AppDeploymentsRoute
   '/_app/forge': typeof AppForgeRoute
   '/_app/home': typeof AppHomeRoute
@@ -453,7 +444,6 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/builder'
     | '/connections'
-    | '/dashboard'
     | '/deployments'
     | '/forge'
     | '/home'
@@ -500,7 +490,6 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/builder'
     | '/connections'
-    | '/dashboard'
     | '/deployments'
     | '/forge'
     | '/home'
@@ -548,7 +537,6 @@ export interface FileRouteTypes {
     | '/_app/assistant'
     | '/_app/builder'
     | '/_app/connections'
-    | '/_app/dashboard'
     | '/_app/deployments'
     | '/_app/forge'
     | '/_app/home'
@@ -730,13 +718,6 @@ declare module '@tanstack/react-router' {
       path: '/connections'
       fullPath: '/connections'
       preLoaderRoute: typeof AppConnectionsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/deployments': {
@@ -941,7 +922,6 @@ interface AppRouteChildren {
   AppAssistantRoute: typeof AppAssistantRoute
   AppBuilderRoute: typeof AppBuilderRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
-  AppDashboardRoute: typeof AppDashboardRoute
   AppDeploymentsRoute: typeof AppDeploymentsRoute
   AppForgeRoute: typeof AppForgeRoute
   AppHomeRoute: typeof AppHomeRoute
@@ -965,7 +945,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppAssistantRoute: AppAssistantRoute,
   AppBuilderRoute: AppBuilderRoute,
   AppConnectionsRoute: AppConnectionsRoute,
-  AppDashboardRoute: AppDashboardRoute,
   AppDeploymentsRoute: AppDeploymentsRoute,
   AppForgeRoute: AppForgeRoute,
   AppHomeRoute: AppHomeRoute,

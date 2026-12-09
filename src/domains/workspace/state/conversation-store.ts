@@ -1,24 +1,13 @@
 import { createRevisionedDoc, isBrowser, storageKeys } from "@/infrastructure/persistence";
 import { notifyStorageConflict } from "@/shared/state/storage-conflict";
-import { retiredProjectSeeds } from "@/app/read-models/projects.read-model";
-import { pruneSeedChats } from "../utils/seed-prune";
 import type { Conversation, Message, MessageFeedback } from "../types/workspace.types";
 
 /**
  * The single authoritative conversation registry for the whole application.
  *
- * `arvo:conversations` holds the complete current list — seeded chats adopted
- * on first run, user-created global and project chats, and every
- * create/rename/pin/archive/delete/message mutation. After migration the
- * persisted registry is the truth: deleted seed chats never resurrect from
- * removed seed source on a later load.
- *
- * Migration: there is no legacy persisted chat state (conversations used to
- * live only in component state), so first run adopts the seeds once and
- * backfills `projectId` by matching each seed's project *name* against the
- * project registry. The global Workspace and every Project Workspace read the
- * same snapshot; they differ only by filtering on `projectId` (undefined =
- * global).
+ * `arvo:conversations` holds user-created global and project chats, plus every
+ * create/rename/pin/archive/delete/message mutation. The persisted registry
+ * is the authority: deleted chats never resurrect.
  *
  * Request lifecycle: the user message and an empty reply placeholder are
  * persisted when a send starts; the streamed text lives in memory while tokens
@@ -58,37 +47,6 @@ let loaded = false;
 
 const BUCKETS = new Set(["today", "yesterday", "week", "older"]);
 
-/** Legacy chats carry their own id when they have one; a bare name is resolved. */
-function seedChats(): Conversation[] {
-  return [];
-}
-
-/**
- * Chats seeded against a retired project, and chats
- * from the superseded seed set, cannot vanish by shrinking the seed list — this
- * registry adopts its seeds once, exactly like the project registry — so they
- * are pruned from the stored document instead. Matching is on the resolved
- * `projectId`; the retired *name* is only consulted for a record that never
- * resolved an id, so a project a user happens to name the same way keeps its
- * own chats.
- */
-function pruneSeedChatsFromStorage(list: Conversation[]): Conversation[] {
-  const retired = retiredProjectSeeds();
-  return pruneSeedChats(list, retired.projectIds, retired.projectNames);
-}
-
-/**
- * Add any retained legacy chat the document has never carried. Only reached after a
- * prune actually removed a sample, i.e. when the document was still on the old
- * seed set — so a chat the user deleted stays deleted instead of resurrecting.
- */
-function adoptMissingSeeds(list: Conversation[]): Conversation[] {
-  const present = new Set(list.map((conversation) => conversation.id));
-  const missing = seedChats().filter((seed) => !present.has(seed.id));
-  return missing.length ? [...missing, ...list] : list;
-}
-
-/** Defence in depth: coerce each stored record into a usable Conversation. */
 function normalizeMessage(raw: Message): Message {
   // A hand-edited or legacy record can only ever rate a reply up or down.
   const feedback = raw.feedback === "up" || raw.feedback === "down" ? raw.feedback : undefined;
@@ -131,16 +89,10 @@ function ensureLoaded(): void {
   if (loaded || !isBrowser()) return;
   const stored = doc.load();
   if (stored == null) {
-    conversations = seedChats();
+    conversations = [];
     doc.save(conversations);
   } else {
-    const kept = pruneSeedChatsFromStorage(stored);
-    // Removing a sample is the signal that this document still carries the
-    // superseded seed set, so it moves onto the current one in the same write.
-    // A document with nothing to prune is left alone: a chat the user deleted
-    // is never re-added.
-    conversations = kept.length === stored.length ? kept : adoptMissingSeeds(kept);
-    if (conversations.length !== stored.length) doc.save(conversations);
+    conversations = stored;
   }
   loaded = true;
 }

@@ -18,7 +18,6 @@ export {
   useAssignableProjects,
   findProject,
   projectIdForName,
-  retiredProjectSeeds,
   suggestProject,
   useProjectSummaries,
   useProjectStats,

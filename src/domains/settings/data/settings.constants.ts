@@ -7,5 +7,3 @@ export const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: "← →", label: "Switch Forge stage (outside a text field)" },
   { keys: "Esc", label: "Close dialogs and menus" },
 ];
-
-export const CONN_DEFAULTS = { github: false, vercel: false, supabase: false, figma: false };

@@ -5,7 +5,7 @@
  * `state/project-registry.ts` — one persisted document holding every project
  * record with its tasks, documents, memories and agents embedded. Application
  * code reads project data reactively via `useProjectRegistry`/`useProjects` or
- * the `app/read-models` selections — never the raw seed dataset.
+ * the `app/read-models` selections.
  * `state/project-store.ts` remains only as a legacy import bridge.
  *
  * `ProjectMiniCard` / `ProjectSnapshotCard` / `ProjectNavGroups` are exported
@@ -36,7 +36,6 @@ export {
   findProject,
   getProjects,
   newProjectDraft,
-  retiredDemoSeeds,
   saveProject,
 } from "./state/project-store";
 export {
