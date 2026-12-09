@@ -2,13 +2,11 @@ import { toast } from "sonner";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { MoreHorizontal } from "lucide-react";
-import { artifacts } from "../data/builder-config";
 import { ArtifactGrid } from "./ArtifactGrid";
 import type { BuilderState } from "../hooks/useBuilderState";
 
 export function StageWorkspace({ state }: { state: BuilderState }) {
   const { current, active, stagesState, setArtifactPreview } = state;
-  const items = artifacts[active];
 
   if (!current) {
     return (
@@ -19,12 +17,14 @@ export function StageWorkspace({ state }: { state: BuilderState }) {
     );
   }
 
+  const items = [];
+
   return (
     <section className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-gradient-to-r from-primary/[0.03] to-transparent">
         <div className="flex items-center gap-3">
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary">
-            <current.icon className="h-4 w-4" />
+            {current.icon && <current.icon className="h-4 w-4" />}
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -49,7 +49,7 @@ export function StageWorkspace({ state }: { state: BuilderState }) {
         ) : (
           <div className="py-14 text-center">
             <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-muted/60 text-muted-foreground">
-              <current.icon className="h-4 w-4" />
+              {current.icon && <current.icon className="h-4 w-4" />}
             </div>
             <p className="mt-3 text-sm font-medium">Waiting to start</p>
             <p className="mt-1 text-xs text-muted-foreground">This stage will unlock once {stagesState[stagesState.findIndex(s => s.id === active) - 1]?.name ?? "the previous stage"} completes.</p>

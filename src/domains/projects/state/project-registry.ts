@@ -15,7 +15,6 @@ import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
 import { normalizeMemory } from "@/domains/memory/state/memory-store";
 import type { MemoryItem } from "@/domains/memory/types/memory.types";
 import type { Task } from "@/domains/tasks/types/task.types";
-import { RETIRED_DEMO_SEEDS } from "../data/projects.mock";
 import type { Project } from "../types/project.types";
 import type {
   CollectionItem,
@@ -46,7 +45,6 @@ import {
   parseLegacyV1,
   migrateV1Document,
   assembleRegistry,
-  pruneRetiredDemo,
   serializeDocument,
   isValidTimestamp,
   type RegistryDocument,
@@ -226,10 +224,6 @@ export function findProject(id: string): ProjectRecord | undefined {
   return findRecord(id);
 }
 
-export function retiredDemoSeeds(): typeof RETIRED_DEMO_SEEDS {
-  return RETIRED_DEMO_SEEDS;
-}
-
 /* ------------------------------------------------------------------ */
 /* Document adoption + status                                          */
 /* ------------------------------------------------------------------ */
@@ -254,11 +248,6 @@ function legacyRecoveryForParse(reason: ParseFailure): RecoveryReason {
   if (reason === "corrupt") return "corrupt-legacy";
   if (reason === "unsupported-schema") return "unsupported-legacy";
   return "invalid-legacy";
-}
-
-/** Persist the retired-demo prune through the coordinated path (idempotent). */
-function schedulePrune(): void {
-  void commit((prev) => pruneRetiredDemo(prev, RETIRED_DEMO_SEEDS.projectIds));
 }
 
 function readCutoverMarker(): MarkerReadResult {
@@ -317,7 +306,6 @@ function initialize(): void {
     adoptDoc(parsed.doc);
     setStatus({ phase: "ready" });
     emit(false);
-    schedulePrune();
     return;
   }
 
@@ -379,7 +367,7 @@ async function seedFresh(): Promise<void> {
             return;
           }
         }
-        adoptDoc(parsed.doc); setStatus({ phase: "ready" }); emit(false); schedulePrune();
+        adoptDoc(parsed.doc); setStatus({ phase: "ready" }); emit(false);
         return;
       }
       if (dest.status === "blocked") { setStatus({ phase: "blocked" }); return; }
@@ -404,7 +392,6 @@ async function seedFresh(): Promise<void> {
       adoptDoc(doc);
       setStatus({ phase: "ready" });
       emit(false);
-      schedulePrune();
     });
   } catch {
     setStatus({ phase: "failed", reason: "storage" });
@@ -422,7 +409,7 @@ function buildMigrationDocument():
     const parsed = parseLegacyV1(legacy.value);
     if (!parsed.ok) return { ok: false, status: { phase: "recovery-required", reason: legacyRecoveryForParse(parsed.reason) }, reason: failureForParse(parsed.reason) };
     const doc = migrateV1Document(parsed.payload);
-    return { ok: true, doc: pruneMigration(doc) };
+    return { ok: true, doc };
   }
 
   // Pre-unified flat keys.
@@ -453,11 +440,7 @@ function buildMigrationDocument():
   };
   const payload = assembleRegistry(metas, entities);
   const doc = { ...payload, revision: 0, origin: "migration" as RegistryOrigin, migratedAt: new Date().toISOString() } as RegistryDocument;
-  return { ok: true, doc: pruneMigration(doc) };
-}
-
-function pruneMigration(doc: RegistryDocument): RegistryDocument {
-  return pruneRetiredDemo(doc as unknown as RegistryState, RETIRED_DEMO_SEEDS.projectIds) as unknown as RegistryDocument;
+  return { ok: true, doc };
 }
 
 /**

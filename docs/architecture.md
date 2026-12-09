@@ -24,7 +24,7 @@ src/
   routes/          thin TanStack route files (head() meta + screen component)
   app/             application layer: shell layouts, project section router,
                    command palette, read models
-  domains/         16 feature domains, each with a narrow public barrel
+  domains/         15 feature domains, each with a narrow public barrel
   shared/          UI primitives, generic hooks, cross-cutting state, cn() —
                    no feature knowledge
   infrastructure/  auth and persistence (the only localStorage access in the app)
@@ -66,7 +66,6 @@ feature routes are children of it.
 | `/forge` | `_app.forge.tsx` | `BuilderScreen` |
 | `/forge/$id` | `_app.forge_.$id.tsx` | `BuilderScreen(buildId)` |
 | `/builder`, `/builder/$id` | `_app.builder.tsx`, `_app.builder_.$id.tsx` | redirects to `/forge`, `/forge/$id` |
-| `/dashboard` | `_app.dashboard.tsx` | redirect to `/home` |
 | `/tasks` | `_app.tasks.tsx` | `TasksScreen` |
 | `/knowledge` | `_app.knowledge.tsx` | `KnowledgeScreen` |
 | `/memory` | `_app.memory.tsx` | `MemoryHub` |
@@ -114,14 +113,9 @@ application work, not route work.
 
 ## Domain layer
 
-`src/domains/` holds 16 domains: `agents`, `assistant`, `builder`, `dashboard`,
+`src/domains/` holds 15 domains: `agents`, `assistant`, `builder`,
 `home`, `inbox`, `knowledge`, `memory`, `notifications`, `onboarding`, `profile`,
 `projects`, `settings`, `skills`, `tasks`, `workspace`.
-
-`dashboard` is the one domain no route renders: `/dashboard` redirects to `/home`
-and nothing outside `src/domains/dashboard/` imports it. It stays in the tree as
-tracked code rather than being deleted mid-sprint, but it is dead weight — treat
-it as a removal candidate, not as a live surface, and do not build on it.
 
 Each follows the same internal shape (only the folders it needs):
 
@@ -136,7 +130,7 @@ src/domains/<domain>/
   index.ts      public barrel — the only import surface for other layers
 ```
 
-Domains that are presentational (`assistant`, `dashboard`, `settings`, `skills`)
+Domains that are presentational (`assistant`, `settings`, `skills`)
 have no `hooks/` folder; their state is local component state, and adding a hook
 layer purely for symmetry would be noise.
 
@@ -162,7 +156,7 @@ infers a capability from the file layout.
 
 Skills, Assistant, Profile and Onboarding are sample/leaf surfaces: their state is
 local or identity-scoped, and Skills says so on screen ("a fixed sample skill
-profile"). `dashboard` remains unrendered dead code.
+profile").
 
 ### Public domain APIs
 
@@ -176,7 +170,7 @@ hooks and implementation helpers stay private.
 
 | Domain | Public API |
 | --- | --- |
-| `assistant` `dashboard` `home` `inbox` `profile` `settings` `skills` `tasks` | `<Domain>Screen` (+ types where consumers need them) |
+| `assistant` `home` `inbox` `profile` `settings` `skills` `tasks` | `<Domain>Screen` (+ types where consumers need them) |
 | `builder` | `BuilderScreen` — the build id is the only thing that crosses the boundary |
 | `knowledge` | `KnowledgeScreen` |
 | `agents` | `AgentCenter`, `ProjectAgents`, `Agent*` types |

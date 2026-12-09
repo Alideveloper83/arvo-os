@@ -5,13 +5,12 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Brain, CheckSquare, FileText, Database, AlertTriangle } from "lucide-react";
 import { useProjectSnapshot } from "@/app/read-models";
-import { memory, memoryDetails } from "../data/builder-config";
 import { SidePanel } from "./SidePanel";
 import type { BuilderState } from "../hooks/useBuilderState";
 
 function MemoryDialog({ category, onOpenChange }: { category: string | null; onOpenChange: () => void }) {
   const [q, setQ] = useState("");
-  const items = category ? (memoryDetails[category] ?? []) : [];
+  const items: string[] = [];
   const filtered = items.filter(i => i.toLowerCase().includes(q.toLowerCase()));
   return (
     <Dialog open={!!category} onOpenChange={onOpenChange}>
@@ -76,18 +75,10 @@ export function BuildMemory({ state }: { state: BuilderState }) {
         icon={Brain}
         badge={undefined}
       >
-        <div className="grid grid-cols-2 gap-1.5">
-          {memory.map((m) => (
-            <button key={m.label} onClick={() => setMemoryOpen(m.label)} className="text-left rounded-lg border border-border bg-background/60 p-2.5 hover:border-foreground/20 transition-colors">
-              <m.icon className="h-3 w-3 text-muted-foreground" />
-              <p className="mt-1.5 text-[11px] font-medium leading-tight">{m.label}</p>
-              <p className="text-[10px] font-mono text-muted-foreground">{m.count}</p>
-            </button>
-          ))}
+        <div className="py-8 text-center">
+          <p className="text-xs text-muted-foreground">No build memory recorded.</p>
         </div>
-        {memory.length === 0 && <p className="mt-3 text-[11px] text-muted-foreground">No build memory recorded.</p>}
       </SidePanel>
-      <MemoryDialog category={memoryOpen} onOpenChange={() => setMemoryOpen(null)} />
     </>
   );
 }

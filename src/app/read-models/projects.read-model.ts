@@ -8,7 +8,6 @@ import {
 } from "@/domains/projects/state/project-signals";
 import { useProjects } from "@/domains/projects/hooks/useProjects";
 import { getProjects, findProject as findStoredProject } from "@/domains/projects/state/project-store";
-import { retiredDemoSeeds } from "@/domains/projects/state/project-registry";
 import type { Agent } from "@/domains/agents/types/agent.types";
 import type { KnowledgeItem } from "@/domains/knowledge/types/knowledge.types";
 import { needsReview } from "@/domains/memory/state/memory-store";
@@ -122,18 +121,6 @@ export function projectIdForName(name: string): string | undefined {
  * Pure and deterministic — it returns a candidate id, never an assignment.
  */
 export { suggestProject } from "@/domains/projects/utils/project-intent";
-
-/**
- * Demo projects retired from the seed set. The conversation registry needs them
- * to prune sample chats it adopted before the retirement; it is a frozen list,
- * not live project data.
- */
-export function retiredProjectSeeds(): {
-  readonly projectIds: readonly string[];
-  readonly projectNames: readonly string[];
-} {
-  return retiredDemoSeeds();
-}
 
 export function useProjectSummaries(): ProjectSummaries {
   const projects = useProjects();

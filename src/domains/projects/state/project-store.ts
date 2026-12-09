@@ -11,7 +11,6 @@ export {
   getServerProjects,
   newProjectDraft,
   removeProject,
-  retiredDemoSeeds,
   saveProject,
   setArchived,
   subscribeRegistry as subscribeProjects,

@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { findProject, useAgentRoster } from "@/app/read-models";
-import { stages, activity, tools, initialRecos, health } from "../data/builder-config";
-import type { StageId, ToolItem } from "../types/builder.types";
+import type { StageId, ToolItem, ActivityEntry, Recommendation, HealthMetric, Stage } from "../types/builder.types";
 import type { AgentStatus } from "../types/agent.types";
 import type { ArtifactPreview } from "../types/artifact.types";
 import { computeOverallHealth, computeOverallProgress } from "../utils/builder.utils";
 import { DEFAULT_BUILD_ID, buildStorageKey } from "../data/build-context";
+
+// Default stage definitions for Builder UI
+const defaultStages: Stage[] = [
+  { id: "idea", name: "Idea", short: "Idea", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Initialize", artifacts: 0 },
+  { id: "planning", name: "Planning", short: "Plan", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Plan", artifacts: 0 },
+  { id: "design", name: "Design", short: "Design", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Design", artifacts: 0 },
+  { id: "development", name: "Development", short: "Dev", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Develop", artifacts: 0 },
+  { id: "testing", name: "Testing", short: "Test", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Test", artifacts: 0 },
+  { id: "deployment", name: "Deployment", short: "Deploy", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Deploy", artifacts: 0 },
+  { id: "monitoring", name: "Monitoring", short: "Monitor", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Monitor", artifacts: 0 },
+];
 
 /**
  * The single authoritative Builder state. Every Builder component reads and
@@ -25,22 +35,19 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
   const [paused, setPaused] = usePersistedState(buildStorageKey(buildId, "paused"), false);
   const [prompt, setPrompt] = useState("");
 
-  const [stagesState, setStagesState] = useState(stages);
-  const [activityState, setActivityState] = useState(activity);
+  const [stagesState, setStagesState] = useState<Stage[]>(defaultStages);
+  const [activityState, setActivityState] = useState<ActivityEntry[]>([]);
   // Icons are React components and cannot be serialized to localStorage — persist
   // only the plain fields and re-attach icons from the static tool catalog.
   const [persistedTools, setPersistedTools] = usePersistedState(
     buildStorageKey(buildId, "tools:v2"),
-    tools.map(({ name, status, meta }) => ({ name, status, meta })),
+    [],
   );
-  const toolsState: ToolItem[] = persistedTools.map((t) => ({
-    ...t,
-    icon: tools.find((x) => x.name === t.name)?.icon ?? tools[0].icon,
-  }));
+  const toolsState: ToolItem[] = persistedTools;
   const setToolsState = (next: ToolItem[]) =>
     setPersistedTools(next.map(({ name, status, meta }) => ({ name, status, meta })));
-  const [recos, setRecos] = useState(initialRecos);
-  const [savedRecos, setSavedRecos] = useState<typeof initialRecos>([]);
+  const [recos, setRecos] = useState<Recommendation[]>([]);
+  const [savedRecos, setSavedRecos] = useState<Recommendation[]>([]);
 
   const [exportOpen, setExportOpen] = useState(false);
   const [newBuildOpen, setNewBuildOpen] = useState(false);
@@ -62,7 +69,7 @@ export function useBuilderState(buildId: string = DEFAULT_BUILD_ID) {
 
   const current = stagesState.find((s) => s.id === active);
   const overall = computeOverallProgress(stagesState);
-  const overallHealth = computeOverallHealth(health);
+  const overallHealth = computeOverallHealth([]);
 
   // Keyboard: arrow keys navigate stages
   useEffect(() => {
