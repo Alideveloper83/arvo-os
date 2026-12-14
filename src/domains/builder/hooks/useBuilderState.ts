@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Lightbulb } from "lucide-react";
 import { usePersistedState } from "@/shared/hooks/use-persisted-state";
 import { findProject, useAgentRoster } from "@/app/read-models";
 import type { StageId, ToolItem, ActivityEntry, Recommendation, HealthMetric, Stage } from "../types/builder.types";
@@ -9,13 +10,13 @@ import { DEFAULT_BUILD_ID, buildStorageKey } from "../data/build-context";
 
 // Default stage definitions for Builder UI
 const defaultStages: Stage[] = [
-  { id: "idea", name: "Idea", short: "Idea", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Initialize", artifacts: 0 },
-  { id: "planning", name: "Planning", short: "Plan", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Plan", artifacts: 0 },
-  { id: "design", name: "Design", short: "Design", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Design", artifacts: 0 },
-  { id: "development", name: "Development", short: "Dev", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Develop", artifacts: 0 },
-  { id: "testing", name: "Testing", short: "Test", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Test", artifacts: 0 },
-  { id: "deployment", name: "Deployment", short: "Deploy", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Deploy", artifacts: 0 },
-  { id: "monitoring", name: "Monitoring", short: "Monitor", icon: (props: any) => null, status: "done", progress: 100, owner: "Builder", task: "Monitor", artifacts: 0 },
+  { id: "idea", name: "Idea", short: "Idea", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Initialize", artifacts: 0 },
+  { id: "planning", name: "Planning", short: "Plan", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Plan", artifacts: 0 },
+  { id: "design", name: "Design", short: "Design", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Design", artifacts: 0 },
+  { id: "development", name: "Development", short: "Dev", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Develop", artifacts: 0 },
+  { id: "testing", name: "Testing", short: "Test", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Test", artifacts: 0 },
+  { id: "deployment", name: "Deployment", short: "Deploy", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Deploy", artifacts: 0 },
+  { id: "monitoring", name: "Monitoring", short: "Monitor", icon: Lightbulb, status: "done", progress: 100, owner: "Builder", task: "Monitor", artifacts: 0 },
 ];
 
 /**
