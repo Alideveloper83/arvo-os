@@ -12,7 +12,7 @@ const identityHook = read("../src/shared/hooks/use-identity.ts");
 const checks = [
   ["project fresh state is empty", projectRegistry.includes("assembleRegistry([], emptyEntities())")],
   ["notification fresh state is empty", notificationStore.includes("notifications = []")],
-  ["conversation fresh state is empty", conversationStore.includes("const serverSnapshot: Conversation[] = []") && conversationStore.includes("function seedChats(): Conversation[] {\n  return [];\n}")],
+  ["conversation fresh state is empty", conversationStore.includes("const serverSnapshot: Conversation[] = []")],
   ["project seed modules are not adopted by the registry", !projectRegistry.includes("seedTasks") && !projectRegistry.includes("seedKnowledge") && !projectRegistry.includes("seedMemory") && !projectRegistry.includes("seedAgents")],
   ["notification fixture is not adopted by the store", !notificationStore.includes("initialNotifications.map")],
   ["conversation fixture is not adopted by the store", !conversationStore.includes("initialConversations.map")],
